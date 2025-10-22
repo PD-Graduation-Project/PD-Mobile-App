@@ -1,13 +1,15 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import HomeScreen from '@/components/screens/HomeScreen';
 
-const Home = () => {
+export default function Home() {
+  const router = useRouter();
+
   return (
-    <View>
-      <Text></Text>
-    </View>
+    <HomeScreen
+      userName="Ali"
+      onStartNewTest={() => router.push('/test-selection')}
+      onViewHistory={() => router.push('/history')}
+      onSettings={() => router.push('/settings')}
+    />
   );
-};
-
-export default Home;
-
-const styles = StyleSheet.create({});
+}

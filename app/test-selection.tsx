@@ -1,12 +1,20 @@
-import { Text } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import TestSelectionScreen from '@/components/screens/TestSelectionScreen';
 
-const TestSelection = () => {
+export default function TestSelection() {
+  const router = useRouter();
+
   return (
-    <SafeAreaView className="flex-1 items-center justify-center p-5">
-      <Text className="text-[28px] font-bold text-slate-800">This is New Test</Text>
-    </SafeAreaView>
+    <TestSelectionScreen
+      onBack={() => router.back()}
+      onStartTest={(testId) => {
+        console.log('Starting test:', testId);
+        router.push(`/`);
+      }}
+      onViewResults={() => {
+        console.log('View results');
+        router.push('/results');
+      }}
+    />
   );
-};
-
-export default TestSelection;
+}

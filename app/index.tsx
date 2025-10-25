@@ -12,11 +12,10 @@ export default function Index() {
         <Button
           onPress={() => {
             console.log('pressed');
-          }}>
-          <Text className="mr-2 text-lg font-semibold text-white" adjustsFontSizeToFit>
-            Get Started
-          </Text>
-          <Entypo name="chevron-right" size={24} color="white" />
+          }}
+          icon="chevron-forward"
+          iconPosition="right">
+          Get Started
         </Button>
       </Link>
     </View>

@@ -1,13 +1,7 @@
-import { StyleSheet, Text, View } from 'react-native';
+import SpiralDrawingTest from '@/components/screens/SpiralDrawingTest';
 
 const Drawing = () => {
-  return (
-    <View>
-      <Text></Text>
-    </View>
-  );
+  return <SpiralDrawingTest onComplete={() => {}} onBack={() => {}} />;
 };
 
 export default Drawing;
-
-const styles = StyleSheet.create({});

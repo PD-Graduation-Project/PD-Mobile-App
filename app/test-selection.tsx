@@ -9,7 +9,7 @@ export default function TestSelection() {
       onBack={() => router.back()}
       onStartTest={(testId) => {
         console.log('Starting test:', testId);
-        router.push(`/`);
+        router.push(`/tests/spiral-test`);
       }}
       onViewResults={() => {
         console.log('View results');

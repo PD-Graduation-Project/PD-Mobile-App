@@ -39,7 +39,7 @@ const TestSelectionScreen = ({ onBack, onStartTest, onViewResults }: TestSelecti
   // Test definitions
   const tests = [
     {
-      id: 'spiral-drawing',
+      id: 'drawing',
       icon: 'pencil' as const,
       title: 'Spiral Drawing Test',
       description: 'Draw a spiral and wave on paper, then photograph it for analysis',

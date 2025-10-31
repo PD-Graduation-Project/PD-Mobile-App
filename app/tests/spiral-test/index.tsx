@@ -6,18 +6,34 @@ import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { InstructionCard } from '@/components/ui/InstructionCard';
 import { useSpiralTestStore } from '@/store/spiralTestStore';
 import { Container } from '@/components/ui/Container';
+import { useEffect } from 'react';
+import { useTestsStore } from '@/store/testsStore';
 
 export default function SpiralInstructions() {
-  const resetTest = useSpiralTestStore((state) => state.resetTest);
+  const reset = useSpiralTestStore((state) => state.reset);
+  const startTest = useTestsStore((state) => state.startTest);
+
+  useEffect(() => {
+    // Mark test as in-progress when entering instructions
+    startTest('spiral-test');
+    // Reset spiral test data
+    reset();
+  }, [reset, startTest]);
 
   const handleStart = () => {
-    resetTest(); // Reset any previous test data
     router.push('/tests/spiral-test/camera');
+  };
+
+  const handleBack = () => {
+    // When going back, reset the test status to not-started
+    const resetTest = useTestsStore.getState().resetTest;
+    resetTest('spiral-test');
+    router.back();
   };
 
   return (
     <Container>
-      <TestHeader title="Spiral Drawing Test" subtitle="Step 1 of 4" onBack={() => router.back()} />
+      <TestHeader title="Spiral Drawing Test" subtitle="Step 1 of 4" onBack={handleBack} />
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.needsCard}>

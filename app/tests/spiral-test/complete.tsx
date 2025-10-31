@@ -3,14 +3,27 @@ import { router } from 'expo-router';
 import { CheckCircle } from 'lucide-react-native';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { useSpiralTestStore } from '@/store/spiralTestStore';
-
+import { useTestsStore } from '@/store/testsStore';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useEffect } from 'react';
+
 export default function SpiralComplete() {
-  const setTestCompleted = useSpiralTestStore((state) => state.setTestCompleted);
+  const capturedImage = useSpiralTestStore((state) => state.capturedImage);
+  const completeTest = useTestsStore((state) => state.completeTest);
+  const reset = useSpiralTestStore((state) => state.reset);
+
+  useEffect(() => {
+    // Mark test as completed when this screen loads
+    completeTest('spiral-test', {
+      imageUri: capturedImage || undefined,
+      score: 85, // Replace with actual score from analysis
+    });
+  }, [capturedImage, completeTest]);
 
   const handleComplete = () => {
-    setTestCompleted(true);
-    // Navigate back to tests list or home
+    // Reset spiral test state
+    reset();
+    // Navigate back to test selection
     router.push('/test-selection');
   };
 

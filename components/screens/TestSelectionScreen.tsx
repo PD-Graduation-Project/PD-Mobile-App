@@ -1,65 +1,47 @@
 import { StyleSheet, Text, View, ScrollView } from 'react-native';
-import { useState } from 'react';
 import { Container } from '../ui/Container';
 import BackHeader from '../ui/BackHeader';
 import TestCard, { TestStatus } from '../ui/TestCard';
 import * as Progress from 'react-native-progress';
 import Badge from '../ui/Badge';
 import Button from '../ui/Button';
-
-interface TestResults {
-  spiralDrawing: TestStatus;
-  speech: TestStatus;
-  tremor: TestStatus;
-}
+import { useTestsStore } from '@/store/testsStore';
 
 interface TestSelectionProps {
   onBack: () => void;
-  onStartTest: (test: string) => void;
+  onStartTest: (testId: string) => void;
   onViewResults: () => void;
 }
 
 const TestSelectionScreen = ({ onBack, onStartTest, onViewResults }: TestSelectionProps) => {
-  const [testResults, setTestResults] = useState<TestResults>({
-    spiralDrawing: 'not-started',
-    speech: 'completed',
-    tremor: 'not-started',
-  });
-
-  const completedCount = Object.values(testResults).filter(
-    (status) => status === 'completed'
-  ).length;
-  const totalCount = 3;
-  const progress = totalCount > 0 ? completedCount / totalCount : 0;
-  const allTestsCompleted =
-    testResults.spiralDrawing === 'completed' &&
-    testResults.speech === 'completed' &&
-    testResults.tremor === 'completed';
+  // Get state from Zustand store
+  const tests = useTestsStore((state) => state.tests);
+  const completedCount = useTestsStore((state) => state.getCompletedCount());
+  const totalCount = useTestsStore((state) => state.getTotalCount());
+  const progress = useTestsStore((state) => state.getProgress());
+  const allTestsCompleted = useTestsStore((state) => state.areAllTestsCompleted());
 
   // Test definitions
-  const tests = [
+  const testDefinitions = [
     {
-      id: 'drawing',
+      id: 'spiral-test',
       icon: 'pencil' as const,
       title: 'Spiral Drawing Test',
       description: 'Draw a spiral and wave on paper, then photograph it for analysis',
-      status: testResults.spiralDrawing,
       color: 'purple' as const,
     },
     {
-      id: 'speech',
+      id: 'speech-test',
       icon: 'mic' as const,
       title: 'Voice Analysis Test',
       description: 'Record your voice reading a passage for vocal pattern analysis',
-      status: testResults.speech,
       color: 'blue' as const,
     },
     {
-      id: 'tremor',
+      id: 'tremor-test',
       icon: 'pulse' as const,
       title: 'Tremor Measurement',
       description: "Measure hand tremors using your device's motion sensors",
-      status: testResults.tremor,
       color: 'orange' as const,
     },
   ];
@@ -91,15 +73,15 @@ const TestSelectionScreen = ({ onBack, onStartTest, onViewResults }: TestSelecti
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
-        {tests.map((test) => (
+        {testDefinitions.map((testDef) => (
           <TestCard
-            key={test.id}
-            icon={test.icon}
-            title={test.title}
-            description={test.description}
-            status={test.status}
-            color={test.color}
-            onPress={() => onStartTest(test.id)}
+            key={testDef.id}
+            icon={testDef.icon}
+            title={testDef.title}
+            description={testDef.description}
+            status={tests[testDef.id]?.status || 'not-started'}
+            color={testDef.color}
+            onPress={() => onStartTest(testDef.id)}
           />
         ))}
       </ScrollView>
@@ -124,6 +106,7 @@ const TestSelectionScreen = ({ onBack, onStartTest, onViewResults }: TestSelecti
     </Container>
   );
 };
+
 const styles = StyleSheet.create({
   progressHeader: {
     flexDirection: 'row',
@@ -134,11 +117,6 @@ const styles = StyleSheet.create({
   progressLabel: {
     fontSize: 14,
     color: '#4B5563',
-  },
-  progressCount: {
-    fontSize: 14,
-    color: '#2563EB',
-    fontWeight: '600',
   },
   scrollView: {
     flex: 1,
@@ -153,21 +131,6 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: '#E5E7EB',
     backgroundColor: 'white',
-  },
-  viewResultsButton: {
-    backgroundColor: '#16A34A',
-    height: 56,
-    borderRadius: 16,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 24,
-  },
-  viewResultsText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: 'white',
-    marginRight: 8,
   },
   infoCard: {
     backgroundColor: '#EFF6FF',

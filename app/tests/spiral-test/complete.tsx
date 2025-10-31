@@ -1,9 +1,10 @@
-import { SafeAreaView, View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { CheckCircle } from 'lucide-react-native';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { useSpiralTestStore } from '@/store/spiralTestStore';
 
+import { SafeAreaView } from 'react-native-safe-area-context';
 export default function SpiralComplete() {
   const setTestCompleted = useSpiralTestStore((state) => state.setTestCompleted);
 

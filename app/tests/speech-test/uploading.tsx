@@ -1,0 +1,113 @@
+import { useEffect, useState } from 'react';
+import { View, Text, Animated, StyleSheet } from 'react-native';
+import { router } from 'expo-router';
+import { Upload } from 'lucide-react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+export default function SpeechUploading() {
+  const [progress, setProgress] = useState(0);
+  const progressAnim = useState(new Animated.Value(0))[0];
+
+  useEffect(() => {
+    // Simulate upload progress
+    let currentProgress = 0;
+    const interval = setInterval(() => {
+      currentProgress += 10;
+      setProgress(currentProgress);
+
+      Animated.timing(progressAnim, {
+        toValue: currentProgress,
+        duration: 200,
+        useNativeDriver: false,
+      }).start();
+
+      if (currentProgress >= 100) {
+        clearInterval(interval);
+        setTimeout(() => {
+          router.replace('/tests/speech-test/complete');
+        }, 500);
+      }
+    }, 200);
+
+    return () => clearInterval(interval);
+  }, [progressAnim]);
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <View style={styles.uploadIconContainer}>
+        <Upload size={40} color="#3B82F6" />
+      </View>
+      <Text style={styles.title} adjustsFontSizeToFit>
+        Analyzing Voice...
+      </Text>
+      <Text style={styles.description}>Please wait while we process your voice recording</Text>
+      <View style={styles.progressContainer}>
+        <View style={styles.progressBar}>
+          <Animated.View
+            style={[
+              styles.progressFill,
+              {
+                width: progressAnim.interpolate({
+                  inputRange: [0, 100],
+                  outputRange: ['0%', '100%'],
+                }),
+              },
+            ]}
+          />
+        </View>
+        <Text style={styles.progressText}>{progress}%</Text>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 24,
+    backgroundColor: '#FFFFFF',
+  },
+  uploadIconContainer: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: '#DBEAFE',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 24,
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: '600',
+    color: '#1E3A8A',
+    marginBottom: 8,
+  },
+  description: {
+    fontSize: 16,
+    color: '#6B7280',
+    textAlign: 'center',
+    marginBottom: 32,
+  },
+  progressContainer: {
+    width: '100%',
+    maxWidth: 280,
+  },
+  progressBar: {
+    height: 8,
+    backgroundColor: '#E5E7EB',
+    borderRadius: 4,
+    overflow: 'hidden',
+    marginBottom: 8,
+  },
+  progressFill: {
+    height: '100%',
+    backgroundColor: '#3B82F6',
+  },
+  progressText: {
+    fontSize: 14,
+    color: '#6B7280',
+    textAlign: 'center',
+  },
+});

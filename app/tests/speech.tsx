@@ -1,13 +1,11 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect } from 'react';
+import { router } from 'expo-router';
 
-const speech = () => {
-  return (
-    <View>
-      <Text></Text>
-    </View>
-  );
-};
+// Redirect to the speech test instructions page
+export default function SpeechRedirect() {
+  useEffect(() => {
+    router.replace('/tests/speech-test');
+  }, []);
 
-export default speech;
-
-const styles = StyleSheet.create({});
+  return null;
+}

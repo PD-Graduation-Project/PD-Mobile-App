@@ -1,13 +1,11 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect } from 'react';
+import { router } from 'expo-router';
 
-const Tremor = () => {
-  return (
-    <View>
-      <Text></Text>
-    </View>
-  );
-};
+// Redirect to the tremor test instructions page
+export default function TremorRedirect() {
+  useEffect(() => {
+    router.replace('/tests/tremor-test');
+  }, []);
 
-export default Tremor;
-
-const styles = StyleSheet.create({});
+  return null;
+}

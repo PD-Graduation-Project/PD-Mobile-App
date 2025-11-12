@@ -24,7 +24,7 @@ export default function TestSelection() {
     <TestSelectionScreen
       onBack={() => router.back()}
       onStartTest={handleStartTest}
-      onViewResults={() => router.push('/(tests)/results' as any)}
+      onViewResults={() => router.push('./results')}
     />
   );
 }

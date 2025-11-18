@@ -5,6 +5,9 @@ import { Container } from '@/components/ui/Container';
 
 interface HomeScreenProps {
   userName: string;
+  completedTests: number;
+  totalTests: number;
+  latestRisk: 'Low' | 'Medium' | 'High' | null;
   onStartNewTest: () => void;
   onViewHistory: () => void;
   onSettings: () => void;
@@ -12,6 +15,9 @@ interface HomeScreenProps {
 
 export default function HomeScreen({
   userName,
+  completedTests,
+  totalTests,
+  latestRisk,
   onStartNewTest,
   onViewHistory,
   onSettings,
@@ -53,20 +59,25 @@ export default function HomeScreen({
           <View style={styles.testsContainer}>
             <View style={styles.testItem}>
               <View style={styles.bullet} />
-              <Text style={styles.testText}>Spiral Drawing Test</Text>
+              <Text style={styles.testText}>
+                {completedTests}/{totalTests} Tests Completed
+              </Text>
             </View>
             <View style={styles.testItem}>
               <View style={styles.bullet} />
-              <Text style={styles.testText}>Voice Analysis Test</Text>
+              <Text style={styles.testText}>Last Assessment: {latestRisk || 'N/A'}</Text>
             </View>
             <View style={styles.testItem}>
               <View style={styles.bullet} />
-              <Text style={styles.testText}>Tremor Measurement Test</Text>
+              <Text style={styles.testText}>Recommended: Every 2-4 weeks</Text>
             </View>
           </View>
 
           <TouchableOpacity style={styles.startButton} onPress={onStartNewTest} activeOpacity={0.8}>
-            <Text style={styles.startButtonText}>Start New Test</Text>
+            <Text style={styles.startButtonText}>
+              {completedTests === 0 ? 'Start New Test' :
+               completedTests < totalTests ? 'Continue Tests' : 'Retake Tests'}
+            </Text>
             <Ionicons name="chevron-forward" size={20} color="#2563EB" />
           </TouchableOpacity>
         </LinearGradient>
@@ -86,9 +97,15 @@ export default function HomeScreen({
         {/* Info Card */}
         <View style={styles.infoCard}>
           <Text style={styles.infoTitle}>Regular Testing Recommended</Text>
-          <Text style={styles.infoText}>
-            For best results, complete a test session every 2-4 weeks to track changes over time.
-          </Text>
+          {latestRisk ? (
+            <Text style={styles.infoText}>
+              Your latest assessment shows {latestRisk} risk. For best results, complete a test session every 2-4 weeks to track changes over time.
+            </Text>
+          ) : (
+            <Text style={styles.infoText}>
+              For best results, complete a test session every 2-4 weeks to track changes over time.
+            </Text>
+          )}
         </View>
       </ScrollView>
     </Container>

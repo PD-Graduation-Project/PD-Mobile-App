@@ -12,21 +12,25 @@ export default function SpeechRecording() {
   const [audioWaveform, setAudioWaveform] = useState<number[]>([]);
   const animation = useRef(new Animated.Value(0)).current;
   const completeTest = useTestsStore((state) => state.completeTest);
+  const hasCompleted = useRef(false); // Track if test has already been completed
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
-    
+
     if (isRecording) {
       interval = setInterval(() => {
         setRecordingTime(prev => {
           if (prev >= 30) {
             setIsRecording(false);
-            // Complete the test with mock data
-            completeTest('speech-test', {
-              duration: 30,
-              score: 82, // Replace with actual score from analysis
-            });
-            router.push('/tests/speech-test/complete');
+            if (!hasCompleted.current) { // Only complete if not already completed
+              // Complete the test with mock data
+              completeTest('speech-test', {
+                duration: 30,
+                score: 82, // Replace with actual score from analysis
+              });
+              hasCompleted.current = true;
+              router.push('/tests/speech-test/complete');
+            }
             return 30;
           }
           return prev + 1;
@@ -51,7 +55,7 @@ export default function SpeechRecording() {
         ])
       ).start();
     }
-    
+
     return () => {
       if (interval) clearInterval(interval);
       Animated.loop;
@@ -62,20 +66,25 @@ export default function SpeechRecording() {
     setIsRecording(true);
     setRecordingTime(0);
     setAudioWaveform([]);
+    hasCompleted.current = false; // Reset completion flag
   };
 
   const handleStopRecording = () => {
     setIsRecording(false);
-    // Complete the test with mock data
-    completeTest('speech-test', {
-      duration: recordingTime,
-      score: 82, // Replace with actual score from analysis
-    });
-    router.push('/tests/speech-test/complete');
+    if (!hasCompleted.current) { // Only complete if not already completed
+      // Complete the test with mock data
+      completeTest('speech-test', {
+        duration: recordingTime,
+        score: 82, // Replace with actual score from analysis
+      });
+      hasCompleted.current = true;
+      router.push('/tests/speech-test/complete');
+    }
   };
 
   const handleBack = () => {
     setIsRecording(false);
+    hasCompleted.current = false; // Reset completion flag
     router.back();
   };
 

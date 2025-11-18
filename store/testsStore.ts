@@ -4,6 +4,19 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export type TestStatus = 'not-started' | 'in-progress' | 'completed';
 
+export interface TestHistoryItem {
+  id: string;
+  date: string;
+  risk: 'Low' | 'Medium' | 'High';
+  score: number;
+  details?: {
+    spiral?: number;
+    voice?: number;
+    tremor?: number;
+  };
+  testResults?: Record<string, any>;
+}
+
 export interface TestResult {
   id: string;
   status: TestStatus;
@@ -16,6 +29,7 @@ export interface TestResult {
 
 interface TestsState {
   tests: Record<string, TestResult>;
+  testHistory: TestHistoryItem[];
 
   // Getters
   getTestStatus: (testId: string) => TestStatus;
@@ -24,12 +38,15 @@ interface TestsState {
   getTotalCount: () => number;
   getProgress: () => number;
   areAllTestsCompleted: () => boolean;
+  getTestHistory: () => TestHistoryItem[];
 
   // Actions
   startTest: (testId: string) => void;
   completeTest: (testId: string, data?: Partial<TestResult>) => void;
   resetTest: (testId: string) => void;
   resetAllTests: () => void;
+  addTestResultToHistory: (result: TestHistoryItem) => void;
+  clearTestHistory: () => void;
 }
 
 const initialTests: Record<string, TestResult> = {
@@ -47,10 +64,13 @@ const initialTests: Record<string, TestResult> = {
   },
 };
 
+const initialTestHistory: TestHistoryItem[] = [];
+
 export const useTestsStore = create<TestsState>()(
   persist(
     (set, get) => ({
       tests: initialTests,
+      testHistory: initialTestHistory,
 
       // Getters
       getTestStatus: (testId) => {
@@ -79,6 +99,10 @@ export const useTestsStore = create<TestsState>()(
         return Object.values(get().tests).every((test) => test.status === 'completed');
       },
 
+      getTestHistory: () => {
+        return get().testHistory;
+      },
+
       // Actions
       startTest: (testId) => {
         set((state) => ({
@@ -93,8 +117,8 @@ export const useTestsStore = create<TestsState>()(
       },
 
       completeTest: (testId, data = {}) => {
-        set((state) => ({
-          tests: {
+        set((state) => {
+          const updatedTests = {
             ...state.tests,
             [testId]: {
               ...state.tests[testId],
@@ -102,8 +126,54 @@ export const useTestsStore = create<TestsState>()(
               status: 'completed',
               completedAt: new Date().toISOString(),
             },
-          },
-        }));
+          };
+
+          // Check if all tests are now completed
+          const allCompleted = Object.values(updatedTests).every(test => test.status === 'completed');
+
+          // If all tests are now completed, add to history
+          if (allCompleted) {
+            // Calculate overall scores from all test results
+            const spiralScore = updatedTests['spiral-test']?.score || 0;
+            const speechScore = updatedTests['speech-test']?.score || 0;
+            const tremorScore = updatedTests['tremor-test']?.score || 0;
+
+            // Calculate overall score (this is a placeholder algorithm)
+            const overallScore = Math.round((spiralScore + speechScore + tremorScore) / 3);
+
+            // Determine risk level based on score (placeholder algorithm)
+            let riskLevel: 'Low' | 'Medium' | 'High' = 'Low';
+            if (overallScore < 70) {
+              riskLevel = 'High';
+            } else if (overallScore < 85) {
+              riskLevel = 'Medium';
+            }
+
+            // Add to test history
+            const newHistory = [{
+              id: `test-${Date.now()}`, // Generate unique ID
+              date: new Date().toLocaleDateString('en-US', {
+                month: 'long',
+                day: 'numeric',
+                year: 'numeric'
+              }),
+              risk: riskLevel,
+              score: overallScore,
+              details: {
+                spiral: spiralScore,
+                voice: speechScore,
+                tremor: tremorScore,
+              }
+            }, ...state.testHistory]; // Add new result to the beginning of the history array
+
+            return {
+              tests: updatedTests,
+              testHistory: newHistory
+            };
+          }
+
+          return { tests: updatedTests };
+        });
       },
 
       resetTest: (testId) => {
@@ -120,6 +190,18 @@ export const useTestsStore = create<TestsState>()(
 
       resetAllTests: () => {
         set({ tests: initialTests });
+      },
+
+      addTestResultToHistory: (result) => {
+        set((state) => {
+          // Add the new result to the beginning of the history array
+          const newHistory = [result, ...state.testHistory];
+          return { testHistory: newHistory };
+        });
+      },
+
+      clearTestHistory: () => {
+        set({ testHistory: [] });
       },
     }),
     {

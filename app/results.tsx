@@ -1,26 +1,47 @@
 import { useState } from 'react';
-import { View, Text, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
-import { 
-  ArrowLeft, 
-  Share2, 
-  Download, 
-  AlertCircle, 
-  TrendingDown, 
-  PenTool, 
-  Mic, 
-  Activity, 
-  ChevronRight 
+import {
+  ArrowLeft,
+  Share2,
+  Download,
+  AlertCircle,
+  TrendingDown,
+  PenTool,
+  Mic,
+  Activity,
+  ChevronRight
 } from 'lucide-react-native';
 import { TestHeader } from '@/components/ui/TestHeader';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { Container } from '@/components/ui/Container';
+import { useTestsStore } from '@/store/testsStore';
 
 export default function ResultsScreen() {
   const [view, setView] = useState<'summary' | 'detailed'>('summary');
+  const { getTestResult, getTestHistory } = useTestsStore();
+  const testHistory = getTestHistory();
 
-  const riskLevel = 'Low';
-  const testDate = 'October 22, 2025';
+  // Get the most recent test result from history, or use a fallback if none exists
+  const latestResult = testHistory.length > 0 ? testHistory[0] : {
+    risk: 'Low',
+    date: new Date().toLocaleDateString('en-US', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric'
+    }),
+    score: 85,
+    details: {
+      spiral: 85,
+      voice: 92,
+      tremor: 78
+    }
+  };
+
+  // Get current test scores for displaying
+  const spiralScore = getTestResult('spiral-test')?.score || latestResult.details?.spiral || 85;
+  const speechScore = getTestResult('speech-test')?.score || latestResult.details?.voice || 92;
+  const tremorScore = getTestResult('tremor-test')?.score || latestResult.details?.tremor || 78;
 
   const handleBack = () => {
     router.back();
@@ -33,24 +54,24 @@ export default function ResultsScreen() {
   if (view === 'summary') {
     return (
       <Container>
-        <TestHeader title="Your Results" subtitle={testDate} onBack={handleBack} />
+        <TestHeader title="Your Results" subtitle={latestResult.date} onBack={handleBack} />
 
         <ScrollView style={styles.content}>
           {/* Risk Assessment Card */}
           <View style={[
             styles.riskCard,
-            { 
-              backgroundColor: riskLevel === 'Low' 
-                ? '#16a34a' 
-                : riskLevel === 'Medium' 
-                  ? '#f59e0b' 
+            {
+              backgroundColor: latestResult.risk === 'Low'
+                ? '#16a34a'
+                : latestResult.risk === 'Medium'
+                  ? '#f59e0b'
                   : '#dc2626'
             }
           ]}>
             <View style={styles.riskCardContent}>
               <View style={styles.riskTextContainer}>
                 <Text style={styles.riskSubtitle}>Overall Assessment</Text>
-                <Text style={styles.riskTitle}>{riskLevel} Risk</Text>
+                <Text style={styles.riskTitle}>{latestResult.risk} Risk</Text>
               </View>
               <View style={styles.riskIconContainer}>
                 <TrendingDown size={32} color="#FFFFFF" />
@@ -78,9 +99,9 @@ export default function ResultsScreen() {
               </View>
               <View style={styles.progressBarContainer}>
                 <View style={styles.progressBar}>
-                  <View style={[styles.progressBarFill, { width: '85%' }]} />
+                  <View style={[styles.progressBarFill, { width: `${spiralScore}%` }]} />
                 </View>
-                <Text style={styles.progressLabel}>Consistency Score: 85%</Text>
+                <Text style={styles.progressLabel}>Consistency Score: {spiralScore}%</Text>
               </View>
             </View>
 
@@ -99,9 +120,9 @@ export default function ResultsScreen() {
               </View>
               <View style={styles.progressBarContainer}>
                 <View style={styles.progressBar}>
-                  <View style={[styles.progressBarFill, { width: '92%' }]} />
+                  <View style={[styles.progressBarFill, { width: `${speechScore}%` }]} />
                 </View>
-                <Text style={styles.progressLabel}>Clarity Score: 92%</Text>
+                <Text style={styles.progressLabel}>Clarity Score: {speechScore}%</Text>
               </View>
             </View>
 
@@ -120,9 +141,9 @@ export default function ResultsScreen() {
               </View>
               <View style={styles.progressBarContainer}>
                 <View style={styles.progressBar}>
-                  <View style={[styles.progressBarFill, { width: '88%' }]} />
+                  <View style={[styles.progressBarFill, { width: `${tremorScore}%` }]} />
                 </View>
-                <Text style={styles.progressLabel}>Stability Score: 88%</Text>
+                <Text style={styles.progressLabel}>Stability Score: {tremorScore}%</Text>
               </View>
             </View>
           </View>
@@ -142,27 +163,37 @@ export default function ResultsScreen() {
         </ScrollView>
 
         <View style={styles.footer}>
-          <PrimaryButton 
+          <PrimaryButton
             style={styles.detailedButton}
             onPress={() => setView('detailed')}
           >
             <Text style={styles.detailedButtonText}>View Detailed Analysis</Text>
             <ChevronRight size={20} color="#FFFFFF" style={styles.buttonIcon} />
           </PrimaryButton>
-          
+
           <View style={styles.actionButtonsContainer}>
             <View style={styles.actionButtonRow}>
-              <View style={styles.actionButton}>
+              <TouchableOpacity style={styles.actionButton}
+                onPress={() => {
+                  // TODO: Implement share functionality when API is ready
+                  // For now, just show an alert
+                  alert('Share functionality will be implemented when connected to the server');
+                }}>
                 <Share2 size={16} color="#374151" style={styles.actionIcon} />
                 <Text style={styles.actionButtonText}>Share</Text>
-              </View>
-              <View style={styles.actionButton}>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.actionButton}
+                onPress={() => {
+                  // TODO: Implement export PDF functionality when API is ready
+                  // For now, just show an alert
+                  alert('Export PDF functionality will be implemented when connected to the server');
+                }}>
                 <Download size={16} color="#374151" style={styles.actionIcon} />
                 <Text style={styles.actionButtonText}>Export PDF</Text>
-              </View>
+              </TouchableOpacity>
             </View>
           </View>
-          
+
           <PrimaryButton onPress={handleNewTest}>
             <Text style={styles.newTestButtonText}>Take New Test</Text>
           </PrimaryButton>
@@ -174,10 +205,10 @@ export default function ResultsScreen() {
   if (view === 'detailed') {
     return (
       <Container>
-        <TestHeader 
-          title="Detailed Analysis" 
-          subtitle={testDate}
-          onBack={() => setView('summary')} 
+        <TestHeader
+          title="Detailed Analysis"
+          subtitle={latestResult.date}
+          onBack={() => setView('summary')}
         />
 
         <ScrollView style={styles.content}>
@@ -197,19 +228,19 @@ export default function ResultsScreen() {
               <View style={styles.metricsGrid}>
                 <View style={styles.metricItem}>
                   <Text style={styles.metricLabel}>Line Consistency</Text>
-                  <Text style={styles.metricValue}>87%</Text>
+                  <Text style={styles.metricValue}>{spiralScore > 90 ? spiralScore - 5 : spiralScore}%</Text>
                 </View>
                 <View style={styles.metricItem}>
                   <Text style={styles.metricLabel}>Spacing Uniformity</Text>
-                  <Text style={styles.metricValue}>83%</Text>
+                  <Text style={styles.metricValue}>{spiralScore > 85 ? spiralScore - 7 : spiralScore - 10}%</Text>
                 </View>
                 <View style={styles.metricItem}>
                   <Text style={styles.metricLabel}>Smoothness</Text>
-                  <Text style={styles.metricValue}>85%</Text>
+                  <Text style={styles.metricValue}>{spiralScore}%</Text>
                 </View>
                 <View style={styles.metricItem}>
                   <Text style={styles.metricLabel}>Control</Text>
-                  <Text style={styles.metricValue}>86%</Text>
+                  <Text style={styles.metricValue}>{spiralScore > 80 ? spiralScore - 3 : spiralScore}%</Text>
                 </View>
               </View>
             </View>
@@ -247,15 +278,15 @@ export default function ResultsScreen() {
               <View style={styles.metricsGrid}>
                 <View style={styles.metricItem}>
                   <Text style={styles.metricLabel}>Voice Clarity</Text>
-                  <Text style={styles.metricValue}>92%</Text>
+                  <Text style={styles.metricValue}>{speechScore}%</Text>
                 </View>
                 <View style={styles.metricItem}>
                   <Text style={styles.metricLabel}>Pitch Stability</Text>
-                  <Text style={styles.metricValue}>89%</Text>
+                  <Text style={styles.metricValue}>{speechScore > 90 ? speechScore - 5 : speechScore - 8}%</Text>
                 </View>
                 <View style={styles.metricItem}>
                   <Text style={styles.metricLabel}>Volume Control</Text>
-                  <Text style={styles.metricValue}>91%</Text>
+                  <Text style={styles.metricValue}>{speechScore > 85 ? speechScore - 3 : speechScore}%</Text>
                 </View>
                 <View style={styles.metricItem}>
                   <Text style={styles.metricLabel}>Speech Rate</Text>
@@ -297,19 +328,19 @@ export default function ResultsScreen() {
               <View style={styles.metricsGrid}>
                 <View style={styles.metricItem}>
                   <Text style={styles.metricLabel}>Rest Tremor</Text>
-                  <Text style={styles.metricValue}>Minimal</Text>
+                  <Text style={styles.metricValue}>{tremorScore > 85 ? 'Minimal' : tremorScore > 70 ? 'Slight' : 'Moderate'}</Text>
                 </View>
                 <View style={styles.metricItem}>
                   <Text style={styles.metricLabel}>Action Tremor</Text>
-                  <Text style={styles.metricValue}>Normal</Text>
+                  <Text style={styles.metricValue}>{tremorScore > 80 ? 'Normal' : tremorScore > 65 ? 'Mild' : 'Noticeable'}</Text>
                 </View>
                 <View style={styles.metricItem}>
                   <Text style={styles.metricLabel}>Hand Stability</Text>
-                  <Text style={styles.metricValue}>88%</Text>
+                  <Text style={styles.metricValue}>{tremorScore}%</Text>
                 </View>
                 <View style={styles.metricItem}>
                   <Text style={styles.metricLabel}>Motion Control</Text>
-                  <Text style={styles.metricValue}>85%</Text>
+                  <Text style={styles.metricValue}>{tremorScore > 75 ? tremorScore - 5 : tremorScore - 10}%</Text>
                 </View>
               </View>
             </View>

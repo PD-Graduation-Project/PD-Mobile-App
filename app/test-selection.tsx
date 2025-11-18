@@ -10,8 +10,8 @@ export default function TestSelection() {
     // Map test IDs to routes
     const testRoutes: Record<string, string> = {
       'spiral-test': '/tests/spiral-test',
-      'speech-test': '/tests/speech',
-      'tremor-test': '/tests/tremor',
+      'speech-test': '/tests/speech-test',  // Fixed: was '/tests/speech'
+      'tremor-test': '/tests/tremor-test',  // Fixed: was '/tests/tremor'
     };
 
     const route = testRoutes[testId];

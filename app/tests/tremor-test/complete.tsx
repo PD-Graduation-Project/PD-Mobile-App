@@ -34,7 +34,7 @@ export default function TremorComplete() {
       <Text style={styles.description}>
         Congratulations! You've successfully completed all three diagnostic tests.
       </Text>
-      
+
       <View style={styles.testListContainer}>
         <View style={styles.testItem}>
           <CheckCircle2 size={20} color="#FFFFFF" style={styles.testIcon} />
@@ -52,7 +52,7 @@ export default function TremorComplete() {
 
       <View style={styles.footer}>
         <PrimaryButton onPress={handleComplete} style={styles.resultButton}>
-          <Text style={styles.resultButtonText}>View Results</Text>
+          <Text style={styles.resultButtonText} adjustsFontSizeToFit>View Results</Text>
         </PrimaryButton>
       </View>
     </SafeAreaView>
@@ -96,12 +96,6 @@ const styles = StyleSheet.create({
     padding: 24,
     width: '100%',
     marginBottom: 32,
-  },
-  testItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    marginBottom: 12,
   },
   testItem: {
     flexDirection: 'row',

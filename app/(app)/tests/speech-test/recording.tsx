@@ -24,9 +24,7 @@ export default function SpeechRecording() {
           if (prev >= 30) {
             setIsRecording(false);
             if (!hasCompleted.current) {
-              completeTest('speech-test', {
-                score: 82,
-              });
+              completeTest('speech-test', {});
               hasCompleted.current = true;
               router.push('/tests/speech-test/complete');
             }
@@ -70,9 +68,7 @@ export default function SpeechRecording() {
   const handleStopRecording = () => {
     setIsRecording(false);
     if (!hasCompleted.current) {
-      completeTest('speech-test', {
-        score: 82,
-      });
+      completeTest('speech-test', {});
       hasCompleted.current = true;
       router.push('/tests/speech-test/complete');
     }

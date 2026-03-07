@@ -42,9 +42,7 @@ export default function TremorTesting() {
         setTestProgress(100);
         clearInterval(testInterval);
         // Complete the test with mock data
-        completeTest('tremor-test', {
-          score: 78, // Replace with actual score from analysis
-        });
+        completeTest('tremor-test', {});
         setTimeout(() => {
           router.replace('/tests/tremor-test/complete');
         }, 500);

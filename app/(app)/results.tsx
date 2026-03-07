@@ -1,5 +1,12 @@
-import { useState } from 'react';
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
+import { useMemo, useState } from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  ActivityIndicator,
+} from 'react-native';
 import { router } from 'expo-router';
 import {
   Share2,
@@ -14,37 +21,88 @@ import {
 import { AppHeader } from '@/components/ui/AppHeader';
 import Button from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
-import { useTestsStore } from '@/store/testsStore';
+import { useTests } from '@/hooks/useTests';
+import { useUser } from '@/hooks/useUser';
 import { Colors } from '@/constants/Colors';
+import { Spacing } from '@/constants/Spacing';
+import { Typography } from '@/constants/Typography';
+import type { TestSession } from '@/types/api';
+
+type RiskLevel = 'Low' | 'Medium' | 'High';
+
+const getRiskFromScore = (score: number): RiskLevel => {
+  if (score >= 85) return 'Low';
+  if (score >= 70) return 'Medium';
+  return 'High';
+};
+
+const getRiskDescription = (risk: RiskLevel) => {
+  switch (risk) {
+    case 'Low':
+      return "Based on your test results, you show minimal indicators of Parkinson's Disease symptoms.";
+    case 'Medium':
+      return 'Some indicators suggest mild symptoms. Consider consulting a healthcare professional.';
+    case 'High':
+      return 'Multiple indicators detected. We recommend consulting a healthcare professional promptly.';
+    default:
+      return '';
+  }
+};
+
+const getMostRecentByType = (tests: TestSession[], testType: TestSession['test_type']) =>
+  tests.find((test) => test.test_type === testType && test.ml_score != null);
 
 export default function ResultsScreen() {
   const [view, setView] = useState<'summary' | 'detailed'>('summary');
-  const { getTestResult, getTestHistory } = useTestsStore();
-  const testHistory = getTestHistory();
+  const { data: testsData, isLoading, error, refetch } = useTests();
+  useUser();
 
-  // Get the most recent test result from history, or use a fallback if none exists
-  const latestResult =
-    testHistory.length > 0
-      ? testHistory[0]
-      : {
-          risk: 'Low',
-          date: new Date().toLocaleDateString('en-US', {
+  const completedTests = useMemo(() => {
+    const tests = testsData?.data.tests ?? [];
+    return tests
+      .filter((test) => test.status === 'completed' && test.ml_score != null)
+      .sort(
+        (a, b) =>
+          new Date(b.completed_at ?? b.created_at).getTime() -
+          new Date(a.completed_at ?? a.created_at).getTime()
+      );
+  }, [testsData]);
+
+  const spiralTest = useMemo(
+    () => getMostRecentByType(completedTests, 'drawing'),
+    [completedTests]
+  );
+  const speechTest = useMemo(() => getMostRecentByType(completedTests, 'voice'), [completedTests]);
+  const tremorTest = useMemo(() => getMostRecentByType(completedTests, 'tremor'), [completedTests]);
+
+  const scoreValues = useMemo(
+    () =>
+      [spiralTest?.ml_score, speechTest?.ml_score, tremorTest?.ml_score].filter(
+        (score): score is number => score != null
+      ),
+    [spiralTest, speechTest, tremorTest]
+  );
+
+  const roundedSpiralScore = spiralTest?.ml_score != null ? Math.round(spiralTest.ml_score) : null;
+  const roundedSpeechScore = speechTest?.ml_score != null ? Math.round(speechTest.ml_score) : null;
+  const roundedTremorScore = tremorTest?.ml_score != null ? Math.round(tremorTest.ml_score) : null;
+
+  const overallScore =
+    scoreValues.length > 0
+      ? Math.round(scoreValues.reduce((sum, score) => sum + score, 0) / scoreValues.length)
+      : null;
+  const latestDate =
+    completedTests.length > 0
+      ? new Date(completedTests[0].completed_at ?? completedTests[0].created_at).toLocaleDateString(
+          'en-US',
+          {
             month: 'long',
             day: 'numeric',
             year: 'numeric',
-          }),
-          score: 85,
-          details: {
-            spiral: 85,
-            voice: 92,
-            tremor: 78,
-          },
-        };
-
-  // Get current test scores for displaying
-  const spiralScore = getTestResult('spiral-test')?.score || latestResult.details?.spiral || 85;
-  const speechScore = getTestResult('speech-test')?.score || latestResult.details?.voice || 92;
-  const tremorScore = getTestResult('tremor-test')?.score || latestResult.details?.tremor || 78;
+          }
+        )
+      : '';
+  const risk = overallScore != null ? getRiskFromScore(overallScore) : null;
 
   const handleBack = () => {
     router.back();
@@ -54,21 +112,66 @@ export default function ResultsScreen() {
     router.push('/test-selection');
   };
 
+  if (isLoading) {
+    return (
+      <Container>
+        <AppHeader title="Your Results" onBack={handleBack} />
+        <View style={styles.stateContainer}>
+          <ActivityIndicator size="large" color={Colors.primary[500]} />
+          <Text style={styles.stateText}>Loading...</Text>
+        </View>
+      </Container>
+    );
+  }
+
+  if (error) {
+    return (
+      <Container>
+        <AppHeader title="Your Results" onBack={handleBack} />
+        <View style={styles.stateContainerWithPadding}>
+          <AlertCircle size={48} color={Colors.red[500]} />
+          <Text style={styles.errorTitle}>Something went wrong</Text>
+          <Text style={styles.errorSubtitle}>Unable to load data. Please try again.</Text>
+          <Button onPress={() => refetch()} style={styles.retryButton}>
+            Retry
+          </Button>
+        </View>
+      </Container>
+    );
+  }
+
+  if (!risk || scoreValues.length === 0) {
+    return (
+      <Container>
+        <AppHeader title="Your Results" onBack={handleBack} />
+        <View style={styles.stateContainerWithPadding}>
+          <AlertCircle size={48} color={Colors.text.tertiary} />
+          <Text style={styles.errorTitle}>No results yet</Text>
+          <Text style={styles.errorSubtitle}>
+            Complete your first test to see your analysis and risk assessment.
+          </Text>
+          <Button onPress={handleNewTest} style={styles.retryButton}>
+            Take New Test
+          </Button>
+        </View>
+      </Container>
+    );
+  }
+
   if (view === 'summary') {
     return (
       <Container>
-        <AppHeader title="Your Results" subtitle={latestResult.date} onBack={handleBack} />
+        <AppHeader title="Your Results" subtitle={latestDate} onBack={handleBack} />
 
         <ScrollView style={styles.content}>
-          {/* Risk Assessment Card */}
           <View
             style={[
               styles.riskCard,
               {
                 backgroundColor:
-                  latestResult.risk === 'Low'
+                  risk === 'Low'
                     ? Colors.green[600]
-                    : latestResult.risk === 'Medium'
+                    : risk === 'Medium'
                       ? Colors.yellow[500]
                       : Colors.red[600],
               },
@@ -76,19 +179,15 @@ export default function ResultsScreen() {
             <View style={styles.riskCardContent}>
               <View style={styles.riskTextContainer}>
                 <Text style={styles.riskSubtitle}>Overall Assessment</Text>
-                <Text style={styles.riskTitle}>{latestResult.risk} Risk</Text>
+                <Text style={styles.riskTitle}>{risk} Risk</Text>
               </View>
               <View style={styles.riskIconContainer}>
                 <TrendingDown size={32} color={Colors.surface} />
               </View>
             </View>
-            <Text style={styles.riskDescription}>
-              Based on your test results, you show minimal indicators of Parkinson&apos;s Disease
-              symptoms.
-            </Text>
+            <Text style={styles.riskDescription}>{getRiskDescription(risk)}</Text>
           </View>
 
-          {/* Test Summary Cards */}
           <View style={styles.testSummaryContainer}>
             <View style={styles.testCard}>
               <View style={styles.testCardHeader}>
@@ -105,9 +204,17 @@ export default function ResultsScreen() {
               </View>
               <View style={styles.progressBarContainer}>
                 <View style={styles.progressBar}>
-                  <View style={[styles.progressBarFill, { width: `${spiralScore}%` }]} />
+                  <View
+                    style={[
+                      styles.progressBarFill,
+                      { width: `${Math.max(0, roundedSpiralScore ?? 0)}%` },
+                    ]}
+                  />
                 </View>
-                <Text style={styles.progressLabel}>Consistency Score: {spiralScore}%</Text>
+                <Text style={styles.progressLabel}>
+                  Consistency Score: {roundedSpiralScore ?? 'N/A'}
+                  {roundedSpiralScore != null ? '%' : ''}
+                </Text>
               </View>
             </View>
 
@@ -126,9 +233,17 @@ export default function ResultsScreen() {
               </View>
               <View style={styles.progressBarContainer}>
                 <View style={styles.progressBar}>
-                  <View style={[styles.progressBarFill, { width: `${speechScore}%` }]} />
+                  <View
+                    style={[
+                      styles.progressBarFill,
+                      { width: `${Math.max(0, roundedSpeechScore ?? 0)}%` },
+                    ]}
+                  />
                 </View>
-                <Text style={styles.progressLabel}>Clarity Score: {speechScore}%</Text>
+                <Text style={styles.progressLabel}>
+                  Clarity Score: {roundedSpeechScore ?? 'N/A'}
+                  {roundedSpeechScore != null ? '%' : ''}
+                </Text>
               </View>
             </View>
 
@@ -147,14 +262,21 @@ export default function ResultsScreen() {
               </View>
               <View style={styles.progressBarContainer}>
                 <View style={styles.progressBar}>
-                  <View style={[styles.progressBarFill, { width: `${tremorScore}%` }]} />
+                  <View
+                    style={[
+                      styles.progressBarFill,
+                      { width: `${Math.max(0, roundedTremorScore ?? 0)}%` },
+                    ]}
+                  />
                 </View>
-                <Text style={styles.progressLabel}>Stability Score: {tremorScore}%</Text>
+                <Text style={styles.progressLabel}>
+                  Stability Score: {roundedTremorScore ?? 'N/A'}
+                  {roundedTremorScore != null ? '%' : ''}
+                </Text>
               </View>
             </View>
           </View>
 
-          {/* Medical Disclaimer */}
           <View style={styles.disclaimerCard}>
             <View style={styles.disclaimerContent}>
               <AlertCircle size={20} color={Colors.yellow[700]} style={styles.disclaimerIcon} />
@@ -180,8 +302,6 @@ export default function ResultsScreen() {
               <TouchableOpacity
                 style={styles.actionButton}
                 onPress={() => {
-                  // TODO: Implement share functionality when API is ready
-                  // For now, just show an alert
                   alert('Share functionality will be implemented when connected to the server');
                 }}>
                 <Share2 size={16} color={Colors.neutral[700]} style={styles.actionIcon} />
@@ -190,8 +310,6 @@ export default function ResultsScreen() {
               <TouchableOpacity
                 style={styles.actionButton}
                 onPress={() => {
-                  // TODO: Implement export PDF functionality when API is ready
-                  // For now, just show an alert
                   alert(
                     'Export PDF functionality will be implemented when connected to the server'
                   );
@@ -210,249 +328,294 @@ export default function ResultsScreen() {
     );
   }
 
-  if (view === 'detailed') {
-    return (
-      <Container>
-        <AppHeader
-          title="Detailed Analysis"
-          subtitle={latestResult.date}
-          onBack={() => setView('summary')}
-        />
+  return (
+    <Container>
+      <AppHeader
+        title="Detailed Analysis"
+        subtitle={latestDate}
+        onBack={() => setView('summary')}
+      />
 
-        <ScrollView style={styles.content}>
-          {/* Spiral Drawing Detailed */}
-          <View style={styles.detailedSection}>
-            <View style={styles.detailedSectionHeader}>
-              <View style={styles.detailedIconContainer}>
-                <PenTool size={24} color={Colors.purple[600]} />
-              </View>
-              <View>
-                <Text style={styles.detailedSectionTitle}>Spiral Drawing Analysis</Text>
-                <Text style={styles.detailedSectionSubtitle}>Pattern consistency assessment</Text>
-              </View>
+      <ScrollView style={styles.content}>
+        <View style={styles.detailedSection}>
+          <View style={styles.detailedSectionHeader}>
+            <View style={styles.detailedIconContainer}>
+              <PenTool size={24} color={Colors.purple[600]} />
             </View>
-
-            <View style={styles.metricsCard}>
-              <View style={styles.metricsGrid}>
-                <View style={styles.metricItem}>
-                  <Text style={styles.metricLabel}>Line Consistency</Text>
-                  <Text style={styles.metricValue}>
-                    {spiralScore > 90 ? spiralScore - 5 : spiralScore}%
-                  </Text>
-                </View>
-                <View style={styles.metricItem}>
-                  <Text style={styles.metricLabel}>Spacing Uniformity</Text>
-                  <Text style={styles.metricValue}>
-                    {spiralScore > 85 ? spiralScore - 7 : spiralScore - 10}%
-                  </Text>
-                </View>
-                <View style={styles.metricItem}>
-                  <Text style={styles.metricLabel}>Smoothness</Text>
-                  <Text style={styles.metricValue}>{spiralScore}%</Text>
-                </View>
-                <View style={styles.metricItem}>
-                  <Text style={styles.metricLabel}>Control</Text>
-                  <Text style={styles.metricValue}>
-                    {spiralScore > 80 ? spiralScore - 3 : spiralScore}%
-                  </Text>
-                </View>
-              </View>
+            <View>
+              <Text style={styles.detailedSectionTitle}>Spiral Drawing Analysis</Text>
+              <Text style={styles.detailedSectionSubtitle}>Pattern consistency assessment</Text>
             </View>
+          </View>
 
-            <View style={styles.findingsCard}>
-              <Text style={styles.findingsTitle}>Key Findings:</Text>
-              <View style={styles.findingItem}>
-                <View style={styles.findingBullet} />
-                <Text style={styles.findingText}>
-                  Drawing shows good motor control with minimal tremor
+          <View style={styles.metricsCard}>
+            <View style={styles.metricsGrid}>
+              <View style={styles.metricItem}>
+                <Text style={styles.metricLabel}>Line Consistency</Text>
+                <Text style={styles.metricValue}>
+                  {roundedSpiralScore != null
+                    ? `${roundedSpiralScore > 90 ? roundedSpiralScore - 5 : roundedSpiralScore}%`
+                    : 'N/A'}
                 </Text>
               </View>
-              <View style={styles.findingItem}>
-                <View style={styles.findingBullet} />
-                <Text style={styles.findingText}>
-                  Consistent line spacing throughout the spiral
+              <View style={styles.metricItem}>
+                <Text style={styles.metricLabel}>Spacing Uniformity</Text>
+                <Text style={styles.metricValue}>
+                  {roundedSpiralScore != null
+                    ? `${roundedSpiralScore > 85 ? roundedSpiralScore - 7 : roundedSpiralScore - 10}%`
+                    : 'N/A'}
                 </Text>
               </View>
-              <View style={styles.findingItem}>
-                <View style={styles.findingBullet} />
-                <Text style={styles.findingText}>Wave pattern shows smooth, controlled motion</Text>
+              <View style={styles.metricItem}>
+                <Text style={styles.metricLabel}>Smoothness</Text>
+                <Text style={styles.metricValue}>
+                  {roundedSpiralScore != null ? `${roundedSpiralScore}%` : 'N/A'}
+                </Text>
+              </View>
+              <View style={styles.metricItem}>
+                <Text style={styles.metricLabel}>Control</Text>
+                <Text style={styles.metricValue}>
+                  {roundedSpiralScore != null
+                    ? `${roundedSpiralScore > 80 ? roundedSpiralScore - 3 : roundedSpiralScore}%`
+                    : 'N/A'}
+                </Text>
               </View>
             </View>
           </View>
 
-          {/* Voice Analysis Detailed */}
-          <View style={styles.detailedSection}>
-            <View style={styles.detailedSectionHeader}>
-              <View style={styles.detailedIconContainer}>
-                <Mic size={24} color={Colors.primary[500]} />
-              </View>
-              <View>
-                <Text style={styles.detailedSectionTitle}>Voice Analysis</Text>
-                <Text style={styles.detailedSectionSubtitle}>Vocal pattern metrics</Text>
-              </View>
-            </View>
-
-            <View style={styles.metricsCard}>
-              <View style={styles.metricsGrid}>
-                <View style={styles.metricItem}>
-                  <Text style={styles.metricLabel}>Voice Clarity</Text>
-                  <Text style={styles.metricValue}>{speechScore}%</Text>
-                </View>
-                <View style={styles.metricItem}>
-                  <Text style={styles.metricLabel}>Pitch Stability</Text>
-                  <Text style={styles.metricValue}>
-                    {speechScore > 90 ? speechScore - 5 : speechScore - 8}%
-                  </Text>
-                </View>
-                <View style={styles.metricItem}>
-                  <Text style={styles.metricLabel}>Volume Control</Text>
-                  <Text style={styles.metricValue}>
-                    {speechScore > 85 ? speechScore - 3 : speechScore}%
-                  </Text>
-                </View>
-                <View style={styles.metricItem}>
-                  <Text style={styles.metricLabel}>Speech Rate</Text>
-                  <Text style={styles.metricValue}>Normal</Text>
-                </View>
-              </View>
-            </View>
-
-            <View style={styles.findingsCard}>
-              <Text style={styles.findingsTitle}>Key Findings:</Text>
-              <View style={styles.findingItem}>
-                <View style={styles.findingBullet} />
-                <Text style={styles.findingText}>
-                  Clear articulation with normal speech patterns
-                </Text>
-              </View>
-              <View style={styles.findingItem}>
-                <View style={styles.findingBullet} />
-                <Text style={styles.findingText}>Consistent volume throughout recording</Text>
-              </View>
-              <View style={styles.findingItem}>
-                <View style={styles.findingBullet} />
-                <Text style={styles.findingText}>No significant monotone indicators detected</Text>
-              </View>
-            </View>
-          </View>
-
-          {/* Tremor Analysis Detailed */}
-          <View style={styles.detailedSection}>
-            <View style={styles.detailedSectionHeader}>
-              <View style={styles.detailedIconContainer}>
-                <Activity size={24} color={Colors.orange[500]} />
-              </View>
-              <View>
-                <Text style={styles.detailedSectionTitle}>Tremor Measurement</Text>
-                <Text style={styles.detailedSectionSubtitle}>Motion stability metrics</Text>
-              </View>
-            </View>
-
-            <View style={styles.metricsCard}>
-              <View style={styles.metricsGrid}>
-                <View style={styles.metricItem}>
-                  <Text style={styles.metricLabel}>Rest Tremor</Text>
-                  <Text style={styles.metricValue}>
-                    {tremorScore > 85 ? 'Minimal' : tremorScore > 70 ? 'Slight' : 'Moderate'}
-                  </Text>
-                </View>
-                <View style={styles.metricItem}>
-                  <Text style={styles.metricLabel}>Action Tremor</Text>
-                  <Text style={styles.metricValue}>
-                    {tremorScore > 80 ? 'Normal' : tremorScore > 65 ? 'Mild' : 'Noticeable'}
-                  </Text>
-                </View>
-                <View style={styles.metricItem}>
-                  <Text style={styles.metricLabel}>Hand Stability</Text>
-                  <Text style={styles.metricValue}>{tremorScore}%</Text>
-                </View>
-                <View style={styles.metricItem}>
-                  <Text style={styles.metricLabel}>Motion Control</Text>
-                  <Text style={styles.metricValue}>
-                    {tremorScore > 75 ? tremorScore - 5 : tremorScore - 10}%
-                  </Text>
-                </View>
-              </View>
-            </View>
-
-            <View style={styles.findingsCard}>
-              <Text style={styles.findingsTitle}>Key Findings:</Text>
-              <View style={styles.findingItem}>
-                <View style={styles.findingBullet} />
-                <Text style={styles.findingText}>
-                  Minimal tremor detected during rest positions
-                </Text>
-              </View>
-              <View style={styles.findingItem}>
-                <View style={styles.findingBullet} />
-                <Text style={styles.findingText}>Good motor control during movement tasks</Text>
-              </View>
-              <View style={styles.findingItem}>
-                <View style={styles.findingBullet} />
-                <Text style={styles.findingText}>No significant postural instability observed</Text>
-              </View>
-            </View>
-          </View>
-
-          {/* Recommendations */}
-          <View style={styles.recommendationsCard}>
-            <Text style={styles.findingsTitle}>Recommendations:</Text>
+          <View style={styles.findingsCard}>
+            <Text style={styles.findingsTitle}>Key Findings:</Text>
             <View style={styles.findingItem}>
-              <View style={styles.recommendationBullet} />
+              <View style={styles.findingBullet} />
               <Text style={styles.findingText}>
-                Continue regular testing every 2-4 weeks to monitor trends
+                Drawing shows good motor control with minimal tremor
               </Text>
             </View>
             <View style={styles.findingItem}>
-              <View style={styles.recommendationBullet} />
-              <Text style={styles.findingText}>
-                Share these results with your healthcare provider
-              </Text>
+              <View style={styles.findingBullet} />
+              <Text style={styles.findingText}>Consistent line spacing throughout the spiral</Text>
             </View>
             <View style={styles.findingItem}>
-              <View style={styles.recommendationBullet} />
-              <Text style={styles.findingText}>
-                Maintain a healthy lifestyle with regular exercise
-              </Text>
+              <View style={styles.findingBullet} />
+              <Text style={styles.findingText}>Wave pattern shows smooth, controlled motion</Text>
             </View>
           </View>
-        </ScrollView>
-      </Container>
-    );
-  }
+        </View>
 
-  return null;
+        <View style={styles.detailedSection}>
+          <View style={styles.detailedSectionHeader}>
+            <View style={styles.detailedIconContainer}>
+              <Mic size={24} color={Colors.primary[500]} />
+            </View>
+            <View>
+              <Text style={styles.detailedSectionTitle}>Voice Analysis</Text>
+              <Text style={styles.detailedSectionSubtitle}>Vocal pattern metrics</Text>
+            </View>
+          </View>
+
+          <View style={styles.metricsCard}>
+            <View style={styles.metricsGrid}>
+              <View style={styles.metricItem}>
+                <Text style={styles.metricLabel}>Voice Clarity</Text>
+                <Text style={styles.metricValue}>
+                  {roundedSpeechScore != null ? `${roundedSpeechScore}%` : 'N/A'}
+                </Text>
+              </View>
+              <View style={styles.metricItem}>
+                <Text style={styles.metricLabel}>Pitch Stability</Text>
+                <Text style={styles.metricValue}>
+                  {roundedSpeechScore != null
+                    ? `${roundedSpeechScore > 90 ? roundedSpeechScore - 5 : roundedSpeechScore - 8}%`
+                    : 'N/A'}
+                </Text>
+              </View>
+              <View style={styles.metricItem}>
+                <Text style={styles.metricLabel}>Volume Control</Text>
+                <Text style={styles.metricValue}>
+                  {roundedSpeechScore != null
+                    ? `${roundedSpeechScore > 85 ? roundedSpeechScore - 3 : roundedSpeechScore}%`
+                    : 'N/A'}
+                </Text>
+              </View>
+              <View style={styles.metricItem}>
+                <Text style={styles.metricLabel}>Speech Rate</Text>
+                <Text style={styles.metricValue}>Normal</Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.findingsCard}>
+            <Text style={styles.findingsTitle}>Key Findings:</Text>
+            <View style={styles.findingItem}>
+              <View style={styles.findingBullet} />
+              <Text style={styles.findingText}>Clear articulation with normal speech patterns</Text>
+            </View>
+            <View style={styles.findingItem}>
+              <View style={styles.findingBullet} />
+              <Text style={styles.findingText}>Consistent volume throughout recording</Text>
+            </View>
+            <View style={styles.findingItem}>
+              <View style={styles.findingBullet} />
+              <Text style={styles.findingText}>No significant monotone indicators detected</Text>
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.detailedSection}>
+          <View style={styles.detailedSectionHeader}>
+            <View style={styles.detailedIconContainer}>
+              <Activity size={24} color={Colors.orange[500]} />
+            </View>
+            <View>
+              <Text style={styles.detailedSectionTitle}>Tremor Measurement</Text>
+              <Text style={styles.detailedSectionSubtitle}>Motion stability metrics</Text>
+            </View>
+          </View>
+
+          <View style={styles.metricsCard}>
+            <View style={styles.metricsGrid}>
+              <View style={styles.metricItem}>
+                <Text style={styles.metricLabel}>Rest Tremor</Text>
+                <Text style={styles.metricValue}>
+                  {roundedTremorScore != null
+                    ? roundedTremorScore > 85
+                      ? 'Minimal'
+                      : roundedTremorScore > 70
+                        ? 'Slight'
+                        : 'Moderate'
+                    : 'N/A'}
+                </Text>
+              </View>
+              <View style={styles.metricItem}>
+                <Text style={styles.metricLabel}>Action Tremor</Text>
+                <Text style={styles.metricValue}>
+                  {roundedTremorScore != null
+                    ? roundedTremorScore > 80
+                      ? 'Normal'
+                      : roundedTremorScore > 65
+                        ? 'Mild'
+                        : 'Noticeable'
+                    : 'N/A'}
+                </Text>
+              </View>
+              <View style={styles.metricItem}>
+                <Text style={styles.metricLabel}>Hand Stability</Text>
+                <Text style={styles.metricValue}>
+                  {roundedTremorScore != null ? `${roundedTremorScore}%` : 'N/A'}
+                </Text>
+              </View>
+              <View style={styles.metricItem}>
+                <Text style={styles.metricLabel}>Motion Control</Text>
+                <Text style={styles.metricValue}>
+                  {roundedTremorScore != null
+                    ? `${roundedTremorScore > 75 ? roundedTremorScore - 5 : roundedTremorScore - 10}%`
+                    : 'N/A'}
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.findingsCard}>
+            <Text style={styles.findingsTitle}>Key Findings:</Text>
+            <View style={styles.findingItem}>
+              <View style={styles.findingBullet} />
+              <Text style={styles.findingText}>Minimal tremor detected during rest positions</Text>
+            </View>
+            <View style={styles.findingItem}>
+              <View style={styles.findingBullet} />
+              <Text style={styles.findingText}>Good motor control during movement tasks</Text>
+            </View>
+            <View style={styles.findingItem}>
+              <View style={styles.findingBullet} />
+              <Text style={styles.findingText}>No significant postural instability observed</Text>
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.recommendationsCard}>
+          <Text style={styles.findingsTitle}>Recommendations:</Text>
+          <View style={styles.findingItem}>
+            <View style={styles.recommendationBullet} />
+            <Text style={styles.findingText}>
+              Continue regular testing every 2-4 weeks to monitor trends
+            </Text>
+          </View>
+          <View style={styles.findingItem}>
+            <View style={styles.recommendationBullet} />
+            <Text style={styles.findingText}>
+              Share these results with your healthcare provider
+            </Text>
+          </View>
+          <View style={styles.findingItem}>
+            <View style={styles.recommendationBullet} />
+            <Text style={styles.findingText}>
+              Maintain a healthy lifestyle with regular exercise
+            </Text>
+          </View>
+        </View>
+      </ScrollView>
+    </Container>
+  );
 }
 
 const styles = StyleSheet.create({
+  stateContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: Spacing['2xl'],
+  },
+  stateContainerWithPadding: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: Spacing['2xl'],
+  },
+  stateText: {
+    ...Typography.body,
+    marginTop: Spacing.lg,
+    color: Colors.text.secondary,
+  },
+  errorTitle: {
+    ...Typography.h3,
+    marginTop: Spacing.lg,
+    textAlign: 'center',
+  },
+  errorSubtitle: {
+    ...Typography.body,
+    marginTop: Spacing.sm,
+    textAlign: 'center',
+  },
+  retryButton: {
+    marginTop: Spacing['2xl'],
+  },
   content: {
     flex: 1,
-    paddingHorizontal: 24,
-    paddingVertical: 16,
+    paddingHorizontal: Spacing['2xl'],
+    paddingVertical: Spacing.lg,
   },
   riskCard: {
     borderRadius: 24,
-    padding: 24,
-    marginBottom: 24,
+    padding: Spacing['2xl'],
+    marginBottom: Spacing['2xl'],
     overflow: 'hidden',
   },
   riskCardContent: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: Spacing.lg,
   },
   riskTextContainer: {
     flex: 1,
   },
   riskSubtitle: {
-    fontSize: 14,
+    ...Typography.bodySmall,
     color: 'rgba(255, 255, 255, 0.8)',
-    marginBottom: 4,
+    marginBottom: Spacing.xs,
   },
   riskTitle: {
-    fontSize: 24,
-    fontWeight: '600',
+    ...Typography.h2,
     color: Colors.surface,
   },
   riskIconContainer: {
@@ -464,24 +627,24 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   riskDescription: {
-    fontSize: 14,
+    ...Typography.bodySmall,
     color: 'rgba(255, 255, 255, 0.9)',
   },
   testSummaryContainer: {
-    gap: 12,
-    marginBottom: 24,
+    gap: Spacing.md,
+    marginBottom: Spacing['2xl'],
   },
   testCard: {
     backgroundColor: Colors.surface,
     borderWidth: 2,
     borderColor: Colors.border,
     borderRadius: 16,
-    padding: 16,
+    padding: Spacing.lg,
   },
   testCardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: Spacing.md,
   },
   testIconContainer: {
     width: 48,
@@ -490,49 +653,45 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 12,
+    marginRight: Spacing.md,
   },
   testInfoContainer: {
     flex: 1,
   },
   testTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: Colors.text.primary,
+    ...Typography.label,
     marginBottom: 2,
   },
   testSubtitle: {
-    fontSize: 14,
-    color: Colors.text.secondary,
+    ...Typography.bodySmall,
   },
   testBadge: {
     backgroundColor: Colors.green[100],
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xs,
     borderRadius: 12,
   },
   testBadgeText: {
-    fontSize: 12,
-    fontWeight: '600',
+    ...Typography.caption,
     color: Colors.green[800],
+    fontWeight: '600',
   },
   progressBarContainer: {
-    marginTop: 8,
+    marginTop: Spacing.sm,
   },
   progressBar: {
     height: 8,
     backgroundColor: Colors.border,
     borderRadius: 4,
     overflow: 'hidden',
-    marginBottom: 4,
+    marginBottom: Spacing.xs,
   },
   progressBarFill: {
     height: '100%',
     backgroundColor: Colors.green[500],
   },
   progressLabel: {
-    fontSize: 12,
-    color: Colors.text.secondary,
+    ...Typography.caption,
     textAlign: 'left',
   },
   disclaimerCard: {
@@ -540,12 +699,12 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: Colors.yellow[200],
     borderRadius: 16,
-    padding: 16,
-    marginBottom: 16,
+    padding: Spacing.lg,
+    marginBottom: Spacing.lg,
   },
   disclaimerContent: {
     flexDirection: 'row',
-    gap: 12,
+    gap: Spacing.md,
   },
   disclaimerIcon: {
     flexShrink: 0,
@@ -554,18 +713,17 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   disclaimerTitle: {
-    fontSize: 14,
-    fontWeight: '600',
+    ...Typography.label,
     color: Colors.yellow[800],
-    marginBottom: 4,
+    marginBottom: Spacing.xs,
   },
   disclaimerText: {
-    fontSize: 14,
+    ...Typography.bodySmall,
     color: Colors.yellow[900],
   },
   footer: {
-    paddingHorizontal: 24,
-    paddingVertical: 16,
+    paddingHorizontal: Spacing['2xl'],
+    paddingVertical: Spacing.lg,
     borderTopWidth: 1,
     borderTopColor: Colors.border,
   },
@@ -573,22 +731,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 12,
+    marginBottom: Spacing.md,
   },
   detailedButtonText: {
+    ...Typography.button,
     color: Colors.surface,
-    fontSize: 16,
-    fontWeight: '600',
   },
   buttonIcon: {
-    marginLeft: 8,
+    marginLeft: Spacing.sm,
   },
   actionButtonsContainer: {
-    marginBottom: 16,
+    marginBottom: Spacing.lg,
   },
   actionButtonRow: {
     flexDirection: 'row',
-    gap: 12,
+    gap: Spacing.md,
   },
   actionButton: {
     flex: 1,
@@ -601,26 +758,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   actionIcon: {
-    marginRight: 8,
+    marginRight: Spacing.sm,
   },
   actionButtonText: {
+    ...Typography.button,
     color: Colors.neutral[700],
-    fontSize: 16,
-    fontWeight: '600',
   },
   newTestButtonText: {
+    ...Typography.button,
     color: Colors.surface,
-    fontSize: 16,
-    fontWeight: '600',
   },
   detailedSection: {
-    marginBottom: 24,
+    marginBottom: Spacing['2xl'],
   },
   detailedSectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    marginBottom: 16,
+    gap: Spacing.md,
+    marginBottom: Spacing.lg,
   },
   detailedIconContainer: {
     width: 48,
@@ -631,21 +786,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   detailedSectionTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: Colors.text.primary,
+    ...Typography.h4,
   },
   detailedSectionSubtitle: {
-    fontSize: 14,
-    color: Colors.text.secondary,
+    ...Typography.bodySmall,
   },
   metricsCard: {
     backgroundColor: Colors.purple[50],
     borderWidth: 2,
     borderColor: Colors.purple[200],
     borderRadius: 16,
-    padding: 16,
-    marginBottom: 16,
+    padding: Spacing.lg,
+    marginBottom: Spacing.lg,
   },
   metricsGrid: {
     flexDirection: 'row',
@@ -654,16 +806,15 @@ const styles = StyleSheet.create({
   },
   metricItem: {
     width: '48%',
-    marginBottom: 12,
+    marginBottom: Spacing.md,
   },
   metricLabel: {
-    fontSize: 12,
+    ...Typography.caption,
     color: Colors.purple[700],
-    marginBottom: 4,
+    marginBottom: Spacing.xs,
   },
   metricValue: {
-    fontSize: 18,
-    fontWeight: '600',
+    ...Typography.h4,
     color: Colors.purple[900],
   },
   findingsCard: {
@@ -671,18 +822,16 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: Colors.border,
     borderRadius: 16,
-    padding: 16,
+    padding: Spacing.lg,
   },
   findingsTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: Colors.text.primary,
-    marginBottom: 12,
+    ...Typography.label,
+    marginBottom: Spacing.md,
   },
   findingItem: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    marginBottom: 8,
+    marginBottom: Spacing.sm,
   },
   findingBullet: {
     width: 6,
@@ -690,10 +839,10 @@ const styles = StyleSheet.create({
     borderRadius: 3,
     backgroundColor: Colors.green[500],
     marginTop: 6,
-    marginRight: 8,
+    marginRight: Spacing.sm,
   },
   findingText: {
-    fontSize: 14,
+    ...Typography.bodySmall,
     color: Colors.neutral[700],
     flex: 1,
   },
@@ -702,7 +851,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: Colors.primary[300],
     borderRadius: 16,
-    padding: 16,
+    padding: Spacing.lg,
   },
   recommendationBullet: {
     width: 6,
@@ -710,6 +859,6 @@ const styles = StyleSheet.create({
     borderRadius: 3,
     backgroundColor: Colors.primary[600],
     marginTop: 6,
-    marginRight: 8,
+    marginRight: Spacing.sm,
   },
 });

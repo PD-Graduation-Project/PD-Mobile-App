@@ -1,6 +1,6 @@
 import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Alert } from 'react-native';
-import { router } from 'expo-router';
-import { User, Shield, Globe, Bell, Key, LogOut, Info, Moon } from 'lucide-react-native';
+import { router, type Href } from 'expo-router';
+import { User, Shield, Bell, Key, LogOut, Info, Cpu, ClipboardList } from 'lucide-react-native';
 import { AppHeader } from '@/components/ui/AppHeader';
 import { Container } from '@/components/ui/Container';
 import { useTestsStore } from '@/store/testsStore';
@@ -50,23 +50,24 @@ export default function SettingsScreen() {
     );
   };
 
-  const handleDataSync = () => {
-    // TODO: Implement data sync when connected to the server
-    Alert.alert('Data Sync', 'Data synchronization will be available when connected to the server');
-  };
-
-  const handleThemeChange = () => {
-    // TODO: Implement theme switching functionality
-    Alert.alert('Theme', 'Theme selection will be available in a future update');
-  };
-
   const menuItems = [
     {
       id: 'profile',
       title: 'Profile',
       icon: User,
-      action: () =>
-        Alert.alert('Profile', 'Profile management will be available when connected to the server'),
+      action: () => router.push('/profile' as Href),
+    },
+    {
+      id: 'devices',
+      title: 'My Devices',
+      icon: Cpu,
+      action: () => router.push('/devices' as Href),
+    },
+    {
+      id: 'questionnaire',
+      title: 'Questionnaire',
+      icon: ClipboardList,
+      action: () => router.push('/onboarding' as Href),
     },
     {
       id: 'notifications',
@@ -81,18 +82,6 @@ export default function SettingsScreen() {
       icon: Shield,
       action: () =>
         Alert.alert('Privacy', 'Privacy settings will be available when connected to the server'),
-    },
-    {
-      id: 'data-sync',
-      title: 'Sync Data',
-      icon: Globe,
-      action: handleDataSync,
-    },
-    {
-      id: 'theme',
-      title: 'Dark Mode',
-      icon: Moon,
-      action: handleThemeChange,
     },
     {
       id: 'about',

@@ -17,7 +17,6 @@ export default function SpiralComplete() {
     // Mark test as completed when this screen loads
     completeTest('spiral-test', {
       imageUri: capturedImage || undefined,
-      score: 85, // Replace with actual score from analysis
     });
   }, [capturedImage, completeTest]);
 

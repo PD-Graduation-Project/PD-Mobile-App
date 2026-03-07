@@ -14,9 +14,7 @@ export default function SpeechComplete() {
     // Ensure test is marked as completed when this screen loads
     // The test should already be completed at the recording step,
     // but we ensure the status is correct here
-    completeTest('speech-test', {
-      score: 82, // Replace with actual score from analysis
-    });
+    completeTest('speech-test', {});
   }, [completeTest]);
 
   const handleComplete = () => {

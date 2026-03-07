@@ -14,9 +14,7 @@ export default function TremorComplete() {
     // Ensure test is marked as completed when this screen loads
     // The test should already be completed at the testing step,
     // but we ensure the status is correct here
-    completeTest('tremor-test', {
-      score: 78, // Replace with actual score from analysis
-    });
+    completeTest('tremor-test', {});
   }, [completeTest]);
 
   const handleComplete = () => {

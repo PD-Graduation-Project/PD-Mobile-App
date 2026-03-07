@@ -1,13 +1,17 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, Animated } from 'react-native';
 import { router } from 'expo-router';
 import { Activity } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/Colors';
+import { useAuth, useHydration } from '@/hooks/useAuth';
 
 export default function SplashScreen() {
-  const scaleAnimation = new Animated.Value(0);
-  const opacityAnimation = new Animated.Value(0);
+  const scaleAnimation = useRef(new Animated.Value(0)).current;
+  const opacityAnimation = useRef(new Animated.Value(0)).current;
+
+  const { isHydrated } = useHydration();
+  const { isAuthenticated } = useAuth();
 
   useEffect(() => {
     // Animate the logo in
@@ -23,14 +27,22 @@ export default function SplashScreen() {
         useNativeDriver: true,
       }),
     ]).start();
+  }, [scaleAnimation, opacityAnimation]);
 
-    // Auto navigate after a delay
-    const timer = setTimeout(() => {
-      router.replace('/home');
-    }, 2000);
+  useEffect(() => {
+    if (isHydrated) {
+      // Add a small delay to allow animation to complete
+      const timer = setTimeout(() => {
+        if (isAuthenticated) {
+          router.replace('/(app)/home');
+        } else {
+          router.replace('/(auth)/login');
+        }
+      }, 1000);
 
-    return () => clearTimeout(timer);
-  }, []);
+      return () => clearTimeout(timer);
+    }
+  }, [isHydrated, isAuthenticated]);
 
   return (
     <SafeAreaView style={styles.container}>

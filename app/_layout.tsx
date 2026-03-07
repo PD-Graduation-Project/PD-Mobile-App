@@ -1,21 +1,10 @@
-import { Stack } from 'expo-router';
-import { Colors } from '@/constants/Colors';
+import { Slot } from 'expo-router';
+import { QueryProvider } from '@/providers/QueryProvider';
 
-export default function Layout() {
+export default function RootLayout() {
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        animation: 'slide_from_right',
-        contentStyle: { backgroundColor: Colors.background },
-      }}>
-      <Stack.Screen name="index" />
-      <Stack.Screen name="onboarding" />
-      <Stack.Screen name="home" />
-      <Stack.Screen name="test-selection" />
-      <Stack.Screen name="results" />
-      <Stack.Screen name="history" />
-      <Stack.Screen name="settings" />
-    </Stack>
+    <QueryProvider>
+      <Slot />
+    </QueryProvider>
   );
 }

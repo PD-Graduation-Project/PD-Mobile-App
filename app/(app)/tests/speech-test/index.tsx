@@ -34,7 +34,7 @@ export default function SpeechInstructions() {
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.needsCard}>
-          <Text style={styles.needsTitle}>What you'll need:</Text>
+          <Text style={styles.needsTitle}>What you&apos;ll need:</Text>
           <View style={styles.listItem}>
             <View style={styles.bullet} />
             <Text style={styles.needsText}>A quiet location</Text>
@@ -77,7 +77,7 @@ export default function SpeechInstructions() {
         <View style={styles.tipCard}>
           <Text style={styles.tipText}>
             <Text style={styles.tipBold}>Tip:</Text> Speak naturally as you would in a normal
-            conversation. Don't worry about being perfect.
+            conversation. Don&apos;t worry about being perfect.
           </Text>
         </View>
       </ScrollView>

@@ -6,16 +6,28 @@ import { Container } from '@/components/ui/Container';
 import { useTestsStore } from '@/store/testsStore';
 import { Colors } from '@/constants/Colors';
 
+import { useAuth } from '@/hooks/useAuth';
+
 export default function SettingsScreen() {
   const { resetAllTests, clearTestHistory } = useTestsStore();
+  const { logout } = useAuth();
 
   const handleBack = () => {
     router.back();
   };
 
   const handleLogout = () => {
-    // TODO: Implement logout functionality when authentication is connected
-    Alert.alert('Logout', 'Logout functionality will be implemented when connected to the server');
+    Alert.alert('Log Out', 'Are you sure you want to log out?', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Log Out',
+        style: 'destructive',
+        onPress: async () => {
+          await logout();
+          router.replace('/login');
+        },
+      },
+    ]);
   };
 
   const handleClearData = () => {

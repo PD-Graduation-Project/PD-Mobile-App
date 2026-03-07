@@ -33,7 +33,7 @@ export default function TremorInstructions() {
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.needsCard}>
-          <Text style={styles.needsTitle}>What you'll need:</Text>
+          <Text style={styles.needsTitle}>What you&apos;ll need:</Text>
           <View style={styles.listItem}>
             <View style={styles.bullet} />
             <Text style={styles.needsText}>Your smartphone (this device)</Text>
@@ -57,7 +57,7 @@ export default function TremorInstructions() {
           <View style={styles.stepContent}>
             <Text style={styles.stepTitle}>Hold your phone</Text>
             <Text style={styles.stepDescription}>
-              The phone's motion sensors will detect hand movements and tremors.
+              The phone&apos;s motion sensors will detect hand movements and tremors.
             </Text>
           </View>
         </View>
@@ -69,7 +69,7 @@ export default function TremorInstructions() {
           <View style={styles.stepContent}>
             <Text style={styles.stepTitle}>Follow the instructions</Text>
             <Text style={styles.stepDescription}>
-              You'll be asked to perform simple hand movements and hold positions.
+              You&apos;ll be asked to perform simple hand movements and hold positions.
             </Text>
           </View>
         </View>
@@ -94,8 +94,8 @@ export default function TremorInstructions() {
 
         <View style={styles.noteCard}>
           <Text style={styles.noteText}>
-            <Text style={styles.noteBold}>Note:</Text> Make sure you're in a comfortable position
-            before starting. The test cannot be paused once begun.
+            <Text style={styles.noteBold}>Note:</Text> Make sure you&apos;re in a comfortable
+            position before starting. The test cannot be paused once begun.
           </Text>
         </View>
       </ScrollView>

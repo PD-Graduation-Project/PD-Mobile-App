@@ -83,7 +83,7 @@ export default function ResultsScreen() {
               </View>
             </View>
             <Text style={styles.riskDescription}>
-              Based on your test results, you show minimal indicators of Parkinson's Disease
+              Based on your test results, you show minimal indicators of Parkinson&apos;s Disease
               symptoms.
             </Text>
           </View>

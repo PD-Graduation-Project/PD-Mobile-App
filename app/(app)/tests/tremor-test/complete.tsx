@@ -33,7 +33,7 @@ export default function TremorComplete() {
         All Tests Complete!
       </Text>
       <Text style={styles.description}>
-        Congratulations! You've successfully completed all three diagnostic tests.
+        Congratulations! You&apos;ve successfully completed all three diagnostic tests.
       </Text>
 
       <View style={styles.testListContainer}>

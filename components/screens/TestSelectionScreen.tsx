@@ -2,13 +2,13 @@ import { StyleSheet, Text, View, ScrollView } from 'react-native';
 import { Activity, ChevronRight, Mic, Pencil } from 'lucide-react-native';
 import { Container } from '../ui/Container';
 import { AppHeader } from '../ui/AppHeader';
-import TestCard, { TestStatus } from '../ui/TestCard';
+import TestCard from '../ui/TestCard';
 import * as Progress from 'react-native-progress';
 import Badge from '../ui/Badge';
 import Button from '../ui/Button';
 import { useTestsStore } from '@/store/testsStore';
 import { Colors } from '@/constants/Colors';
-import { BorderRadius, IconSize, Spacing } from '@/constants/Spacing';
+import { BorderRadius, Spacing } from '@/constants/Spacing';
 import { Typography } from '@/constants/Typography';
 
 interface TestSelectionProps {
@@ -29,21 +29,21 @@ const TestSelectionScreen = ({ onBack, onStartTest, onViewResults }: TestSelecti
   const testDefinitions = [
     {
       id: 'spiral-test',
-      icon: <Pencil size={IconSize.xl} color={Colors.purple[600]} />,
+      icon: Pencil,
       title: 'Spiral Drawing Test',
       description: 'Draw a spiral and wave on paper, then photograph it for analysis',
       color: 'purple' as const,
     },
     {
       id: 'speech-test',
-      icon: <Mic size={IconSize.xl} color={Colors.primary[600]} />,
+      icon: Mic,
       title: 'Voice Analysis Test',
       description: 'Record your voice reading a passage for vocal pattern analysis',
       color: 'blue' as const,
     },
     {
       id: 'tremor-test',
-      icon: <Activity size={IconSize.xl} color={Colors.orange[600]} />,
+      icon: Activity,
       title: 'Tremor Measurement',
       description: "Measure hand tremors using your device's motion sensors",
       color: 'orange' as const,
@@ -97,7 +97,7 @@ const TestSelectionScreen = ({ onBack, onStartTest, onViewResults }: TestSelecti
             variant="success"
             size="lg"
             onPress={onViewResults}
-            icon={<ChevronRight size={IconSize.md} color={Colors.text.inverse} />}
+            icon={ChevronRight}
             iconPosition="right">
             View Results
           </Button>

@@ -1,5 +1,5 @@
 import { StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
-import React from 'react';
+import { LucideIcon } from 'lucide-react-native';
 import Badge, { BadgeVariant } from './Badge';
 import CheckIcon from './CheckIcon';
 import Button from './Button';
@@ -10,7 +10,7 @@ import { Typography } from '@/constants/Typography';
 export type TestStatus = 'not-started' | 'in-progress' | 'completed';
 
 interface TestCardProps {
-  icon: React.ReactElement;
+  icon: LucideIcon;
   title: string;
   description: string;
   status: TestStatus;
@@ -26,6 +26,7 @@ export default function TestCard({
   color,
   onPress,
 }: TestCardProps) {
+  const Icon = icon;
   const isCompleted = status === 'completed';
 
   const colorStyles = {
@@ -93,7 +94,7 @@ export default function TestCard({
       <View style={styles.testCardHeader}>
         <View
           style={[styles.iconContainer, { backgroundColor: currentColor.icon.backgroundColor }]}>
-          {icon}
+          <Icon size={28} color={currentColor.icon.color} />
         </View>
         <View style={styles.testInfo}>
           <View style={styles.titleRow}>

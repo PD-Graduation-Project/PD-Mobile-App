@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
 import { TouchableOpacity, StyleSheet, ViewStyle, TextStyle, Text, View } from 'react-native';
+import { LucideIcon } from 'lucide-react-native';
 import { Colors } from '@/constants/Colors';
 import { BorderRadius, ComponentSize, Spacing } from '@/constants/Spacing';
 import { Typography } from '@/constants/Typography';
@@ -12,7 +13,7 @@ interface ButtonProps {
   variant?: ButtonVariant;
   disabled?: boolean;
   loading?: boolean;
-  icon?: ReactNode;
+  icon?: LucideIcon;
   iconPosition?: 'left' | 'right';
   size?: 'sm' | 'md' | 'lg';
   style?: ViewStyle;
@@ -31,6 +32,8 @@ export default function Button({
   style,
   textStyle,
 }: ButtonProps) {
+  const Icon = icon;
+
   const getSizeStyles = (): ViewStyle => {
     switch (size) {
       case 'sm':
@@ -91,7 +94,11 @@ export default function Button({
       onPress={onPress}
       disabled={disabled || loading}
       activeOpacity={0.7}>
-      {icon && iconPosition === 'left' && <View style={styles.leftIcon}>{icon}</View>}
+      {Icon && iconPosition === 'left' && (
+        <View style={styles.leftIcon}>
+          <Icon size={20} color={getTextColor().color} />
+        </View>
+      )}
 
       {typeof children === 'string' || typeof children === 'number' ? (
         <Text adjustsFontSizeToFit style={[styles.buttonText, getTextColor(), textStyle]}>
@@ -101,7 +108,11 @@ export default function Button({
         children
       )}
 
-      {icon && iconPosition === 'right' && <View style={styles.rightIcon}>{icon}</View>}
+      {Icon && iconPosition === 'right' && (
+        <View style={styles.rightIcon}>
+          <Icon size={20} color={getTextColor().color} />
+        </View>
+      )}
     </TouchableOpacity>
   );
 }

@@ -118,18 +118,20 @@ export const useTestsStore = create<TestsState>()(
 
       completeTest: (testId, data = {}) => {
         set((state) => {
-          const updatedTests = {
+          const updatedTests: Record<string, TestResult> = {
             ...state.tests,
             [testId]: {
               ...state.tests[testId],
               ...data,
-              status: 'completed',
+              status: 'completed' as TestStatus,
               completedAt: new Date().toISOString(),
             },
           };
 
           // Check if all tests are now completed
-          const allCompleted = Object.values(updatedTests).every(test => test.status === 'completed');
+          const allCompleted = Object.values(updatedTests).every(
+            (test) => test.status === 'completed'
+          );
 
           // If all tests are now completed, add to history
           if (allCompleted) {
@@ -150,25 +152,28 @@ export const useTestsStore = create<TestsState>()(
             }
 
             // Add to test history
-            const newHistory = [{
-              id: `test-${Date.now()}`, // Generate unique ID
-              date: new Date().toLocaleDateString('en-US', {
-                month: 'long',
-                day: 'numeric',
-                year: 'numeric'
-              }),
-              risk: riskLevel,
-              score: overallScore,
-              details: {
-                spiral: spiralScore,
-                voice: speechScore,
-                tremor: tremorScore,
-              }
-            }, ...state.testHistory]; // Add new result to the beginning of the history array
+            const newHistory = [
+              {
+                id: `test-${Date.now()}`, // Generate unique ID
+                date: new Date().toLocaleDateString('en-US', {
+                  month: 'long',
+                  day: 'numeric',
+                  year: 'numeric',
+                }),
+                risk: riskLevel,
+                score: overallScore,
+                details: {
+                  spiral: spiralScore,
+                  voice: speechScore,
+                  tremor: tremorScore,
+                },
+              },
+              ...state.testHistory,
+            ]; // Add new result to the beginning of the history array
 
             return {
               tests: updatedTests,
-              testHistory: newHistory
+              testHistory: newHistory,
             };
           }
 

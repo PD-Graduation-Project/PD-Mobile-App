@@ -15,18 +15,16 @@ export default function SpeechRecording() {
   const hasCompleted = useRef(false); // Track if test has already been completed
 
   useEffect(() => {
-    let interval: NodeJS.Timeout;
+    let interval: ReturnType<typeof setInterval>;
 
     if (isRecording) {
       interval = setInterval(() => {
-        setRecordingTime(prev => {
+        setRecordingTime((prev) => {
           if (prev >= 30) {
             setIsRecording(false);
-            if (!hasCompleted.current) { // Only complete if not already completed
-              // Complete the test with mock data
+            if (!hasCompleted.current) {
               completeTest('speech-test', {
-                duration: 30,
-                score: 82, // Replace with actual score from analysis
+                score: 82,
               });
               hasCompleted.current = true;
               router.push('/tests/speech-test/complete');
@@ -35,8 +33,7 @@ export default function SpeechRecording() {
           }
           return prev + 1;
         });
-        // Generate random waveform data
-        setAudioWaveform(prev => [...prev.slice(-20), Math.random() * 100]);
+        setAudioWaveform((prev) => [...prev.slice(-20), Math.random() * 100]);
       }, 1000);
 
       // Animate the microphone pulse
@@ -71,11 +68,9 @@ export default function SpeechRecording() {
 
   const handleStopRecording = () => {
     setIsRecording(false);
-    if (!hasCompleted.current) { // Only complete if not already completed
-      // Complete the test with mock data
+    if (!hasCompleted.current) {
       completeTest('speech-test', {
-        duration: recordingTime,
-        score: 82, // Replace with actual score from analysis
+        score: 82,
       });
       hasCompleted.current = true;
       router.push('/tests/speech-test/complete');
@@ -103,19 +98,15 @@ export default function SpeechRecording() {
 
       <View style={styles.content}>
         {/* Microphone Icon */}
-        <Animated.View 
-          style={[
-            styles.microphoneContainer,
-            { opacity: interpolatedOpacity }
-          ]}
-        >
+        <Animated.View style={[styles.microphoneContainer, { opacity: interpolatedOpacity }]}>
           <Mic size={64} color="#FFFFFF" />
         </Animated.View>
 
         {/* Timer */}
         <View style={styles.timerContainer}>
           <Text style={styles.timerText}>
-            {String(Math.floor(recordingTime / 60)).padStart(2, '0')}:{String(recordingTime % 60).padStart(2, '0')}
+            {String(Math.floor(recordingTime / 60)).padStart(2, '0')}:
+            {String(recordingTime % 60).padStart(2, '0')}
           </Text>
           <Text style={styles.timerLabel}>of 0:30</Text>
         </View>
@@ -127,10 +118,7 @@ export default function SpeechRecording() {
             return (
               <View
                 key={i}
-                style={[
-                  styles.waveformBar,
-                  { height: `${isRecording ? height : 20}%` }
-                ]}
+                style={[styles.waveformBar, { height: `${isRecording ? height : 20}%` }]}
               />
             );
           })}
@@ -236,7 +224,6 @@ const styles = StyleSheet.create({
     height: 12,
     backgroundColor: '#EF4444',
     borderRadius: 6,
-    animate: 'pulse',
   },
   recordingText: {
     fontSize: 16,

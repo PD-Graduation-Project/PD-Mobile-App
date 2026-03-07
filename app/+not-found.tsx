@@ -1,26 +1,38 @@
 import { Link, Stack } from 'expo-router';
-
-import { Text, View } from 'react-native';
-
-import { Container } from '@/components/ui/Container';
+import { Text, View, StyleSheet } from 'react-native';
+import { Colors } from '@/constants/Colors';
 
 export default function NotFoundScreen() {
   return (
-    <View className={styles.container}>
+    <View style={styles.container}>
       <Stack.Screen options={{ title: 'Oops!' }} />
-      <Container>
-        <Text className={styles.title}>{"This screen doesn't exist."}</Text>
-        <Link href="/" className={styles.link}>
-          <Text className={styles.linkText}>Go to home screen!</Text>
-        </Link>
-      </Container>
+      <Text style={styles.title}>{"This screen doesn't exist."}</Text>
+      <Link href="/" style={styles.link}>
+        <Text style={styles.linkText}>Go to home screen!</Text>
+      </Link>
     </View>
   );
 }
 
-const styles = {
-  container: `flex flex-1 bg-white`,
-  title: `text-xl font-bold`,
-  link: `mt-4 pt-4`,
-  linkText: `text-base text-[#2e78b7]`,
-};
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: Colors.surface,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+  },
+  title: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: Colors.text.primary,
+  },
+  link: {
+    marginTop: 16,
+    paddingTop: 16,
+  },
+  linkText: {
+    fontSize: 16,
+    color: Colors.primary[600],
+  },
+});

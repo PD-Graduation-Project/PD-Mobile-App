@@ -2,9 +2,9 @@ import { useState, useEffect } from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { Activity, Hand, MoveUp, RotateCcw } from 'lucide-react-native';
-import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTestsStore } from '@/store/testsStore';
+import { Colors } from '@/constants/Colors';
 
 export default function TremorTesting() {
   const [testProgress, setTestProgress] = useState(0);
@@ -28,7 +28,7 @@ export default function TremorTesting() {
 
     const testInterval = setInterval(() => {
       // Generate random sensor data
-      setSensorData(prev => [...prev.slice(-30), Math.random() * 100]);
+      setSensorData((prev) => [...prev.slice(-30), Math.random() * 100]);
 
       // Update progress to reflect that we're completing the current instruction
       const progress = ((currentIndex + 1) / instructions.length) * 100;
@@ -55,10 +55,11 @@ export default function TremorTesting() {
   }, [completeTest]);
 
   const getInstructionIcon = () => {
-    if (currentInstruction.includes('steady')) return <Hand size={40} color="#FFFFFF" />;
-    if (currentInstruction.includes('forward')) return <MoveUp size={40} color="#FFFFFF" />;
-    if (currentInstruction.includes('Rotate')) return <RotateCcw size={40} color="#FFFFFF" />;
-    return <Activity size={40} color="#FFFFFF" />;
+    if (currentInstruction.includes('steady')) return <Hand size={40} color={Colors.surface} />;
+    if (currentInstruction.includes('forward')) return <MoveUp size={40} color={Colors.surface} />;
+    if (currentInstruction.includes('Rotate'))
+      return <RotateCcw size={40} color={Colors.surface} />;
+    return <Activity size={40} color={Colors.surface} />;
   };
 
   return (
@@ -67,7 +68,7 @@ export default function TremorTesting() {
         <Text style={styles.headerText}>Test in Progress</Text>
         <Text style={styles.headerText}>{Math.round(testProgress)}%</Text>
       </View>
-      
+
       <View style={styles.progressBarContainer}>
         <View style={styles.progressBar}>
           <View style={[styles.progressFill, { width: `${testProgress}%` }]} />
@@ -77,9 +78,7 @@ export default function TremorTesting() {
       <View style={styles.content}>
         {/* Current Instruction */}
         <View style={styles.instructionCard}>
-          <View style={styles.instructionIconContainer}>
-            {getInstructionIcon()}
-          </View>
+          <View style={styles.instructionIconContainer}>{getInstructionIcon()}</View>
           <Text style={styles.instructionText}>{currentInstruction}</Text>
         </View>
 
@@ -89,12 +88,7 @@ export default function TremorTesting() {
           <View style={styles.waveformContainer}>
             {Array.from({ length: 40 }).map((_, i) => {
               const height = sensorData[i] || Math.random() * 80 + 20;
-              return (
-                <View
-                  key={i}
-                  style={[styles.waveformBar, { height: `${height}%` }]}
-                />
-              );
+              return <View key={i} style={[styles.waveformBar, { height: `${height}%` }]} />;
             })}
           </View>
           <View style={styles.sensorStatus}>
@@ -118,7 +112,7 @@ export default function TremorTesting() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F97316',
+    backgroundColor: Colors.orange[500],
   },
   header: {
     flexDirection: 'row',
@@ -128,7 +122,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.1)',
   },
   headerText: {
-    color: '#FFFFFF',
+    color: Colors.surface,
     fontSize: 14,
     fontWeight: '500',
   },
@@ -145,7 +139,7 @@ const styles = StyleSheet.create({
   },
   progressFill: {
     height: '100%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
   },
   content: {
     flex: 1,
@@ -175,7 +169,7 @@ const styles = StyleSheet.create({
   instructionText: {
     fontSize: 20,
     fontWeight: '500',
-    color: '#FFFFFF',
+    color: Colors.surface,
     textAlign: 'center',
   },
   sensorCard: {
@@ -188,7 +182,7 @@ const styles = StyleSheet.create({
   sensorTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#FFFFFF',
+    color: Colors.surface,
     textAlign: 'center',
     marginBottom: 12,
   },
@@ -215,7 +209,7 @@ const styles = StyleSheet.create({
   sensorDot: {
     width: 8,
     height: 8,
-    backgroundColor: '#4ADE80',
+    backgroundColor: Colors.green[400],
     borderRadius: 4,
   },
   sensorStatusText: {
@@ -236,7 +230,7 @@ const styles = StyleSheet.create({
   },
   instructionFooterText: {
     fontSize: 14,
-    color: '#FFFFFF',
+    color: Colors.surface,
     textAlign: 'center',
   },
 });

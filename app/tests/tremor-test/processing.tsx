@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { Activity } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Colors } from '@/constants/Colors';
 
 export default function TremorProcessing() {
   useEffect(() => {
@@ -17,7 +18,7 @@ export default function TremorProcessing() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.processIconContainer}>
-        <Activity size={40} color="#F97316" style={styles.spinningIcon} />
+        <Activity size={40} color={Colors.orange[500]} style={styles.spinningIcon} />
       </View>
       <Text style={styles.title} adjustsFontSizeToFit>
         Analyzing Data...
@@ -33,13 +34,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 24,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
   },
   processIconContainer: {
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: '#FFEDD5',
+    backgroundColor: Colors.orange[100],
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 24,
@@ -51,12 +52,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: '600',
-    color: '#1E3A8A',
+    color: Colors.text.primary,
     marginBottom: 8,
   },
   description: {
     fontSize: 16,
-    color: '#6B7280',
+    color: Colors.text.secondary,
     textAlign: 'center',
   },
 });

@@ -1,10 +1,11 @@
 import { View, Text, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { CheckCircle2 } from 'lucide-react-native';
-import { PrimaryButton } from '@/components/ui/PrimaryButton';
+import Button from '@/components/ui/Button';
 import { useTestsStore } from '@/store/testsStore';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useEffect } from 'react';
+import { Colors } from '@/constants/Colors';
 
 export default function TremorComplete() {
   const completeTest = useTestsStore((state) => state.completeTest);
@@ -26,7 +27,7 @@ export default function TremorComplete() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.iconContainer}>
-        <CheckCircle2 size={56} color="#FFFFFF" />
+        <CheckCircle2 size={56} color={Colors.surface} />
       </View>
       <Text adjustsFontSizeToFit style={styles.title}>
         All Tests Complete!
@@ -37,23 +38,25 @@ export default function TremorComplete() {
 
       <View style={styles.testListContainer}>
         <View style={styles.testItem}>
-          <CheckCircle2 size={20} color="#FFFFFF" style={styles.testIcon} />
+          <CheckCircle2 size={20} color={Colors.surface} style={styles.testIcon} />
           <Text style={styles.testText}>Spiral Drawing Test</Text>
         </View>
         <View style={styles.testItem}>
-          <CheckCircle2 size={20} color="#FFFFFF" style={styles.testIcon} />
+          <CheckCircle2 size={20} color={Colors.surface} style={styles.testIcon} />
           <Text style={styles.testText}>Voice Analysis Test</Text>
         </View>
         <View style={styles.testItem}>
-          <CheckCircle2 size={20} color="#FFFFFF" style={styles.testIcon} />
+          <CheckCircle2 size={20} color={Colors.surface} style={styles.testIcon} />
           <Text style={styles.testText}>Tremor Measurement Test</Text>
         </View>
       </View>
 
       <View style={styles.footer}>
-        <PrimaryButton onPress={handleComplete} style={styles.resultButton}>
-          <Text style={styles.resultButtonText} adjustsFontSizeToFit>View Results</Text>
-        </PrimaryButton>
+        <Button onPress={handleComplete} style={styles.resultButton}>
+          <Text style={styles.resultButtonText} adjustsFontSizeToFit>
+            View Results
+          </Text>
+        </Button>
       </View>
     </SafeAreaView>
   );
@@ -65,7 +68,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 24,
-    backgroundColor: '#16A34A',
+    backgroundColor: Colors.green[600],
   },
   iconContainer: {
     width: 96,
@@ -79,13 +82,13 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 32,
     fontWeight: '600',
-    color: '#FFFFFF',
+    color: Colors.surface,
     marginBottom: 8,
     textAlign: 'center',
   },
   description: {
     fontSize: 16,
-    color: '#DCFCE7',
+    color: Colors.green[100],
     textAlign: 'center',
     marginBottom: 32,
     paddingHorizontal: 16,
@@ -107,7 +110,7 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   testText: {
-    color: '#FFFFFF',
+    color: Colors.surface,
     fontSize: 16,
     flex: 1,
   },
@@ -116,10 +119,10 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   resultButton: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
   },
   resultButtonText: {
-    color: '#166534',
+    color: Colors.green[800],
     fontSize: 16,
     fontWeight: '600',
   },

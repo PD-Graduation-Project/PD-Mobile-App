@@ -1,9 +1,10 @@
-// ui/Button.tsx
-import { TouchableOpacity, StyleSheet, ViewStyle, TextStyle, Text } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { ReactNode } from 'react';
+import { TouchableOpacity, StyleSheet, ViewStyle, TextStyle, Text, View } from 'react-native';
+import { Colors } from '@/constants/Colors';
+import { BorderRadius, ComponentSize, Spacing } from '@/constants/Spacing';
+import { Typography } from '@/constants/Typography';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'success';
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'success' | 'danger' | 'ghost';
 
 interface ButtonProps {
   children: ReactNode;
@@ -11,7 +12,7 @@ interface ButtonProps {
   variant?: ButtonVariant;
   disabled?: boolean;
   loading?: boolean;
-  icon?: keyof typeof Ionicons.glyphMap;
+  icon?: ReactNode;
   iconPosition?: 'left' | 'right';
   size?: 'sm' | 'md' | 'lg';
   style?: ViewStyle;
@@ -33,11 +34,11 @@ export default function Button({
   const getSizeStyles = (): ViewStyle => {
     switch (size) {
       case 'sm':
-        return { height: 40, paddingHorizontal: 20 };
+        return { height: ComponentSize.buttonSm, paddingHorizontal: Spacing.xl };
       case 'lg':
-        return { height: 56, paddingHorizontal: 32 };
+        return { height: ComponentSize.buttonLg, paddingHorizontal: Spacing['3xl'] };
       default:
-        return { height: 48, paddingHorizontal: 24 };
+        return { height: ComponentSize.buttonMd, paddingHorizontal: Spacing['2xl'] };
     }
   };
 
@@ -53,6 +54,10 @@ export default function Button({
         return styles.outline;
       case 'success':
         return styles.success;
+      case 'danger':
+        return styles.danger;
+      case 'ghost':
+        return styles.ghost;
       default:
         return styles.primary;
     }
@@ -64,6 +69,10 @@ export default function Button({
     switch (variant) {
       case 'outline':
         return styles.outlineText;
+      case 'ghost':
+        return styles.ghostText;
+      case 'danger':
+        return styles.primaryText;
       default:
         return styles.primaryText;
     }
@@ -82,62 +91,70 @@ export default function Button({
       onPress={onPress}
       disabled={disabled || loading}
       activeOpacity={0.7}>
-      {icon && iconPosition === 'left' && (
-        <Ionicons name={icon} size={20} color={getTextColor().color} style={styles.leftIcon} />
+      {icon && iconPosition === 'left' && <View style={styles.leftIcon}>{icon}</View>}
+
+      {typeof children === 'string' || typeof children === 'number' ? (
+        <Text adjustsFontSizeToFit style={[styles.buttonText, getTextColor(), textStyle]}>
+          {children}
+        </Text>
+      ) : (
+        children
       )}
 
-      <Text adjustsFontSizeToFit style={[styles.buttonText, getTextColor(), textStyle]}>
-        {children}
-      </Text>
-
-      {icon && iconPosition === 'right' && (
-        <Ionicons name={icon} size={20} color={getTextColor().color} style={styles.rightIcon} />
-      )}
+      {icon && iconPosition === 'right' && <View style={styles.rightIcon}>{icon}</View>}
     </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
   button: {
-    borderRadius: 12,
+    borderRadius: BorderRadius.md,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
   },
   primary: {
-    backgroundColor: '#3B82F6',
+    backgroundColor: Colors.primary[500],
   },
   secondary: {
-    backgroundColor: '#64748B',
+    backgroundColor: Colors.neutral[500],
   },
   success: {
-    backgroundColor: '#16A34A',
+    backgroundColor: Colors.green[600],
+  },
+  danger: {
+    backgroundColor: Colors.red[500],
   },
   outline: {
     backgroundColor: 'transparent',
     borderWidth: 2,
-    borderColor: '#3B82F6',
+    borderColor: Colors.primary[500],
+  },
+  ghost: {
+    backgroundColor: 'transparent',
   },
   disabled: {
-    backgroundColor: '#CBD5E1',
+    backgroundColor: Colors.neutral[300],
   },
   buttonText: {
-    fontSize: 16,
-    fontWeight: '600',
+    ...Typography.button,
   },
   primaryText: {
-    color: 'white',
+    color: Colors.text.inverse,
   },
   outlineText: {
-    color: '#3B82F6',
+    color: Colors.primary[500],
+  },
+  ghostText: {
+    color: Colors.primary[500],
   },
   disabledText: {
-    color: '#64748B',
+    color: Colors.neutral[500],
   },
   leftIcon: {
-    marginRight: 8,
+    marginRight: Spacing.sm,
   },
   rightIcon: {
-    marginLeft: 8,
+    marginLeft: Spacing.sm,
   },
 });

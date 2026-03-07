@@ -1,9 +1,10 @@
 import { ScrollView, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { CheckCircle, Play, RotateCcw } from 'lucide-react-native';
-import { TestHeader } from '@/components/ui/TestHeader';
-import { PrimaryButton } from '@/components/ui/PrimaryButton';
+import { AppHeader } from '@/components/ui/AppHeader';
+import Button from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
+import { Colors } from '@/constants/Colors';
 
 export default function SpeechPlayback() {
   const recordingTime = 30; // This would come from state in a real implementation
@@ -18,11 +19,11 @@ export default function SpeechPlayback() {
 
   return (
     <Container>
-      <TestHeader title="Review Recording" subtitle="Step 3 of 4" />
+      <AppHeader title="Review Recording" subtitle="Step 3 of 4" />
 
       <ScrollView style={styles.content}>
         <View style={styles.previewContainer}>
-          <CheckCircle size={64} color="#10B981" />
+          <CheckCircle size={64} color={Colors.green[500]} />
           <Text style={styles.previewText}>Recording completed successfully</Text>
           <Text style={styles.durationText}>
             Duration: {Math.floor(recordingTime / 60)}:{String(recordingTime % 60).padStart(2, '0')}
@@ -43,35 +44,35 @@ export default function SpeechPlayback() {
             <View style={styles.waveformBar} />
             <View style={styles.waveformBar} />
           </View>
-          <PrimaryButton style={styles.playButton}>
-            <Play size={20} color="#FFFFFF" style={styles.buttonIcon} />
+          <Button onPress={() => {}} style={styles.playButton}>
+            <Play size={20} color={Colors.surface} style={styles.buttonIcon} />
             <Text style={styles.playButtonText}>Play Recording</Text>
-          </PrimaryButton>
+          </Button>
         </View>
 
         <View style={styles.checklistCard}>
           <Text style={styles.checklistTitle}>Check your recording:</Text>
           <View style={styles.checklistItem}>
-            <CheckCircle size={16} color="#2563EB" />
+            <CheckCircle size={16} color={Colors.primary[600]} />
             <Text style={styles.checklistText}>Audio is clear and audible</Text>
           </View>
           <View style={styles.checklistItem}>
-            <CheckCircle size={16} color="#2563EB" />
+            <CheckCircle size={16} color={Colors.primary[600]} />
             <Text style={styles.checklistText}>Background noise is minimal</Text>
           </View>
           <View style={styles.checklistItem}>
-            <CheckCircle size={16} color="#2563EB" />
+            <CheckCircle size={16} color={Colors.primary[600]} />
             <Text style={styles.checklistText}>Speech is spoken clearly</Text>
           </View>
         </View>
       </ScrollView>
 
       <View style={styles.footer}>
-        <PrimaryButton onPress={handleUpload} style={styles.uploadButton}>
+        <Button variant="primary" onPress={handleUpload} style={styles.uploadButton}>
           <Text style={styles.buttonText}>Upload Recording</Text>
-        </PrimaryButton>
+        </Button>
         <TouchableOpacity onPress={handleRetake} style={styles.secondaryButton}>
-          <RotateCcw size={20} color="#374151" style={{ marginRight: 8 }} />
+          <RotateCcw size={20} color={Colors.neutral[700]} style={{ marginRight: 8 }} />
           <Text style={styles.secondaryButtonText}>Record Again</Text>
         </TouchableOpacity>
       </View>
@@ -82,7 +83,7 @@ export default function SpeechPlayback() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
   },
   content: {
     flex: 1,
@@ -90,7 +91,7 @@ const styles = StyleSheet.create({
     paddingVertical: 24,
   },
   previewContainer: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Colors.neutral[100],
     borderRadius: 16,
     padding: 32,
     alignItems: 'center',
@@ -100,19 +101,19 @@ const styles = StyleSheet.create({
   },
   previewText: {
     fontSize: 14,
-    color: '#6B7280',
+    color: Colors.text.secondary,
     marginTop: 8,
     marginBottom: 8,
   },
   durationText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1E3A8A',
+    color: Colors.text.primary,
   },
   playbackCard: {
-    backgroundColor: '#EFF6FF',
+    backgroundColor: Colors.primary[50],
     borderWidth: 2,
-    borderColor: '#BFDBFE',
+    borderColor: Colors.primary[200],
     borderRadius: 16,
     padding: 24,
     marginBottom: 24,
@@ -120,7 +121,7 @@ const styles = StyleSheet.create({
   playbackTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1E3A8A',
+    color: Colors.text.primary,
     marginBottom: 16,
     textAlign: 'center',
   },
@@ -134,7 +135,7 @@ const styles = StyleSheet.create({
   },
   waveformBar: {
     flex: 1,
-    backgroundColor: '#3B82F6',
+    backgroundColor: Colors.primary[500],
     borderRadius: 2,
     height: '100%',
     maxHeight: 40,
@@ -145,7 +146,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   playButtonText: {
-    color: '#FFFFFF',
+    color: Colors.surface,
     fontSize: 16,
     fontWeight: '600',
   },
@@ -153,9 +154,9 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   checklistCard: {
-    backgroundColor: '#F0FDF4',
+    backgroundColor: Colors.green[50],
     borderWidth: 2,
-    borderColor: '#BBF7D0',
+    borderColor: Colors.green[200],
     borderRadius: 16,
     padding: 16,
     marginBottom: 16,
@@ -163,7 +164,7 @@ const styles = StyleSheet.create({
   checklistTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#166534',
+    color: Colors.green[800],
     marginBottom: 12,
   },
   checklistItem: {
@@ -173,14 +174,14 @@ const styles = StyleSheet.create({
   },
   checklistText: {
     fontSize: 14,
-    color: '#14532D',
+    color: Colors.green[900],
     marginLeft: 8,
   },
   footer: {
     paddingHorizontal: 24,
     paddingVertical: 16,
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
+    borderTopColor: Colors.border,
   },
   uploadButton: {
     flexDirection: 'row',
@@ -189,21 +190,21 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   buttonText: {
-    color: '#FFFFFF',
+    color: Colors.surface,
     fontSize: 16,
     fontWeight: '600',
   },
   secondaryButton: {
     height: 48,
     borderWidth: 2,
-    borderColor: '#E5E7EB',
+    borderColor: Colors.border,
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
   },
   secondaryButtonText: {
-    color: '#374151',
+    color: Colors.neutral[700],
     fontSize: 16,
     fontWeight: '600',
   },

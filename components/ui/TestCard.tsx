@@ -1,13 +1,16 @@
 import { StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import React from 'react';
 import Badge, { BadgeVariant } from './Badge';
 import CheckIcon from './CheckIcon';
 import Button from './Button';
+import { Colors } from '@/constants/Colors';
+import { BorderRadius, ComponentSize, Spacing } from '@/constants/Spacing';
+import { Typography } from '@/constants/Typography';
 
 export type TestStatus = 'not-started' | 'in-progress' | 'completed';
 
 interface TestCardProps {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: React.ReactElement;
   title: string;
   description: string;
   status: TestStatus;
@@ -27,16 +30,16 @@ export default function TestCard({
 
   const colorStyles = {
     purple: {
-      icon: { backgroundColor: '#F3E8FF', color: '#9333EA' },
-      button: { backgroundColor: '#9333EA' },
+      icon: { backgroundColor: Colors.purple[100], color: Colors.purple[600] },
+      button: { backgroundColor: Colors.purple[600] },
     },
     blue: {
-      icon: { backgroundColor: '#DBEAFE', color: '#2563EB' },
-      button: { backgroundColor: '#2563EB' },
+      icon: { backgroundColor: Colors.primary[100], color: Colors.primary[600] },
+      button: { backgroundColor: Colors.primary[600] },
     },
     orange: {
-      icon: { backgroundColor: '#FFEDD5', color: '#EA580C' },
-      button: { backgroundColor: '#EA580C' },
+      icon: { backgroundColor: Colors.orange[100], color: Colors.orange[600] },
+      button: { backgroundColor: Colors.orange[600] },
     },
   };
 
@@ -64,17 +67,14 @@ export default function TestCard({
 
   const currentColor = colorStyles[color];
 
-  // Create a single style object for the button
   const getButtonStyle = (): ViewStyle => {
     const baseStyle: ViewStyle = {};
 
     if (isCompleted) {
-      // For completed tests, use outline variant with custom border color
       baseStyle.backgroundColor = 'transparent';
       baseStyle.borderWidth = 2;
       baseStyle.borderColor = currentColor.button.backgroundColor;
     } else {
-      // For incomplete tests, use solid background
       baseStyle.backgroundColor = currentColor.button.backgroundColor;
     }
 
@@ -93,7 +93,7 @@ export default function TestCard({
       <View style={styles.testCardHeader}>
         <View
           style={[styles.iconContainer, { backgroundColor: currentColor.icon.backgroundColor }]}>
-          <Ionicons name={icon} size={28} color={currentColor.icon.color} />
+          {icon}
         </View>
         <View style={styles.testInfo}>
           <View style={styles.titleRow}>
@@ -117,13 +117,13 @@ export default function TestCard({
 
 const styles = StyleSheet.create({
   testCard: {
-    backgroundColor: 'white',
+    backgroundColor: Colors.surface,
     borderWidth: 2,
-    borderColor: '#E5E7EB',
-    borderRadius: 16,
-    padding: 20,
-    marginBottom: 16,
-    shadowColor: '#000',
+    borderColor: Colors.border,
+    borderRadius: BorderRadius.lg,
+    padding: Spacing.xl,
+    marginBottom: Spacing.lg,
+    shadowColor: Colors.neutral[900],
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 2,
@@ -131,15 +131,15 @@ const styles = StyleSheet.create({
   },
   testCardHeader: {
     flexDirection: 'row',
-    marginBottom: 16,
+    marginBottom: Spacing.lg,
   },
   iconContainer: {
-    width: 56,
-    height: 56,
-    borderRadius: 16,
+    width: ComponentSize.avatarMd,
+    height: ComponentSize.avatarMd,
+    borderRadius: BorderRadius.lg,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 16,
+    marginRight: Spacing.lg,
   },
   testInfo: {
     flex: 1,
@@ -148,19 +148,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 4,
+    marginBottom: Spacing.xs,
   },
   testTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#1E3A8A',
+    ...Typography.h4,
     flex: 1,
-    marginRight: 8,
+    marginRight: Spacing.sm,
   },
   testDescription: {
-    fontSize: 14,
-    color: '#4B5563',
+    ...Typography.bodySmall,
+    color: Colors.neutral[600],
     lineHeight: 20,
-    marginBottom: 12,
+    marginBottom: Spacing.md,
   },
 });

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { View, Text, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
 import {
-  ArrowLeft,
   Share2,
   Download,
   AlertCircle,
@@ -10,12 +9,13 @@ import {
   PenTool,
   Mic,
   Activity,
-  ChevronRight
+  ChevronRight,
 } from 'lucide-react-native';
-import { TestHeader } from '@/components/ui/TestHeader';
-import { PrimaryButton } from '@/components/ui/PrimaryButton';
+import { AppHeader } from '@/components/ui/AppHeader';
+import Button from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { useTestsStore } from '@/store/testsStore';
+import { Colors } from '@/constants/Colors';
 
 export default function ResultsScreen() {
   const [view, setView] = useState<'summary' | 'detailed'>('summary');
@@ -23,20 +23,23 @@ export default function ResultsScreen() {
   const testHistory = getTestHistory();
 
   // Get the most recent test result from history, or use a fallback if none exists
-  const latestResult = testHistory.length > 0 ? testHistory[0] : {
-    risk: 'Low',
-    date: new Date().toLocaleDateString('en-US', {
-      month: 'long',
-      day: 'numeric',
-      year: 'numeric'
-    }),
-    score: 85,
-    details: {
-      spiral: 85,
-      voice: 92,
-      tremor: 78
-    }
-  };
+  const latestResult =
+    testHistory.length > 0
+      ? testHistory[0]
+      : {
+          risk: 'Low',
+          date: new Date().toLocaleDateString('en-US', {
+            month: 'long',
+            day: 'numeric',
+            year: 'numeric',
+          }),
+          score: 85,
+          details: {
+            spiral: 85,
+            voice: 92,
+            tremor: 78,
+          },
+        };
 
   // Get current test scores for displaying
   const spiralScore = getTestResult('spiral-test')?.score || latestResult.details?.spiral || 85;
@@ -54,31 +57,34 @@ export default function ResultsScreen() {
   if (view === 'summary') {
     return (
       <Container>
-        <TestHeader title="Your Results" subtitle={latestResult.date} onBack={handleBack} />
+        <AppHeader title="Your Results" subtitle={latestResult.date} onBack={handleBack} />
 
         <ScrollView style={styles.content}>
           {/* Risk Assessment Card */}
-          <View style={[
-            styles.riskCard,
-            {
-              backgroundColor: latestResult.risk === 'Low'
-                ? '#16a34a'
-                : latestResult.risk === 'Medium'
-                  ? '#f59e0b'
-                  : '#dc2626'
-            }
-          ]}>
+          <View
+            style={[
+              styles.riskCard,
+              {
+                backgroundColor:
+                  latestResult.risk === 'Low'
+                    ? Colors.green[600]
+                    : latestResult.risk === 'Medium'
+                      ? Colors.yellow[500]
+                      : Colors.red[600],
+              },
+            ]}>
             <View style={styles.riskCardContent}>
               <View style={styles.riskTextContainer}>
                 <Text style={styles.riskSubtitle}>Overall Assessment</Text>
                 <Text style={styles.riskTitle}>{latestResult.risk} Risk</Text>
               </View>
               <View style={styles.riskIconContainer}>
-                <TrendingDown size={32} color="#FFFFFF" />
+                <TrendingDown size={32} color={Colors.surface} />
               </View>
             </View>
             <Text style={styles.riskDescription}>
-              Based on your test results, you show minimal indicators of Parkinson's Disease symptoms.
+              Based on your test results, you show minimal indicators of Parkinson's Disease
+              symptoms.
             </Text>
           </View>
 
@@ -87,7 +93,7 @@ export default function ResultsScreen() {
             <View style={styles.testCard}>
               <View style={styles.testCardHeader}>
                 <View style={styles.testIconContainer}>
-                  <PenTool size={24} color="#9333EA" />
+                  <PenTool size={24} color={Colors.purple[600]} />
                 </View>
                 <View style={styles.testInfoContainer}>
                   <Text style={styles.testTitle}>Spiral Drawing</Text>
@@ -108,7 +114,7 @@ export default function ResultsScreen() {
             <View style={styles.testCard}>
               <View style={styles.testCardHeader}>
                 <View style={styles.testIconContainer}>
-                  <Mic size={24} color="#3B82F6" />
+                  <Mic size={24} color={Colors.primary[500]} />
                 </View>
                 <View style={styles.testInfoContainer}>
                   <Text style={styles.testTitle}>Voice Analysis</Text>
@@ -129,7 +135,7 @@ export default function ResultsScreen() {
             <View style={styles.testCard}>
               <View style={styles.testCardHeader}>
                 <View style={styles.testIconContainer}>
-                  <Activity size={24} color="#F97316" />
+                  <Activity size={24} color={Colors.orange[500]} />
                 </View>
                 <View style={styles.testInfoContainer}>
                   <Text style={styles.testTitle}>Tremor Test</Text>
@@ -151,11 +157,12 @@ export default function ResultsScreen() {
           {/* Medical Disclaimer */}
           <View style={styles.disclaimerCard}>
             <View style={styles.disclaimerContent}>
-              <AlertCircle size={20} color="#B45309" style={styles.disclaimerIcon} />
+              <AlertCircle size={20} color={Colors.yellow[700]} style={styles.disclaimerIcon} />
               <View style={styles.disclaimerTextContainer}>
                 <Text style={styles.disclaimerTitle}>Medical Disclaimer</Text>
                 <Text style={styles.disclaimerText}>
-                  This is a screening tool only and does not constitute a medical diagnosis. Please consult with a qualified healthcare professional for proper evaluation.
+                  This is a screening tool only and does not constitute a medical diagnosis. Please
+                  consult with a qualified healthcare professional for proper evaluation.
                 </Text>
               </View>
             </View>
@@ -163,40 +170,41 @@ export default function ResultsScreen() {
         </ScrollView>
 
         <View style={styles.footer}>
-          <PrimaryButton
-            style={styles.detailedButton}
-            onPress={() => setView('detailed')}
-          >
+          <Button style={styles.detailedButton} onPress={() => setView('detailed')}>
             <Text style={styles.detailedButtonText}>View Detailed Analysis</Text>
-            <ChevronRight size={20} color="#FFFFFF" style={styles.buttonIcon} />
-          </PrimaryButton>
+            <ChevronRight size={20} color={Colors.text.inverse} style={styles.buttonIcon} />
+          </Button>
 
           <View style={styles.actionButtonsContainer}>
             <View style={styles.actionButtonRow}>
-              <TouchableOpacity style={styles.actionButton}
+              <TouchableOpacity
+                style={styles.actionButton}
                 onPress={() => {
                   // TODO: Implement share functionality when API is ready
                   // For now, just show an alert
                   alert('Share functionality will be implemented when connected to the server');
                 }}>
-                <Share2 size={16} color="#374151" style={styles.actionIcon} />
+                <Share2 size={16} color={Colors.neutral[700]} style={styles.actionIcon} />
                 <Text style={styles.actionButtonText}>Share</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={styles.actionButton}
+              <TouchableOpacity
+                style={styles.actionButton}
                 onPress={() => {
                   // TODO: Implement export PDF functionality when API is ready
                   // For now, just show an alert
-                  alert('Export PDF functionality will be implemented when connected to the server');
+                  alert(
+                    'Export PDF functionality will be implemented when connected to the server'
+                  );
                 }}>
-                <Download size={16} color="#374151" style={styles.actionIcon} />
+                <Download size={16} color={Colors.neutral[700]} style={styles.actionIcon} />
                 <Text style={styles.actionButtonText}>Export PDF</Text>
               </TouchableOpacity>
             </View>
           </View>
 
-          <PrimaryButton onPress={handleNewTest}>
+          <Button onPress={handleNewTest}>
             <Text style={styles.newTestButtonText}>Take New Test</Text>
-          </PrimaryButton>
+          </Button>
         </View>
       </Container>
     );
@@ -205,7 +213,7 @@ export default function ResultsScreen() {
   if (view === 'detailed') {
     return (
       <Container>
-        <TestHeader
+        <AppHeader
           title="Detailed Analysis"
           subtitle={latestResult.date}
           onBack={() => setView('summary')}
@@ -216,7 +224,7 @@ export default function ResultsScreen() {
           <View style={styles.detailedSection}>
             <View style={styles.detailedSectionHeader}>
               <View style={styles.detailedIconContainer}>
-                <PenTool size={24} color="#9333EA" />
+                <PenTool size={24} color={Colors.purple[600]} />
               </View>
               <View>
                 <Text style={styles.detailedSectionTitle}>Spiral Drawing Analysis</Text>
@@ -228,11 +236,15 @@ export default function ResultsScreen() {
               <View style={styles.metricsGrid}>
                 <View style={styles.metricItem}>
                   <Text style={styles.metricLabel}>Line Consistency</Text>
-                  <Text style={styles.metricValue}>{spiralScore > 90 ? spiralScore - 5 : spiralScore}%</Text>
+                  <Text style={styles.metricValue}>
+                    {spiralScore > 90 ? spiralScore - 5 : spiralScore}%
+                  </Text>
                 </View>
                 <View style={styles.metricItem}>
                   <Text style={styles.metricLabel}>Spacing Uniformity</Text>
-                  <Text style={styles.metricValue}>{spiralScore > 85 ? spiralScore - 7 : spiralScore - 10}%</Text>
+                  <Text style={styles.metricValue}>
+                    {spiralScore > 85 ? spiralScore - 7 : spiralScore - 10}%
+                  </Text>
                 </View>
                 <View style={styles.metricItem}>
                   <Text style={styles.metricLabel}>Smoothness</Text>
@@ -240,7 +252,9 @@ export default function ResultsScreen() {
                 </View>
                 <View style={styles.metricItem}>
                   <Text style={styles.metricLabel}>Control</Text>
-                  <Text style={styles.metricValue}>{spiralScore > 80 ? spiralScore - 3 : spiralScore}%</Text>
+                  <Text style={styles.metricValue}>
+                    {spiralScore > 80 ? spiralScore - 3 : spiralScore}%
+                  </Text>
                 </View>
               </View>
             </View>
@@ -249,11 +263,15 @@ export default function ResultsScreen() {
               <Text style={styles.findingsTitle}>Key Findings:</Text>
               <View style={styles.findingItem}>
                 <View style={styles.findingBullet} />
-                <Text style={styles.findingText}>Drawing shows good motor control with minimal tremor</Text>
+                <Text style={styles.findingText}>
+                  Drawing shows good motor control with minimal tremor
+                </Text>
               </View>
               <View style={styles.findingItem}>
                 <View style={styles.findingBullet} />
-                <Text style={styles.findingText}>Consistent line spacing throughout the spiral</Text>
+                <Text style={styles.findingText}>
+                  Consistent line spacing throughout the spiral
+                </Text>
               </View>
               <View style={styles.findingItem}>
                 <View style={styles.findingBullet} />
@@ -266,7 +284,7 @@ export default function ResultsScreen() {
           <View style={styles.detailedSection}>
             <View style={styles.detailedSectionHeader}>
               <View style={styles.detailedIconContainer}>
-                <Mic size={24} color="#3B82F6" />
+                <Mic size={24} color={Colors.primary[500]} />
               </View>
               <View>
                 <Text style={styles.detailedSectionTitle}>Voice Analysis</Text>
@@ -282,11 +300,15 @@ export default function ResultsScreen() {
                 </View>
                 <View style={styles.metricItem}>
                   <Text style={styles.metricLabel}>Pitch Stability</Text>
-                  <Text style={styles.metricValue}>{speechScore > 90 ? speechScore - 5 : speechScore - 8}%</Text>
+                  <Text style={styles.metricValue}>
+                    {speechScore > 90 ? speechScore - 5 : speechScore - 8}%
+                  </Text>
                 </View>
                 <View style={styles.metricItem}>
                   <Text style={styles.metricLabel}>Volume Control</Text>
-                  <Text style={styles.metricValue}>{speechScore > 85 ? speechScore - 3 : speechScore}%</Text>
+                  <Text style={styles.metricValue}>
+                    {speechScore > 85 ? speechScore - 3 : speechScore}%
+                  </Text>
                 </View>
                 <View style={styles.metricItem}>
                   <Text style={styles.metricLabel}>Speech Rate</Text>
@@ -299,7 +321,9 @@ export default function ResultsScreen() {
               <Text style={styles.findingsTitle}>Key Findings:</Text>
               <View style={styles.findingItem}>
                 <View style={styles.findingBullet} />
-                <Text style={styles.findingText}>Clear articulation with normal speech patterns</Text>
+                <Text style={styles.findingText}>
+                  Clear articulation with normal speech patterns
+                </Text>
               </View>
               <View style={styles.findingItem}>
                 <View style={styles.findingBullet} />
@@ -316,7 +340,7 @@ export default function ResultsScreen() {
           <View style={styles.detailedSection}>
             <View style={styles.detailedSectionHeader}>
               <View style={styles.detailedIconContainer}>
-                <Activity size={24} color="#F97316" />
+                <Activity size={24} color={Colors.orange[500]} />
               </View>
               <View>
                 <Text style={styles.detailedSectionTitle}>Tremor Measurement</Text>
@@ -328,11 +352,15 @@ export default function ResultsScreen() {
               <View style={styles.metricsGrid}>
                 <View style={styles.metricItem}>
                   <Text style={styles.metricLabel}>Rest Tremor</Text>
-                  <Text style={styles.metricValue}>{tremorScore > 85 ? 'Minimal' : tremorScore > 70 ? 'Slight' : 'Moderate'}</Text>
+                  <Text style={styles.metricValue}>
+                    {tremorScore > 85 ? 'Minimal' : tremorScore > 70 ? 'Slight' : 'Moderate'}
+                  </Text>
                 </View>
                 <View style={styles.metricItem}>
                   <Text style={styles.metricLabel}>Action Tremor</Text>
-                  <Text style={styles.metricValue}>{tremorScore > 80 ? 'Normal' : tremorScore > 65 ? 'Mild' : 'Noticeable'}</Text>
+                  <Text style={styles.metricValue}>
+                    {tremorScore > 80 ? 'Normal' : tremorScore > 65 ? 'Mild' : 'Noticeable'}
+                  </Text>
                 </View>
                 <View style={styles.metricItem}>
                   <Text style={styles.metricLabel}>Hand Stability</Text>
@@ -340,7 +368,9 @@ export default function ResultsScreen() {
                 </View>
                 <View style={styles.metricItem}>
                   <Text style={styles.metricLabel}>Motion Control</Text>
-                  <Text style={styles.metricValue}>{tremorScore > 75 ? tremorScore - 5 : tremorScore - 10}%</Text>
+                  <Text style={styles.metricValue}>
+                    {tremorScore > 75 ? tremorScore - 5 : tremorScore - 10}%
+                  </Text>
                 </View>
               </View>
             </View>
@@ -349,7 +379,9 @@ export default function ResultsScreen() {
               <Text style={styles.findingsTitle}>Key Findings:</Text>
               <View style={styles.findingItem}>
                 <View style={styles.findingBullet} />
-                <Text style={styles.findingText}>Minimal tremor detected during rest positions</Text>
+                <Text style={styles.findingText}>
+                  Minimal tremor detected during rest positions
+                </Text>
               </View>
               <View style={styles.findingItem}>
                 <View style={styles.findingBullet} />
@@ -367,15 +399,21 @@ export default function ResultsScreen() {
             <Text style={styles.findingsTitle}>Recommendations:</Text>
             <View style={styles.findingItem}>
               <View style={styles.recommendationBullet} />
-              <Text style={styles.findingText}>Continue regular testing every 2-4 weeks to monitor trends</Text>
+              <Text style={styles.findingText}>
+                Continue regular testing every 2-4 weeks to monitor trends
+              </Text>
             </View>
             <View style={styles.findingItem}>
               <View style={styles.recommendationBullet} />
-              <Text style={styles.findingText}>Share these results with your healthcare provider</Text>
+              <Text style={styles.findingText}>
+                Share these results with your healthcare provider
+              </Text>
             </View>
             <View style={styles.findingItem}>
               <View style={styles.recommendationBullet} />
-              <Text style={styles.findingText}>Maintain a healthy lifestyle with regular exercise</Text>
+              <Text style={styles.findingText}>
+                Maintain a healthy lifestyle with regular exercise
+              </Text>
             </View>
           </View>
         </ScrollView>
@@ -415,7 +453,7 @@ const styles = StyleSheet.create({
   riskTitle: {
     fontSize: 24,
     fontWeight: '600',
-    color: '#FFFFFF',
+    color: Colors.surface,
   },
   riskIconContainer: {
     width: 64,
@@ -434,9 +472,9 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   testCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderWidth: 2,
-    borderColor: '#E5E7EB',
+    borderColor: Colors.border,
     borderRadius: 16,
     padding: 16,
   },
@@ -448,7 +486,7 @@ const styles = StyleSheet.create({
   testIconContainer: {
     width: 48,
     height: 48,
-    backgroundColor: '#F3E8FF',
+    backgroundColor: Colors.purple[100],
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
@@ -460,15 +498,15 @@ const styles = StyleSheet.create({
   testTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1E3A8A',
+    color: Colors.text.primary,
     marginBottom: 2,
   },
   testSubtitle: {
     fontSize: 14,
-    color: '#6B7280',
+    color: Colors.text.secondary,
   },
   testBadge: {
-    backgroundColor: '#D1FAE5',
+    backgroundColor: Colors.green[100],
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 12,
@@ -476,31 +514,31 @@ const styles = StyleSheet.create({
   testBadgeText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#065F46',
+    color: Colors.green[800],
   },
   progressBarContainer: {
     marginTop: 8,
   },
   progressBar: {
     height: 8,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: Colors.border,
     borderRadius: 4,
     overflow: 'hidden',
     marginBottom: 4,
   },
   progressBarFill: {
     height: '100%',
-    backgroundColor: '#10B981',
+    backgroundColor: Colors.green[500],
   },
   progressLabel: {
     fontSize: 12,
-    color: '#6B7280',
+    color: Colors.text.secondary,
     textAlign: 'left',
   },
   disclaimerCard: {
-    backgroundColor: '#FFFBEB',
+    backgroundColor: Colors.yellow[50],
     borderWidth: 2,
-    borderColor: '#FDE68A',
+    borderColor: Colors.yellow[200],
     borderRadius: 16,
     padding: 16,
     marginBottom: 16,
@@ -518,18 +556,18 @@ const styles = StyleSheet.create({
   disclaimerTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#92400E',
+    color: Colors.yellow[800],
     marginBottom: 4,
   },
   disclaimerText: {
     fontSize: 14,
-    color: '#78350F',
+    color: Colors.yellow[900],
   },
   footer: {
     paddingHorizontal: 24,
     paddingVertical: 16,
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
+    borderTopColor: Colors.border,
   },
   detailedButton: {
     flexDirection: 'row',
@@ -538,7 +576,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   detailedButtonText: {
-    color: '#FFFFFF',
+    color: Colors.surface,
     fontSize: 16,
     fontWeight: '600',
   },
@@ -556,7 +594,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 48,
     borderWidth: 2,
-    borderColor: '#E5E7EB',
+    borderColor: Colors.border,
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
@@ -566,12 +604,12 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   actionButtonText: {
-    color: '#374151',
+    color: Colors.neutral[700],
     fontSize: 16,
     fontWeight: '600',
   },
   newTestButtonText: {
-    color: '#FFFFFF',
+    color: Colors.surface,
     fontSize: 16,
     fontWeight: '600',
   },
@@ -587,7 +625,7 @@ const styles = StyleSheet.create({
   detailedIconContainer: {
     width: 48,
     height: 48,
-    backgroundColor: '#F3E8FF',
+    backgroundColor: Colors.purple[100],
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
@@ -595,16 +633,16 @@ const styles = StyleSheet.create({
   detailedSectionTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#1E3A8A',
+    color: Colors.text.primary,
   },
   detailedSectionSubtitle: {
     fontSize: 14,
-    color: '#6B7280',
+    color: Colors.text.secondary,
   },
   metricsCard: {
-    backgroundColor: '#FAF5FF',
+    backgroundColor: Colors.purple[50],
     borderWidth: 2,
-    borderColor: '#E9D5FF',
+    borderColor: Colors.purple[200],
     borderRadius: 16,
     padding: 16,
     marginBottom: 16,
@@ -620,25 +658,25 @@ const styles = StyleSheet.create({
   },
   metricLabel: {
     fontSize: 12,
-    color: '#7C3AED',
+    color: Colors.purple[700],
     marginBottom: 4,
   },
   metricValue: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#5B21B6',
+    color: Colors.purple[900],
   },
   findingsCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderWidth: 2,
-    borderColor: '#E5E7EB',
+    borderColor: Colors.border,
     borderRadius: 16,
     padding: 16,
   },
   findingsTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1E3A8A',
+    color: Colors.text.primary,
     marginBottom: 12,
   },
   findingItem: {
@@ -650,19 +688,19 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#10B981',
+    backgroundColor: Colors.green[500],
     marginTop: 6,
     marginRight: 8,
   },
   findingText: {
     fontSize: 14,
-    color: '#374151',
+    color: Colors.neutral[700],
     flex: 1,
   },
   recommendationsCard: {
-    backgroundColor: '#DBEAFE',
+    backgroundColor: Colors.primary[100],
     borderWidth: 2,
-    borderColor: '#93C5FD',
+    borderColor: Colors.primary[300],
     borderRadius: 16,
     padding: 16,
   },
@@ -670,7 +708,7 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#2563EB',
+    backgroundColor: Colors.primary[600],
     marginTop: 6,
     marginRight: 8,
   },

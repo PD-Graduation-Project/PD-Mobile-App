@@ -1,5 +1,6 @@
 import { View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { CheckCircle } from 'lucide-react-native';
+import { Colors } from '@/constants/Colors';
 
 interface CheckIconProps {
   visible?: boolean;
@@ -10,13 +11,13 @@ interface CheckIconProps {
 export default function CheckIcon({
   visible = true,
   size = 20,
-  color = '#16A34A',
+  color = Colors.green[600],
 }: CheckIconProps) {
   if (!visible) return null;
 
   return (
     <View>
-      <Ionicons name="checkmark-circle" size={size} color={color} />
+      <CheckCircle size={size} color={color} />
     </View>
   );
 }

@@ -1,0 +1,71 @@
+import { ReactNode } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { ArrowLeft } from 'lucide-react-native';
+import { router } from 'expo-router';
+import { Colors } from '@/constants/Colors';
+import { ComponentSize, Spacing } from '@/constants/Spacing';
+
+interface AppHeaderProps {
+  title: string;
+  subtitle?: string;
+  onBack?: () => void;
+  showBackButton?: boolean;
+  children?: ReactNode;
+}
+
+export function AppHeader({
+  title,
+  subtitle,
+  onBack,
+  showBackButton = true,
+  children,
+}: AppHeaderProps) {
+  const handleBack = onBack ?? (() => router.back());
+
+  return (
+    <View style={styles.container}>
+      {showBackButton && (
+        <TouchableOpacity onPress={handleBack} style={styles.backButton} activeOpacity={0.7}>
+          <ArrowLeft size={24} color={Colors.neutral[700]} />
+        </TouchableOpacity>
+      )}
+
+      <Text style={styles.title}>{title}</Text>
+      {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
+      {children && <View style={styles.childrenContainer}>{children}</View>}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
+    backgroundColor: Colors.surface,
+    paddingHorizontal: Spacing['2xl'],
+    paddingVertical: Spacing.lg,
+  },
+  backButton: {
+    marginLeft: -Spacing.sm,
+    marginBottom: Spacing.lg,
+    height: ComponentSize.headerBackButton,
+    width: ComponentSize.headerBackButton,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: ComponentSize.headerBackButton / 2,
+  },
+  title: {
+    marginBottom: Spacing.sm,
+    fontSize: 24,
+    fontWeight: '600',
+    color: Colors.text.primary,
+  },
+  subtitle: {
+    marginBottom: Spacing.xs,
+    fontSize: 14,
+    color: Colors.neutral[600],
+  },
+  childrenContainer: {
+    marginTop: Spacing.sm,
+  },
+});

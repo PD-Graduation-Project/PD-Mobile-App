@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { Upload } from 'lucide-react-native';
 import { useSpiralTestStore } from '@/store/spiralTestStore';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Colors } from '@/constants/Colors';
 
 export default function SpiralUploading() {
   const [progress, setProgress] = useState(0);
@@ -38,7 +39,7 @@ export default function SpiralUploading() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.uploadIconContainer}>
-        <Upload size={40} color="#9333EA" />
+        <Upload size={40} color={Colors.purple[600]} />
       </View>
       <Text style={styles.title} adjustsFontSizeToFit>
         Analyzing Drawing...
@@ -70,13 +71,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 24,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
   },
   uploadIconContainer: {
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: '#F3E8FF',
+    backgroundColor: Colors.purple[100],
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 24,
@@ -84,12 +85,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: '600',
-    color: '#1E3A8A',
+    color: Colors.text.primary,
     marginBottom: 8,
   },
   description: {
     fontSize: 16,
-    color: '#6B7280',
+    color: Colors.text.secondary,
     textAlign: 'center',
     marginBottom: 32,
   },
@@ -99,18 +100,18 @@ const styles = StyleSheet.create({
   },
   progressBar: {
     height: 8,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: Colors.border,
     borderRadius: 4,
     overflow: 'hidden',
     marginBottom: 8,
   },
   progressFill: {
     height: '100%',
-    backgroundColor: '#9333EA',
+    backgroundColor: Colors.purple[600],
   },
   progressText: {
     fontSize: 14,
-    color: '#6B7280',
+    color: Colors.text.secondary,
     textAlign: 'center',
   },
 });

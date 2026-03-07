@@ -1,11 +1,15 @@
 import { StyleSheet, Text, View, ScrollView } from 'react-native';
+import { Activity, ChevronRight, Mic, Pencil } from 'lucide-react-native';
 import { Container } from '../ui/Container';
-import BackHeader from '../ui/BackHeader';
+import { AppHeader } from '../ui/AppHeader';
 import TestCard, { TestStatus } from '../ui/TestCard';
 import * as Progress from 'react-native-progress';
 import Badge from '../ui/Badge';
 import Button from '../ui/Button';
 import { useTestsStore } from '@/store/testsStore';
+import { Colors } from '@/constants/Colors';
+import { BorderRadius, IconSize, Spacing } from '@/constants/Spacing';
+import { Typography } from '@/constants/Typography';
 
 interface TestSelectionProps {
   onBack: () => void;
@@ -25,21 +29,21 @@ const TestSelectionScreen = ({ onBack, onStartTest, onViewResults }: TestSelecti
   const testDefinitions = [
     {
       id: 'spiral-test',
-      icon: 'pencil' as const,
+      icon: <Pencil size={IconSize.xl} color={Colors.purple[600]} />,
       title: 'Spiral Drawing Test',
       description: 'Draw a spiral and wave on paper, then photograph it for analysis',
       color: 'purple' as const,
     },
     {
       id: 'speech-test',
-      icon: 'mic' as const,
+      icon: <Mic size={IconSize.xl} color={Colors.primary[600]} />,
       title: 'Voice Analysis Test',
       description: 'Record your voice reading a passage for vocal pattern analysis',
       color: 'blue' as const,
     },
     {
       id: 'tremor-test',
-      icon: 'pulse' as const,
+      icon: <Activity size={IconSize.xl} color={Colors.orange[600]} />,
       title: 'Tremor Measurement',
       description: "Measure hand tremors using your device's motion sensors",
       color: 'orange' as const,
@@ -48,7 +52,7 @@ const TestSelectionScreen = ({ onBack, onStartTest, onViewResults }: TestSelecti
 
   return (
     <Container>
-      <BackHeader
+      <AppHeader
         title="Test Selection"
         subtitle="Complete all three tests for comprehensive analysis"
         onBack={onBack}>
@@ -59,14 +63,14 @@ const TestSelectionScreen = ({ onBack, onStartTest, onViewResults }: TestSelecti
           </View>
           <Progress.Bar
             progress={progress}
-            color="#2563EB"
-            unfilledColor="#E5E7EB"
+            color={Colors.primary[600]}
+            unfilledColor={Colors.border}
             borderWidth={0}
             height={8}
             width={null}
           />
         </View>
-      </BackHeader>
+      </AppHeader>
 
       {/* Test Cards */}
       <ScrollView
@@ -93,7 +97,7 @@ const TestSelectionScreen = ({ onBack, onStartTest, onViewResults }: TestSelecti
             variant="success"
             size="lg"
             onPress={onViewResults}
-            icon="chevron-forward"
+            icon={<ChevronRight size={IconSize.md} color={Colors.text.inverse} />}
             iconPosition="right">
             View Results
           </Button>
@@ -112,37 +116,37 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: Spacing.sm,
   },
   progressLabel: {
-    fontSize: 14,
-    color: '#4B5563',
+    ...Typography.bodySmall,
+    color: Colors.neutral[600],
   },
   scrollView: {
     flex: 1,
   },
   scrollContent: {
-    padding: 24,
-    paddingBottom: 40,
+    padding: Spacing['2xl'],
+    paddingBottom: Spacing['4xl'],
   },
   bottomContainer: {
-    paddingHorizontal: 24,
-    paddingVertical: 16,
+    paddingHorizontal: Spacing['2xl'],
+    paddingVertical: Spacing.lg,
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
-    backgroundColor: 'white',
+    borderTopColor: Colors.border,
+    backgroundColor: Colors.surface,
   },
   infoCard: {
-    backgroundColor: '#EFF6FF',
+    backgroundColor: Colors.primary[50],
     borderWidth: 2,
-    borderColor: '#BFDBFE',
-    borderRadius: 16,
-    padding: 16,
+    borderColor: Colors.primary[200],
+    borderRadius: BorderRadius.lg,
+    padding: Spacing.lg,
     alignItems: 'center',
   },
   infoText: {
-    fontSize: 14,
-    color: '#1E40AF',
+    ...Typography.bodySmall,
+    color: Colors.primary[800],
     textAlign: 'center',
   },
 });

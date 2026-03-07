@@ -1,10 +1,11 @@
 import { ScrollView, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { CheckCircle, RotateCcw } from 'lucide-react-native';
-import { TestHeader } from '@/components/ui/TestHeader';
-import { PrimaryButton } from '@/components/ui/PrimaryButton';
+import { AppHeader } from '@/components/ui/AppHeader';
+import Button from '@/components/ui/Button';
 import { useSpiralTestStore } from '@/store/spiralTestStore';
 import { Container } from '@/components/ui/Container';
+import { Colors } from '@/constants/Colors';
 
 export default function SpiralPreview() {
   const capturedImage = useSpiralTestStore((state) => state.capturedImage);
@@ -19,37 +20,37 @@ export default function SpiralPreview() {
 
   return (
     <Container>
-      <TestHeader title="Review Your Photo" subtitle="Step 3 of 4" />
+      <AppHeader title="Review Your Photo" subtitle="Step 3 of 4" />
 
       <ScrollView style={styles.content}>
         <View style={styles.previewContainer}>
-          <CheckCircle size={64} color="#10B981" />
+          <CheckCircle size={64} color={Colors.green[500]} />
           <Text style={styles.previewText}>Photo captured successfully</Text>
         </View>
 
         <View style={styles.checklistCard}>
           <Text style={styles.checklistTitle}>Check your photo:</Text>
           <View style={styles.checklistItem}>
-            <CheckCircle size={16} color="#2563EB" />
+            <CheckCircle size={16} color={Colors.primary[600]} />
             <Text style={styles.checklistText}>Drawing is clearly visible</Text>
           </View>
           <View style={styles.checklistItem}>
-            <CheckCircle size={16} color="#2563EB" />
+            <CheckCircle size={16} color={Colors.primary[600]} />
             <Text style={styles.checklistText}>Good lighting, no shadows</Text>
           </View>
           <View style={styles.checklistItem}>
-            <CheckCircle size={16} color="#2563EB" />
+            <CheckCircle size={16} color={Colors.primary[600]} />
             <Text style={styles.checklistText}>Paper is flat and in focus</Text>
           </View>
         </View>
       </ScrollView>
 
       <View style={styles.footer}>
-        <PrimaryButton onPress={handleUpload} style={styles.uploadButton}>
+        <Button variant="primary" onPress={handleUpload} style={styles.uploadButton}>
           <Text style={styles.buttonText}>Upload Photo</Text>
-        </PrimaryButton>
+        </Button>
         <TouchableOpacity onPress={handleRetake} style={styles.secondaryButton}>
-          <RotateCcw size={20} color="#374151" style={{ marginRight: 8 }} />
+          <RotateCcw size={20} color={Colors.neutral[700]} style={{ marginRight: 8 }} />
           <Text style={styles.secondaryButtonText}>Retake Photo</Text>
         </TouchableOpacity>
       </View>
@@ -60,7 +61,7 @@ export default function SpiralPreview() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
   },
   content: {
     flex: 1,
@@ -68,7 +69,7 @@ const styles = StyleSheet.create({
     paddingVertical: 24,
   },
   previewContainer: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Colors.neutral[100],
     borderRadius: 16,
     padding: 32,
     alignItems: 'center',
@@ -78,13 +79,13 @@ const styles = StyleSheet.create({
   },
   previewText: {
     fontSize: 14,
-    color: '#6B7280',
+    color: Colors.text.secondary,
     marginTop: 8,
   },
   checklistCard: {
-    backgroundColor: '#EFF6FF',
+    backgroundColor: Colors.primary[50],
     borderWidth: 2,
-    borderColor: '#BFDBFE',
+    borderColor: Colors.primary[200],
     borderRadius: 16,
     padding: 16,
     marginBottom: 16,
@@ -92,7 +93,7 @@ const styles = StyleSheet.create({
   checklistTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1E3A8A',
+    color: Colors.text.primary,
     marginBottom: 12,
   },
   checklistItem: {
@@ -102,14 +103,14 @@ const styles = StyleSheet.create({
   },
   checklistText: {
     fontSize: 14,
-    color: '#1E40AF',
+    color: Colors.primary[800],
     marginLeft: 8,
   },
   footer: {
     paddingHorizontal: 24,
     paddingVertical: 16,
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
+    borderTopColor: Colors.border,
   },
   uploadButton: {
     flexDirection: 'row',
@@ -118,21 +119,21 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   buttonText: {
-    color: '#FFFFFF',
+    color: Colors.surface,
     fontSize: 16,
     fontWeight: '600',
   },
   secondaryButton: {
     height: 48,
     borderWidth: 2,
-    borderColor: '#E5E7EB',
+    borderColor: Colors.border,
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
   },
   secondaryButtonText: {
-    color: '#374151',
+    color: Colors.neutral[700],
     fontSize: 16,
     fontWeight: '600',
   },

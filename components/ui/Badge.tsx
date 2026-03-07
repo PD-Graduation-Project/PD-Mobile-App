@@ -1,5 +1,8 @@
 // ui/Badge.tsx
 import { StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { Colors } from '@/constants/Colors';
+import { BorderRadius, Spacing } from '@/constants/Spacing';
+import { Typography } from '@/constants/Typography';
 
 export type BadgeVariant = 'default' | 'success' | 'warning' | 'error' | 'outline';
 
@@ -44,45 +47,45 @@ export default function Badge({ text, variant = 'default', style }: BadgeProps) 
 
 const styles = StyleSheet.create({
   badge: {
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 12,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs,
+    borderRadius: BorderRadius.md,
     alignSelf: 'flex-start',
   },
   badgeText: {
-    fontSize: 12,
+    ...Typography.caption,
     fontWeight: '600',
   },
   defaultContainer: {
-    backgroundColor: '#E5E7EB',
+    backgroundColor: Colors.neutral[200],
   },
   defaultText: {
-    color: '#374151',
+    color: Colors.neutral[700],
   },
   successContainer: {
-    backgroundColor: '#DCFCE7',
+    backgroundColor: Colors.green[100],
   },
   successText: {
-    color: '#15803D',
+    color: Colors.green[700],
   },
   warningContainer: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: Colors.yellow[100],
   },
   warningText: {
-    color: '#D97706',
+    color: Colors.yellow[600],
   },
   errorContainer: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: Colors.red[100],
   },
   errorText: {
-    color: '#DC2626',
+    color: Colors.red[600],
   },
   outlineContainer: {
     backgroundColor: 'transparent',
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: Colors.neutral[300],
   },
   outlineText: {
-    color: '#6B7280',
+    color: Colors.text.secondary,
   },
 });

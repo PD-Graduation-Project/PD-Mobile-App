@@ -2,9 +2,10 @@ import { useState, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Animated } from 'react-native';
 import { router } from 'expo-router';
 import { Mic, Pause, ArrowLeft } from 'lucide-react-native';
-import { PrimaryButton } from '@/components/ui/PrimaryButton';
+import Button from '@/components/ui/Button';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTestsStore } from '@/store/testsStore';
+import { Colors } from '@/constants/Colors';
 
 export default function SpeechRecording() {
   const [isRecording, setIsRecording] = useState(false);
@@ -92,14 +93,14 @@ export default function SpeechRecording() {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={handleBack} style={styles.backButton}>
-          <ArrowLeft size={24} color="#FFFFFF" />
+          <ArrowLeft size={24} color={Colors.surface} />
         </TouchableOpacity>
       </View>
 
       <View style={styles.content}>
         {/* Microphone Icon */}
         <Animated.View style={[styles.microphoneContainer, { opacity: interpolatedOpacity }]}>
-          <Mic size={64} color="#FFFFFF" />
+          <Mic size={64} color={Colors.surface} />
         </Animated.View>
 
         {/* Timer */}
@@ -135,15 +136,15 @@ export default function SpeechRecording() {
 
       <View style={styles.footer}>
         {!isRecording ? (
-          <PrimaryButton onPress={handleStartRecording} style={styles.startButton}>
-            <Mic size={20} color="#1E3A8A" style={styles.buttonIcon} />
+          <Button onPress={handleStartRecording} style={styles.startButton}>
+            <Mic size={20} color={Colors.text.primary} style={styles.buttonIcon} />
             <Text style={styles.startButtonText}>Start Recording</Text>
-          </PrimaryButton>
+          </Button>
         ) : (
-          <PrimaryButton onPress={handleStopRecording} style={styles.stopButton}>
-            <Pause size={20} color="#FFFFFF" style={styles.buttonIcon} />
+          <Button variant="danger" onPress={handleStopRecording} style={styles.stopButton}>
+            <Pause size={20} color={Colors.surface} style={styles.buttonIcon} />
             <Text style={styles.stopButtonText}>Stop Recording</Text>
-          </PrimaryButton>
+          </Button>
         )}
       </View>
     </SafeAreaView>
@@ -153,7 +154,7 @@ export default function SpeechRecording() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#3B82F6',
+    backgroundColor: Colors.primary[500],
   },
   header: {
     paddingHorizontal: 24,
@@ -181,7 +182,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 32,
-    backdropFilter: 'blur(10px)',
   },
   timerContainer: {
     alignItems: 'center',
@@ -190,12 +190,12 @@ const styles = StyleSheet.create({
   timerText: {
     fontSize: 48,
     fontWeight: '300',
-    color: '#FFFFFF',
+    color: Colors.surface,
     marginBottom: 4,
   },
   timerLabel: {
     fontSize: 16,
-    color: '#BFDBFE',
+    color: Colors.primary[200],
   },
   waveformContainer: {
     width: '100%',
@@ -222,12 +222,12 @@ const styles = StyleSheet.create({
   recordingDot: {
     width: 12,
     height: 12,
-    backgroundColor: '#EF4444',
+    backgroundColor: Colors.red[500],
     borderRadius: 6,
   },
   recordingText: {
     fontSize: 16,
-    color: '#FFFFFF',
+    color: Colors.surface,
   },
   footer: {
     paddingHorizontal: 24,
@@ -237,10 +237,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
   },
   startButtonText: {
-    color: '#1E3A8A',
+    color: Colors.text.primary,
     fontSize: 16,
     fontWeight: '600',
   },
@@ -248,10 +248,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#EF4444',
+    backgroundColor: Colors.red[500],
   },
   stopButtonText: {
-    color: '#FFFFFF',
+    color: Colors.surface,
     fontSize: 16,
     fontWeight: '600',
   },

@@ -1,12 +1,13 @@
 import { ScrollView, View, Text, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { Mic } from 'lucide-react-native';
-import { TestHeader } from '@/components/ui/TestHeader';
-import { PrimaryButton } from '@/components/ui/PrimaryButton';
+import { AppHeader } from '@/components/ui/AppHeader';
+import Button from '@/components/ui/Button';
 import { InstructionCard } from '@/components/ui/InstructionCard';
 import { useTestsStore } from '@/store/testsStore';
 import { Container } from '@/components/ui/Container';
 import { useEffect } from 'react';
+import { Colors } from '@/constants/Colors';
 
 export default function SpeechInstructions() {
   const startTest = useTestsStore((state) => state.startTest);
@@ -29,7 +30,7 @@ export default function SpeechInstructions() {
 
   return (
     <Container>
-      <TestHeader title="Voice Analysis Test" subtitle="Step 1 of 4" onBack={handleBack} />
+      <AppHeader title="Voice Analysis Test" subtitle="Step 1 of 4" onBack={handleBack} />
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.needsCard}>
@@ -69,21 +70,22 @@ export default function SpeechInstructions() {
         />
 
         <View style={styles.examplePlaceholder}>
-          <Mic size={48} color="#9CA3AF" />
+          <Mic size={48} color={Colors.text.tertiary} />
           <Text style={styles.placeholderText}>Voice recording example</Text>
         </View>
 
         <View style={styles.tipCard}>
           <Text style={styles.tipText}>
-            <Text style={styles.tipBold}>Tip:</Text> Speak naturally as you would in a normal conversation. Don't worry about being perfect.
+            <Text style={styles.tipBold}>Tip:</Text> Speak naturally as you would in a normal
+            conversation. Don't worry about being perfect.
           </Text>
         </View>
       </ScrollView>
 
       <View style={styles.footer}>
-        <PrimaryButton onPress={handleStart}>
+        <Button variant="danger" onPress={handleStart}>
           Start Recording
-        </PrimaryButton>
+        </Button>
       </View>
     </Container>
   );
@@ -92,7 +94,7 @@ export default function SpeechInstructions() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
   },
   content: {
     flex: 1,
@@ -100,9 +102,9 @@ const styles = StyleSheet.create({
     paddingVertical: 24,
   },
   needsCard: {
-    backgroundColor: '#FAF5FF',
+    backgroundColor: Colors.purple[50],
     borderWidth: 2,
-    borderColor: '#E9D5FF',
+    borderColor: Colors.purple[200],
     borderRadius: 16,
     padding: 24,
     marginBottom: 24,
@@ -110,7 +112,7 @@ const styles = StyleSheet.create({
   needsTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#581C87',
+    color: Colors.purple[900],
     marginBottom: 16,
   },
   listItem: {
@@ -122,23 +124,23 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#7C3AED',
+    backgroundColor: Colors.purple[700],
     marginTop: 6,
     marginRight: 8,
   },
   needsText: {
     flex: 1,
     fontSize: 14,
-    color: '#6B21A8',
+    color: Colors.purple[800],
   },
   sectionTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#1E3A8A',
+    color: Colors.text.primary,
     marginBottom: 16,
   },
   examplePlaceholder: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Colors.neutral[100],
     borderRadius: 16,
     padding: 32,
     alignItems: 'center',
@@ -148,20 +150,20 @@ const styles = StyleSheet.create({
   },
   placeholderText: {
     fontSize: 14,
-    color: '#9CA3AF',
+    color: Colors.text.tertiary,
     marginTop: 8,
   },
   tipCard: {
-    backgroundColor: '#FFFBEB',
+    backgroundColor: Colors.yellow[50],
     borderWidth: 2,
-    borderColor: '#FDE68A',
+    borderColor: Colors.yellow[200],
     borderRadius: 16,
     padding: 16,
     marginBottom: 24,
   },
   tipText: {
     fontSize: 14,
-    color: '#78350F',
+    color: Colors.yellow[900],
   },
   tipBold: {
     fontWeight: '600',
@@ -170,6 +172,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingVertical: 16,
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
+    borderTopColor: Colors.border,
   },
 });

@@ -1,33 +1,56 @@
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { router } from 'expo-router';
-import {
-  ArrowLeft,
-  TrendingDown,
-  Calendar,
-  ChevronRight
-} from 'lucide-react-native';
-import { TestHeader } from '@/components/ui/TestHeader';
+import { TrendingDown, Calendar, ChevronRight } from 'lucide-react-native';
+import { AppHeader } from '@/components/ui/AppHeader';
 import { Container } from '@/components/ui/Container';
 import { useTestsStore } from '@/store/testsStore';
+import { Colors } from '@/constants/Colors';
 
 export default function HistoryScreen() {
   const { testHistory } = useTestsStore();
   // Fallback to mock data if no history exists yet
-  const historyData = testHistory.length > 0 ? testHistory : [
-    { id: '1', date: 'October 22, 2025', risk: 'Low', score: 88, details: { spiral: 85, voice: 92, tremor: 88 } },
-    { id: '2', date: 'October 8, 2025', risk: 'Low', score: 86, details: { spiral: 83, voice: 89, tremor: 87 } },
-    { id: '3', date: 'September 24, 2025', risk: 'Low', score: 87, details: { spiral: 84, voice: 90, tremor: 86 } },
-    { id: '4', date: 'September 10, 2025', risk: 'Medium', score: 72, details: { spiral: 68, voice: 75, tremor: 73 } },
-  ];
+  const historyData =
+    testHistory.length > 0
+      ? testHistory
+      : [
+          {
+            id: '1',
+            date: 'October 22, 2025',
+            risk: 'Low',
+            score: 88,
+            details: { spiral: 85, voice: 92, tremor: 88 },
+          },
+          {
+            id: '2',
+            date: 'October 8, 2025',
+            risk: 'Low',
+            score: 86,
+            details: { spiral: 83, voice: 89, tremor: 87 },
+          },
+          {
+            id: '3',
+            date: 'September 24, 2025',
+            risk: 'Low',
+            score: 87,
+            details: { spiral: 84, voice: 90, tremor: 86 },
+          },
+          {
+            id: '4',
+            date: 'September 10, 2025',
+            risk: 'Medium',
+            score: 72,
+            details: { spiral: 68, voice: 75, tremor: 73 },
+          },
+        ];
 
   const handleBack = () => {
     router.back();
   };
 
   const getRiskColor = (risk: string) => {
-    if (risk === 'Low') return { background: '#D1FAE5', text: '#065F46' };
-    if (risk === 'Medium') return { background: '#FEF3C7', text: '#92400E' };
-    return { background: '#FECACA', text: '#B91C1C' };
+    if (risk === 'Low') return Colors.risk.low;
+    if (risk === 'Medium') return Colors.risk.medium;
+    return Colors.risk.high;
   };
 
   const handleViewTestDetails = (testId: string) => {
@@ -37,29 +60,33 @@ export default function HistoryScreen() {
     router.push('/results');
   };
 
-  const renderTestItem = (test: { id: string; date: string; risk: string; score: number; details?: any }, index: number) => {
+  const renderTestItem = (
+    test: { id: string; date: string; risk: string; score: number; details?: any },
+    index: number
+  ) => {
     const riskColors = getRiskColor(test.risk);
 
     return (
       <TouchableOpacity
         key={test.id || index}
         style={styles.testItem}
-        onPress={() => handleViewTestDetails(test.id)}
-      >
+        onPress={() => handleViewTestDetails(test.id)}>
         <View style={styles.testItemContent}>
           <View style={styles.testIconContainer}>
-            <Calendar size={24} color="#3B82F6" />
+            <Calendar size={24} color={Colors.primary[500]} />
           </View>
           <View style={styles.testInfoContainer}>
             <Text style={styles.testDate}>{test.date}</Text>
             <View style={styles.testDetailsRow}>
               <View style={[styles.riskBadge, { backgroundColor: riskColors.background }]}>
-                <Text style={[styles.riskText, { color: riskColors.text }]} adjustsFontSizeToFit >{test.risk} Risk</Text>
+                <Text style={[styles.riskText, { color: riskColors.text }]} adjustsFontSizeToFit>
+                  {test.risk} Risk
+                </Text>
               </View>
               <Text style={styles.scoreText}>Score: {test.score}%</Text>
             </View>
           </View>
-          <ChevronRight size={20} color="#9CA3AF" />
+          <ChevronRight size={20} color={Colors.text.tertiary} />
         </View>
       </TouchableOpacity>
     );
@@ -69,7 +96,10 @@ export default function HistoryScreen() {
   const calculateTrend = () => {
     if (testHistory.length === 0) {
       // Use mock calculation for demo
-      return { status: 'Stable', description: 'Your scores have remained consistent over the past 3 months' };
+      return {
+        status: 'Stable',
+        description: 'Your scores have remained consistent over the past 3 months',
+      };
     }
 
     // TODO: Implement actual trend calculation from API data when available
@@ -77,7 +107,10 @@ export default function HistoryScreen() {
     const hasDeteriorated = Math.random() > 0.7; // Placeholder logic
 
     if (hasDeteriorated) {
-      return { status: 'Declining', description: 'Some indicators suggest a decline in motor function' };
+      return {
+        status: 'Declining',
+        description: 'Some indicators suggest a decline in motor function',
+      };
     } else if (hasImproved) {
       return { status: 'Improving', description: 'Your scores show improvement in recent tests' };
     } else {
@@ -89,7 +122,11 @@ export default function HistoryScreen() {
 
   return (
     <Container>
-      <TestHeader title="Test History" subtitle="Track your progress over time" onBack={handleBack} />
+      <AppHeader
+        title="Test History"
+        subtitle="Track your progress over time"
+        onBack={handleBack}
+      />
 
       <ScrollView style={styles.content}>
         {/* Trend Summary */}
@@ -100,12 +137,10 @@ export default function HistoryScreen() {
               <Text style={styles.trendTitle}>{trend.status}</Text>
             </View>
             <View style={styles.trendIconContainer}>
-              <TrendingDown size={28} color="#FFFFFF" />
+              <TrendingDown size={28} color={Colors.surface} />
             </View>
           </View>
-          <Text style={styles.trendDescription}>
-            {trend.description}
-          </Text>
+          <Text style={styles.trendDescription}>{trend.description}</Text>
         </View>
 
         {/* Test History List */}
@@ -114,8 +149,6 @@ export default function HistoryScreen() {
 
           {historyData.map((test, index) => renderTestItem(test, index))}
         </View>
-
-
       </ScrollView>
     </Container>
   );
@@ -128,7 +161,7 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   trendCard: {
-    backgroundColor: '#2563EB',
+    backgroundColor: Colors.primary[600],
     borderRadius: 16,
     padding: 24,
     marginBottom: 24,
@@ -144,13 +177,13 @@ const styles = StyleSheet.create({
   },
   trendSubtitle: {
     fontSize: 14,
-    color: '#DBEAFE',
+    color: Colors.primary[100],
     marginBottom: 4,
   },
   trendTitle: {
     fontSize: 24,
     fontWeight: '600',
-    color: '#FFFFFF',
+    color: Colors.surface,
   },
   trendIconContainer: {
     width: 56,
@@ -162,7 +195,7 @@ const styles = StyleSheet.create({
   },
   trendDescription: {
     fontSize: 14,
-    color: '#DBEAFE',
+    color: Colors.primary[100],
   },
   historyListContainer: {
     marginBottom: 24,
@@ -170,13 +203,13 @@ const styles = StyleSheet.create({
   historyTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#1E3A8A',
+    color: Colors.text.primary,
     marginBottom: 12,
   },
   testItem: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderWidth: 2,
-    borderColor: '#E5E7EB',
+    borderColor: Colors.border,
     borderRadius: 16,
     marginBottom: 12,
   },
@@ -188,7 +221,7 @@ const styles = StyleSheet.create({
   testIconContainer: {
     width: 48,
     height: 48,
-    backgroundColor: '#DBEAFE',
+    backgroundColor: Colors.primary[100],
     borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
@@ -200,7 +233,7 @@ const styles = StyleSheet.create({
   testDate: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1E3A8A',
+    color: Colors.text.primary,
     marginBottom: 4,
   },
   testDetailsRow: {
@@ -219,19 +252,19 @@ const styles = StyleSheet.create({
   },
   scoreText: {
     fontSize: 14,
-    color: '#6B7280',
+    color: Colors.text.secondary,
   },
   insightsCard: {
-    backgroundColor: '#D1FAE5',
+    backgroundColor: Colors.green[100],
     borderWidth: 2,
-    borderColor: '#A7F3D0',
+    borderColor: Colors.green[200],
     borderRadius: 16,
     padding: 16,
   },
   insightsTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#065F46',
+    color: Colors.text.success,
     marginBottom: 12,
   },
   insightItem: {
@@ -243,13 +276,13 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#065F46',
+    backgroundColor: Colors.text.success,
     marginTop: 6,
     marginRight: 8,
   },
   insightText: {
     fontSize: 14,
-    color: '#065F46',
+    color: Colors.text.success,
     flex: 1,
   },
 });

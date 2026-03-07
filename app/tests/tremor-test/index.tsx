@@ -1,11 +1,12 @@
 import { ScrollView, View, Text, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { Activity, Smartphone } from 'lucide-react-native';
-import { TestHeader } from '@/components/ui/TestHeader';
-import { PrimaryButton } from '@/components/ui/PrimaryButton';
+import { AppHeader } from '@/components/ui/AppHeader';
+import Button from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { useEffect } from 'react';
 import { useTestsStore } from '@/store/testsStore';
+import { Colors } from '@/constants/Colors';
 
 export default function TremorInstructions() {
   const startTest = useTestsStore((state) => state.startTest);
@@ -28,7 +29,7 @@ export default function TremorInstructions() {
 
   return (
     <Container>
-      <TestHeader title="Tremor Measurement" subtitle="Step 1 of 4" onBack={handleBack} />
+      <AppHeader title="Tremor Measurement" subtitle="Step 1 of 4" onBack={handleBack} />
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.needsCard}>
@@ -87,24 +88,23 @@ export default function TremorInstructions() {
 
         {/* Illustration */}
         <View style={styles.illustrationCard}>
-          <Smartphone size={64} color="#F97316" style={styles.illustrationIcon} />
-          <Text style={styles.illustrationText}>
-            Hold phone comfortably in your dominant hand
-          </Text>
+          <Smartphone size={64} color={Colors.orange[500]} style={styles.illustrationIcon} />
+          <Text style={styles.illustrationText}>Hold phone comfortably in your dominant hand</Text>
         </View>
 
         <View style={styles.noteCard}>
           <Text style={styles.noteText}>
-            <Text style={styles.noteBold}>Note:</Text> Make sure you're in a comfortable position before starting. The test cannot be paused once begun.
+            <Text style={styles.noteBold}>Note:</Text> Make sure you're in a comfortable position
+            before starting. The test cannot be paused once begun.
           </Text>
         </View>
       </ScrollView>
 
       <View style={styles.footer}>
-        <PrimaryButton onPress={handleStart}>
-          <Activity size={20} color="#FFFFFF" style={styles.buttonIcon} />
+        <Button variant="primary" onPress={handleStart}>
+          <Activity size={20} color={Colors.surface} style={styles.buttonIcon} />
           <Text style={styles.buttonText}>Start Sensor Test</Text>
-        </PrimaryButton>
+        </Button>
       </View>
     </Container>
   );
@@ -113,7 +113,7 @@ export default function TremorInstructions() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
   },
   content: {
     flex: 1,
@@ -121,9 +121,9 @@ const styles = StyleSheet.create({
     paddingVertical: 24,
   },
   needsCard: {
-    backgroundColor: '#FFF7ED',
+    backgroundColor: Colors.orange[50],
     borderWidth: 2,
-    borderColor: '#FED7AA',
+    borderColor: Colors.orange[200],
     borderRadius: 16,
     padding: 24,
     marginBottom: 24,
@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   needsTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#9A3412',
+    color: Colors.orange[800],
     marginBottom: 16,
   },
   listItem: {
@@ -143,19 +143,19 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#F97316',
+    backgroundColor: Colors.orange[500],
     marginTop: 6,
     marginRight: 8,
   },
   needsText: {
     flex: 1,
     fontSize: 14,
-    color: '#9A3412',
+    color: Colors.orange[800],
   },
   sectionTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#1E3A8A',
+    color: Colors.text.primary,
     marginBottom: 16,
   },
   instructionStep: {
@@ -166,13 +166,13 @@ const styles = StyleSheet.create({
   stepNumber: {
     width: 32,
     height: 32,
-    backgroundColor: '#F97316',
+    backgroundColor: Colors.orange[500],
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
   stepNumberText: {
-    color: '#FFFFFF',
+    color: Colors.surface,
     fontSize: 14,
     fontWeight: '600',
   },
@@ -182,15 +182,15 @@ const styles = StyleSheet.create({
   stepTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1E3A8A',
+    color: Colors.text.primary,
     marginBottom: 4,
   },
   stepDescription: {
     fontSize: 14,
-    color: '#6B7280',
+    color: Colors.text.secondary,
   },
   illustrationCard: {
-    backgroundColor: '#FFEDD5',
+    backgroundColor: Colors.orange[100],
     borderRadius: 16,
     padding: 24,
     alignItems: 'center',
@@ -203,20 +203,20 @@ const styles = StyleSheet.create({
   },
   illustrationText: {
     fontSize: 14,
-    color: '#9A3412',
+    color: Colors.orange[800],
     textAlign: 'center',
   },
   noteCard: {
-    backgroundColor: '#FFFBEB',
+    backgroundColor: Colors.yellow[50],
     borderWidth: 2,
-    borderColor: '#FDE68A',
+    borderColor: Colors.yellow[200],
     borderRadius: 16,
     padding: 16,
     marginBottom: 24,
   },
   noteText: {
     fontSize: 14,
-    color: '#78350F',
+    color: Colors.yellow[900],
   },
   noteBold: {
     fontWeight: '600',
@@ -225,13 +225,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingVertical: 16,
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
+    borderTopColor: Colors.border,
   },
   buttonIcon: {
     marginRight: 8,
   },
   buttonText: {
-    color: '#FFFFFF',
+    color: Colors.surface,
     fontSize: 16,
     fontWeight: '600',
   },

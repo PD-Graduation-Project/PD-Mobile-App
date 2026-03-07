@@ -4,8 +4,9 @@ import { router } from 'expo-router';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { ArrowLeft } from 'lucide-react-native';
 import { useSpiralTestStore } from '@/store/spiralTestStore';
-import { PrimaryButton } from '@/components/ui/PrimaryButton';
+import Button from '@/components/ui/Button';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Colors } from '@/constants/Colors';
 
 export default function SpiralCamera() {
   const [permission, requestPermission] = useCameraPermissions();
@@ -38,7 +39,9 @@ export default function SpiralCamera() {
     return (
       <View style={styles.centerContainer}>
         <Text style={styles.permissionText}>We need your permission to show the camera</Text>
-        <PrimaryButton onPress={requestPermission}>Grant Permission</PrimaryButton>
+        <Button variant="primary" onPress={requestPermission}>
+          Grant Permission
+        </Button>
       </View>
     );
   }
@@ -48,7 +51,7 @@ export default function SpiralCamera() {
       <CameraView style={styles.camera} facing="back" ref={cameraRef}>
         <View style={styles.cameraHeader}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-            <ArrowLeft size={24} color="#FFFFFF" />
+            <ArrowLeft size={24} color={Colors.surface} />
           </TouchableOpacity>
         </View>
 
@@ -75,17 +78,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 24,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
   },
   permissionText: {
     fontSize: 16,
-    color: '#6B7280',
+    color: Colors.text.secondary,
     textAlign: 'center',
     marginBottom: 24,
   },
   cameraContainer: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: Colors.neutral[900],
   },
   camera: {
     flex: 1,
@@ -124,7 +127,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   guidanceText: {
-    color: '#FFFFFF',
+    color: Colors.surface,
     fontSize: 14,
   },
   cameraFooter: {
@@ -136,7 +139,7 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderWidth: 4,
     borderColor: 'rgba(255, 255, 255, 0.5)',
     alignItems: 'center',
@@ -146,8 +149,8 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderWidth: 2,
-    borderColor: '#1F2937',
+    borderColor: Colors.neutral[800],
   },
 });

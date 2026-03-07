@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Animated } from 'react-native';
 import { router } from 'expo-router';
 import { Activity } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Colors } from '@/constants/Colors';
 
 export default function SplashScreen() {
   const scaleAnimation = new Animated.Value(0);
@@ -34,32 +35,21 @@ export default function SplashScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
-        <Animated.View 
+        <Animated.View
           style={[
             styles.logoContainer,
-            { 
+            {
               transform: [{ scale: scaleAnimation }],
-            }
-          ]}
-        >
-          <Activity size={80} color="#2563EB" />
+            },
+          ]}>
+          <Activity size={80} color={Colors.primary[600]} />
         </Animated.View>
 
-        <Animated.Text 
-          style={[
-            styles.title,
-            { opacity: opacityAnimation }
-          ]}
-        >
+        <Animated.Text style={[styles.title, { opacity: opacityAnimation }]}>
           PD Detection
         </Animated.Text>
 
-        <Animated.Text 
-          style={[
-            styles.subtitle,
-            { opacity: opacityAnimation }
-          ]}
-        >
+        <Animated.Text style={[styles.subtitle, { opacity: opacityAnimation }]}>
           Early Detection App
         </Animated.Text>
       </View>
@@ -74,7 +64,7 @@ export default function SplashScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Colors.neutral[50],
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -88,11 +78,11 @@ const styles = StyleSheet.create({
     width: 120,
     height: 120,
     borderRadius: 24,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: Colors.primary[50],
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 24,
-    shadowColor: '#000',
+    shadowColor: Colors.neutral[900],
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.1,
     shadowRadius: 8,
@@ -101,13 +91,13 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 32,
     fontWeight: '700',
-    color: '#1E3A8A',
+    color: Colors.text.primary,
     textAlign: 'center',
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 16,
-    color: '#6B7280',
+    color: Colors.text.secondary,
     textAlign: 'center',
     marginBottom: 40,
   },
@@ -118,7 +108,7 @@ const styles = StyleSheet.create({
   },
   footerText: {
     fontSize: 12,
-    color: '#9CA3AF',
+    color: Colors.text.tertiary,
     textAlign: 'center',
   },
 });

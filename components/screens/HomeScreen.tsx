@@ -1,7 +1,10 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Activity, ChevronRight, Clock, Settings } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Container } from '@/components/ui/Container';
+import { Colors } from '@/constants/Colors';
+import { BorderRadius, ComponentSize, IconSize, Spacing } from '@/constants/Spacing';
+import { Typography } from '@/constants/Typography';
 
 interface HomeScreenProps {
   userName: string;
@@ -31,7 +34,7 @@ export default function HomeScreen({
           <Text style={styles.userName}>{userName}</Text>
         </View>
         <TouchableOpacity style={styles.settingsButton} onPress={onSettings} activeOpacity={0.7}>
-          <Ionicons name="settings-outline" size={24} color="#374151" />
+          <Settings size={IconSize.lg} color={Colors.neutral[700]} />
         </TouchableOpacity>
       </View>
 
@@ -42,13 +45,13 @@ export default function HomeScreen({
         contentContainerStyle={styles.scrollContent}>
         {/* Hero Card */}
         <LinearGradient
-          colors={['#2563EB', '#1D4ED8']}
+          colors={[Colors.primary[600], Colors.primary[700]]}
           style={styles.heroCard}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}>
           <View style={styles.heroHeader}>
             <View style={styles.iconContainer}>
-              <Ionicons name="pulse" size={40} color="white" />
+              <Activity size={IconSize['3xl']} color={Colors.text.inverse} />
             </View>
             <View style={styles.heroTextContainer}>
               <Text style={styles.heroTitle}>Parkinson&apos;s Detection</Text>
@@ -75,23 +78,26 @@ export default function HomeScreen({
 
           <TouchableOpacity style={styles.startButton} onPress={onStartNewTest} activeOpacity={0.8}>
             <Text style={styles.startButtonText}>
-              {completedTests === 0 ? 'Start New Test' :
-               completedTests < totalTests ? 'Continue Tests' : 'Retake Tests'}
+              {completedTests === 0
+                ? 'Start New Test'
+                : completedTests < totalTests
+                  ? 'Continue Tests'
+                  : 'Retake Tests'}
             </Text>
-            <Ionicons name="chevron-forward" size={20} color="#2563EB" />
+            <ChevronRight size={IconSize.md} color={Colors.primary[600]} />
           </TouchableOpacity>
         </LinearGradient>
 
         {/* Quick Actions */}
         <TouchableOpacity style={styles.actionCard} onPress={onViewHistory} activeOpacity={0.7}>
           <View style={styles.actionIconContainer}>
-            <Ionicons name="time-outline" size={24} color="#2563EB" />
+            <Clock size={IconSize.lg} color={Colors.primary[600]} />
           </View>
           <View style={styles.actionTextContainer}>
             <Text style={styles.actionTitle}>Test History</Text>
             <Text style={styles.actionSubtitle}>View previous results</Text>
           </View>
-          <Ionicons name="chevron-forward" size={20} color="#9CA3AF" />
+          <ChevronRight size={IconSize.md} color={Colors.text.tertiary} />
         </TouchableOpacity>
 
         {/* Info Card */}
@@ -99,7 +105,8 @@ export default function HomeScreen({
           <Text style={styles.infoTitle}>Regular Testing Recommended</Text>
           {latestRisk ? (
             <Text style={styles.infoText}>
-              Your latest assessment shows {latestRisk} risk. For best results, complete a test session every 2-4 weeks to track changes over time.
+              Your latest assessment shows {latestRisk} risk. For best results, complete a test
+              session every 2-4 weeks to track changes over time.
             </Text>
           ) : (
             <Text style={styles.infoText}>
@@ -115,32 +122,31 @@ export default function HomeScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Colors.neutral[50],
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 24,
-    paddingTop: 24,
-    paddingBottom: 20,
+    paddingHorizontal: Spacing['2xl'],
+    paddingTop: Spacing['2xl'],
+    paddingBottom: Spacing.xl,
     backgroundColor: 'rgba(255, 255, 255, 0.8)',
   },
   welcomeText: {
-    fontSize: 14,
-    color: '#6B7280',
+    ...Typography.bodySmall,
+    color: Colors.text.secondary,
     marginBottom: 2,
   },
   userName: {
-    fontSize: 24,
+    ...Typography.h2,
     fontWeight: '700',
-    color: '#1E3A8A',
   },
   settingsButton: {
-    width: 48,
-    height: 48,
-    backgroundColor: '#F3F4F6',
-    borderRadius: 24,
+    width: ComponentSize.iconContainerMd,
+    height: ComponentSize.iconContainerMd,
+    backgroundColor: Colors.neutral[100],
+    borderRadius: BorderRadius.full,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -148,15 +154,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingHorizontal: 24,
-    paddingTop: 20,
-    paddingBottom: 40,
+    paddingHorizontal: Spacing['2xl'],
+    paddingTop: Spacing.xl,
+    paddingBottom: Spacing['4xl'],
   },
   heroCard: {
-    borderRadius: 24,
-    padding: 24,
-    marginBottom: 20,
-    shadowColor: '#000',
+    borderRadius: BorderRadius['2xl'],
+    padding: Spacing['2xl'],
+    marginBottom: Spacing.xl,
+    shadowColor: Colors.neutral[900],
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.1,
     shadowRadius: 8,
@@ -165,119 +171,115 @@ const styles = StyleSheet.create({
   heroHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: Spacing.lg,
   },
   iconContainer: {
-    width: 64,
-    height: 64,
+    width: ComponentSize.iconContainerLg,
+    height: ComponentSize.iconContainerLg,
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    borderRadius: 16,
+    borderRadius: BorderRadius.lg,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 16,
+    marginRight: Spacing.lg,
   },
   heroTextContainer: {
     flex: 1,
   },
   heroTitle: {
-    fontSize: 20,
+    ...Typography.h3,
     fontWeight: '700',
-    color: 'white',
+    color: Colors.text.inverse,
     marginBottom: 4,
   },
   heroSubtitle: {
-    fontSize: 14,
-    color: '#BFDBFE',
+    ...Typography.bodySmall,
+    color: Colors.primary[200],
   },
   testsContainer: {
     backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 16,
+    borderRadius: BorderRadius.lg,
+    padding: Spacing.lg,
+    marginBottom: Spacing.lg,
   },
   testItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: Spacing.sm,
   },
   bullet: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: 'white',
-    marginRight: 12,
+    backgroundColor: Colors.surface,
+    marginRight: Spacing.md,
   },
   testText: {
-    fontSize: 14,
-    color: 'white',
+    ...Typography.bodySmall,
+    color: Colors.text.inverse,
   },
   startButton: {
     flexDirection: 'row',
-    backgroundColor: 'white',
-    height: 56,
-    borderRadius: 16,
+    backgroundColor: Colors.surface,
+    height: ComponentSize.buttonLg,
+    borderRadius: BorderRadius.lg,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#000',
+    shadowColor: Colors.neutral[900],
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 3,
   },
   startButtonText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#2563EB',
-    marginRight: 8,
+    ...Typography.button,
+    color: Colors.primary[600],
+    marginRight: Spacing.sm,
   },
   actionCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'white',
+    backgroundColor: Colors.surface,
     borderWidth: 2,
-    borderColor: '#E5E7EB',
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 20,
+    borderColor: Colors.border,
+    borderRadius: BorderRadius.lg,
+    padding: Spacing.lg,
+    marginBottom: Spacing.xl,
   },
   actionIconContainer: {
-    width: 48,
-    height: 48,
-    backgroundColor: '#DBEAFE',
-    borderRadius: 24,
+    width: ComponentSize.iconContainerMd,
+    height: ComponentSize.iconContainerMd,
+    backgroundColor: Colors.primary[100],
+    borderRadius: BorderRadius.full,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 16,
+    marginRight: Spacing.lg,
   },
   actionTextContainer: {
     flex: 1,
   },
   actionTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#1E3A8A',
+    ...Typography.label,
     marginBottom: 2,
   },
   actionSubtitle: {
-    fontSize: 14,
-    color: '#6B7280',
+    ...Typography.bodySmall,
+    color: Colors.text.secondary,
   },
   infoCard: {
-    backgroundColor: '#ECFDF5',
+    backgroundColor: Colors.green[50],
     borderWidth: 2,
-    borderColor: '#A7F3D0',
-    borderRadius: 16,
-    padding: 16,
+    borderColor: Colors.green[200],
+    borderRadius: BorderRadius.lg,
+    padding: Spacing.lg,
   },
   infoTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#065F46',
+    ...Typography.label,
+    color: Colors.text.success,
     marginBottom: 4,
   },
   infoText: {
-    fontSize: 14,
-    color: '#047857',
+    ...Typography.bodySmall,
+    color: Colors.green[800],
     lineHeight: 20,
   },
 });

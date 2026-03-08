@@ -27,7 +27,7 @@ export default function SpeechComplete() {
       <View style={styles.iconContainer}>
         <CheckCircle size={56} color={Colors.green[500]} />
       </View>
-      <Text adjustsFontSizeToFit style={styles.title}>
+      <Text style={styles.title}>
         Test Completed!
       </Text>
       <Text style={styles.description}>

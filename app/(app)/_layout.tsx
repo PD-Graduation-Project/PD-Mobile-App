@@ -6,8 +6,12 @@ export default function AppLayout() {
     <Stack
       screenOptions={{
         headerShown: false,
-        animation: 'slide_from_right',
+        animation: 'fade_from_bottom',
+        animationDuration: 250,
         contentStyle: { backgroundColor: Colors.background },
+        gestureEnabled: true,
+        gestureDirection: 'horizontal',
+        freezeOnBlur: false,
       }}
     />
   );

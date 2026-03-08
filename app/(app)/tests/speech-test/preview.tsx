@@ -1,21 +1,103 @@
-import { ScrollView, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { router } from 'expo-router';
-import { CheckCircle, Play, RotateCcw } from 'lucide-react-native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ScrollView, View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useAudioPlayer, useAudioPlayerStatus, setAudioModeAsync } from 'expo-audio';
+import { CheckCircle, Pause, Play, RotateCcw } from 'lucide-react-native';
 import { AppHeader } from '@/components/ui/AppHeader';
 import Button from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { Colors } from '@/constants/Colors';
 
 export default function SpeechPlayback() {
-  const recordingTime = 30; // This would come from state in a real implementation
+  const {
+    recordingUri: rawRecordingUri,
+    duration: rawDuration,
+    waveform: rawWaveform,
+  } = useLocalSearchParams<{
+    recordingUri?: string | string[];
+    duration?: string | string[];
+    waveform?: string | string[];
+  }>();
+
+  const recordingUri = Array.isArray(rawRecordingUri) ? rawRecordingUri[0] : rawRecordingUri;
+
+  const recordingDuration = useMemo(() => {
+    const raw = Array.isArray(rawDuration) ? rawDuration[0] : rawDuration;
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) && parsed >= 0 ? Math.floor(parsed) : 0;
+  }, [rawDuration]);
+
+  const waveformData = useMemo(() => {
+    try {
+      const raw = Array.isArray(rawWaveform) ? rawWaveform[0] : rawWaveform;
+      if (!raw) return [];
+      const parsed = JSON.parse(raw) as number[];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }, [rawWaveform]);
+
+  const [audioReady, setAudioReady] = useState(false);
+
+  useEffect(() => {
+    setAudioModeAsync({
+      allowsRecording: false,
+      playsInSilentMode: true,
+    }).then(() => setAudioReady(true));
+  }, []);
+
+  const player = useAudioPlayer(audioReady ? (recordingUri ?? null) : null, {
+    updateInterval: 0.1,
+  });
+  const status = useAudioPlayerStatus(player);
+
+  const isPlaying = status.playing;
+  const elapsedSeconds = Math.floor(status.currentTime);
+  const playbackProgress = status.duration > 0 ? status.currentTime / status.duration : 0;
+
+  const handlePlayPause = useCallback(() => {
+    if (!recordingUri) {
+      Alert.alert('Playback Error', 'Recording not found. Please record again.');
+      return;
+    }
+
+    if (isPlaying) {
+      player.pause();
+    } else {
+      if (status.currentTime >= status.duration && status.duration > 0) {
+        player.seekTo(0);
+      }
+      player.play();
+    }
+  }, [isPlaying, player, recordingUri, status.currentTime, status.duration]);
 
   const handleUpload = () => {
-    router.push('/tests/speech-test/uploading');
+    if (!recordingUri) {
+      Alert.alert('Missing Recording', 'No recording available to upload.');
+      return;
+    }
+
+    router.push({
+      pathname: '/tests/speech-test/uploading',
+      params: { recordingUri },
+    });
   };
 
   const handleRetake = () => {
-    router.push('/tests/speech-test/recording');
+    router.replace('/tests/speech-test/recording');
   };
+
+  useEffect(() => {
+    if (!recordingUri) {
+      Alert.alert('Playback Error', 'Recording not found. Please record again.', [
+        { text: 'OK', onPress: () => router.replace('/tests/speech-test/recording') },
+      ]);
+    }
+  }, [recordingUri]);
+
+  const activeBarIndex =
+    waveformData.length > 0 ? Math.floor(playbackProgress * (waveformData.length - 1)) : -1;
 
   return (
     <Container>
@@ -26,27 +108,48 @@ export default function SpeechPlayback() {
           <CheckCircle size={64} color={Colors.green[500]} />
           <Text style={styles.previewText}>Recording completed successfully</Text>
           <Text style={styles.durationText}>
-            Duration: {Math.floor(recordingTime / 60)}:{String(recordingTime % 60).padStart(2, '0')}
+            Duration: {Math.floor(recordingDuration / 60)}:
+            {String(recordingDuration % 60).padStart(2, '0')}
           </Text>
         </View>
 
         <View style={styles.playbackCard}>
           <Text style={styles.playbackTitle}>Playback Recording</Text>
-          <View style={styles.waveformPlaceholder}>
-            <View style={styles.waveformBar} />
-            <View style={styles.waveformBar} />
-            <View style={styles.waveformBar} />
-            <View style={styles.waveformBar} />
-            <View style={styles.waveformBar} />
-            <View style={styles.waveformBar} />
-            <View style={styles.waveformBar} />
-            <View style={styles.waveformBar} />
-            <View style={styles.waveformBar} />
-            <View style={styles.waveformBar} />
+          <View style={styles.waveformContainer}>
+            {waveformData.length > 0
+              ? waveformData.map((level, i) => {
+                  const barHeight = Math.max(8, level * 100);
+                  const isPast = isPlaying ? i <= activeBarIndex : false;
+                  return (
+                    <View
+                      key={i}
+                      style={[
+                        styles.waveformBar,
+                        {
+                          height: `${barHeight}%`,
+                          backgroundColor: isPast ? Colors.primary[600] : Colors.primary[300],
+                        },
+                      ]}
+                    />
+                  );
+                })
+              : Array.from({ length: 10 }).map((_, i) => (
+                  <View key={i} style={[styles.waveformBar, styles.waveformBarPlaceholder]} />
+                ))}
           </View>
-          <Button onPress={() => {}} style={styles.playButton}>
-            <Play size={20} color={Colors.surface} style={styles.buttonIcon} />
-            <Text style={styles.playButtonText}>Play Recording</Text>
+          <Text style={styles.playbackProgressText}>
+            {Math.floor(elapsedSeconds / 60)}:{String(elapsedSeconds % 60).padStart(2, '0')} /{' '}
+            {Math.floor(recordingDuration / 60)}:{String(recordingDuration % 60).padStart(2, '0')}
+          </Text>
+          <Button onPress={handlePlayPause} style={styles.playButton}>
+            {isPlaying ? (
+              <Pause size={20} color={Colors.surface} style={styles.buttonIcon} />
+            ) : (
+              <Play size={20} color={Colors.surface} style={styles.buttonIcon} />
+            )}
+            <Text style={styles.playButtonText}>
+              {isPlaying ? 'Pause Recording' : 'Play Recording'}
+            </Text>
           </Button>
         </View>
 
@@ -81,10 +184,6 @@ export default function SpeechPlayback() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.surface,
-  },
   content: {
     flex: 1,
     paddingHorizontal: 24,
@@ -125,20 +224,29 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     textAlign: 'center',
   },
-  waveformPlaceholder: {
+  waveformContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
+    gap: 2,
     height: 64,
     marginBottom: 16,
   },
   waveformBar: {
     flex: 1,
-    backgroundColor: Colors.primary[500],
     borderRadius: 2,
-    height: '100%',
-    maxHeight: 40,
+    minHeight: 4,
+    maxHeight: '100%',
+  },
+  waveformBarPlaceholder: {
+    backgroundColor: Colors.primary[300],
+    height: '40%',
+  },
+  playbackProgressText: {
+    textAlign: 'center',
+    fontSize: 14,
+    color: Colors.text.secondary,
+    marginBottom: 12,
   },
   playButton: {
     flexDirection: 'row',

@@ -300,22 +300,22 @@ export default function ResultsScreen() {
           <View style={styles.actionButtonsContainer}>
             <View style={styles.actionButtonRow}>
               <TouchableOpacity
-                style={styles.actionButton}
+                style={[styles.actionButton, styles.actionButtonDisabled]}
                 onPress={() => {
-                  alert('Share functionality will be implemented when connected to the server');
+                  alert('Share will be available in a future update.');
                 }}>
-                <Share2 size={16} color={Colors.neutral[700]} style={styles.actionIcon} />
-                <Text style={styles.actionButtonText}>Share</Text>
+                <Share2 size={16} color={Colors.neutral[400]} style={styles.actionIcon} />
+                <Text style={[styles.actionButtonText, { color: Colors.neutral[400] }]}>Share</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={styles.actionButton}
+                style={[styles.actionButton, styles.actionButtonDisabled]}
                 onPress={() => {
-                  alert(
-                    'Export PDF functionality will be implemented when connected to the server'
-                  );
+                  alert('Export PDF will be available in a future update.');
                 }}>
-                <Download size={16} color={Colors.neutral[700]} style={styles.actionIcon} />
-                <Text style={styles.actionButtonText}>Export PDF</Text>
+                <Download size={16} color={Colors.neutral[400]} style={styles.actionIcon} />
+                <Text style={[styles.actionButtonText, { color: Colors.neutral[400] }]}>
+                  Export PDF
+                </Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -332,7 +332,7 @@ export default function ResultsScreen() {
     <Container>
       <AppHeader
         title="Detailed Analysis"
-        subtitle={latestDate}
+        subtitle="Estimated breakdown (full analysis coming soon)"
         onBack={() => setView('summary')}
       />
 
@@ -756,6 +756,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
+  },
+  actionButtonDisabled: {
+    borderColor: Colors.neutral[200],
+    backgroundColor: Colors.neutral[50],
+    opacity: 0.7,
   },
   actionIcon: {
     marginRight: Spacing.sm,

@@ -101,9 +101,7 @@ export default function Button({
       )}
 
       {typeof children === 'string' || typeof children === 'number' ? (
-        <Text adjustsFontSizeToFit style={[styles.buttonText, getTextColor(), textStyle]}>
-          {children}
-        </Text>
+        <Text style={[styles.buttonText, getTextColor(), textStyle]}>{children}</Text>
       ) : (
         children
       )}

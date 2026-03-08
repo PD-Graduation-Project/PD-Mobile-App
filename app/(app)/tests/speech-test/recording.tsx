@@ -1,84 +1,201 @@
-import { useState, useEffect, useRef } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Animated } from 'react-native';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, Animated, Alert } from 'react-native';
 import { router } from 'expo-router';
-import { Mic, Pause, ArrowLeft } from 'lucide-react-native';
+import {
+  useAudioRecorder,
+  useAudioRecorderState,
+  AudioModule,
+  RecordingPresets,
+  setAudioModeAsync,
+  type RecordingOptions,
+} from 'expo-audio';
+import { Mic, Square, ArrowLeft } from 'lucide-react-native';
 import Button from '@/components/ui/Button';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTestsStore } from '@/store/testsStore';
 import { Colors } from '@/constants/Colors';
 
+const NUM_BARS = 30;
+
+/** Normalize dB metering (-160..0) to 0..1 for visualization */
+function normalizeMetering(dB: number): number {
+  const clamped = Math.max(-60, Math.min(0, dB));
+  return (clamped + 60) / 60;
+}
+
+const RECORDING_OPTIONS: RecordingOptions = {
+  ...RecordingPresets.HIGH_QUALITY,
+  isMeteringEnabled: true,
+};
+
 export default function SpeechRecording() {
-  const [isRecording, setIsRecording] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
-  const [audioWaveform, setAudioWaveform] = useState<number[]>([]);
+  const [meteringLevels, setMeteringLevels] = useState<number[]>(() => new Array(NUM_BARS).fill(0));
   const animation = useRef(new Animated.Value(0)).current;
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const pulseAnimationRef = useRef<Animated.CompositeAnimation | null>(null);
+  const recordingTimeRef = useRef(0);
+  const isStoppingRef = useRef(false);
   const completeTest = useTestsStore((state) => state.completeTest);
-  const hasCompleted = useRef(false); // Track if test has already been completed
+  const hasCompleted = useRef(false);
+  const meteringRef = useRef<number[]>(new Array(NUM_BARS).fill(0));
+
+  const recorder = useAudioRecorder(RECORDING_OPTIONS);
+  const recorderState = useAudioRecorderState(recorder, 100);
+
+  const isRecording = recorderState.isRecording;
 
   useEffect(() => {
-    let interval: ReturnType<typeof setInterval>;
+    if (!isRecording) return;
 
-    if (isRecording) {
-      interval = setInterval(() => {
-        setRecordingTime((prev) => {
-          if (prev >= 30) {
-            setIsRecording(false);
-            if (!hasCompleted.current) {
-              completeTest('speech-test', {});
-              hasCompleted.current = true;
-              router.push('/tests/speech-test/complete');
-            }
-            return 30;
-          }
-          return prev + 1;
-        });
-        setAudioWaveform((prev) => [...prev.slice(-20), Math.random() * 100]);
-      }, 1000);
+    const level = recorderState.metering != null ? normalizeMetering(recorderState.metering) : 0;
 
-      // Animate the microphone pulse
-      Animated.loop(
-        Animated.sequence([
-          Animated.timing(animation, {
-            toValue: 1,
-            duration: 1000,
-            useNativeDriver: true,
-          }),
-          Animated.timing(animation, {
-            toValue: 0,
-            duration: 1000,
-            useNativeDriver: true,
-          }),
-        ])
-      ).start();
+    meteringRef.current = [...meteringRef.current.slice(1), level];
+    setMeteringLevels([...meteringRef.current]);
+  }, [isRecording, recorderState.metering]);
+
+  const clearTimer = useCallback(() => {
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
     }
+  }, []);
+
+  const stopPulseAnimation = useCallback(() => {
+    pulseAnimationRef.current?.stop();
+    pulseAnimationRef.current = null;
+    animation.setValue(0);
+  }, [animation]);
+
+  const stopAndNavigateToPreview = useCallback(
+    async (durationOverride?: number) => {
+      if (isStoppingRef.current) return;
+      isStoppingRef.current = true;
+
+      clearTimer();
+      stopPulseAnimation();
+
+      const finalDuration = Math.min(durationOverride ?? recordingTimeRef.current, 30);
+      const waveformSnapshot = [...meteringRef.current];
+
+      try {
+        await recorder.stop();
+        const uri = recorder.uri;
+
+        if (!uri) {
+          throw new Error('Failed to retrieve recording URI');
+        }
+
+        if (!hasCompleted.current) {
+          completeTest('speech-test', {});
+          hasCompleted.current = true;
+        }
+
+        await setAudioModeAsync({
+          allowsRecording: false,
+          playsInSilentMode: true,
+        });
+
+        router.push({
+          pathname: '/tests/speech-test/preview',
+          params: {
+            recordingUri: uri,
+            duration: String(finalDuration),
+            waveform: JSON.stringify(waveformSnapshot),
+          },
+        });
+      } catch {
+        Alert.alert('Recording Error', 'Failed to save your recording. Please try again.');
+      } finally {
+        isStoppingRef.current = false;
+      }
+    },
+    [clearTimer, completeTest, recorder, stopPulseAnimation]
+  );
+
+  const handleStartRecording = useCallback(async () => {
+    try {
+      const permissionStatus = await AudioModule.requestRecordingPermissionsAsync();
+      if (!permissionStatus.granted) {
+        Alert.alert(
+          'Microphone Permission Needed',
+          'Microphone access is required to record your voice.',
+          [{ text: 'OK', onPress: () => router.back() }]
+        );
+        return;
+      }
+
+      await setAudioModeAsync({
+        allowsRecording: true,
+        playsInSilentMode: true,
+      });
+
+      setRecordingTime(0);
+      recordingTimeRef.current = 0;
+      meteringRef.current = new Array(NUM_BARS).fill(0);
+      setMeteringLevels(new Array(NUM_BARS).fill(0));
+      hasCompleted.current = false;
+
+      await recorder.prepareToRecordAsync();
+      recorder.record();
+    } catch {
+      Alert.alert('Recording Error', 'Unable to start recording. Please try again.');
+    }
+  }, [recorder]);
+
+  const handleStopRecording = useCallback(() => {
+    void stopAndNavigateToPreview();
+  }, [stopAndNavigateToPreview]);
+
+  const handleBack = useCallback(() => {
+    if (isRecording) {
+      void recorder.stop();
+    }
+    hasCompleted.current = false;
+    clearTimer();
+    stopPulseAnimation();
+    router.back();
+  }, [clearTimer, isRecording, recorder, stopPulseAnimation]);
+
+  useEffect(() => {
+    if (!isRecording) return;
+
+    timerRef.current = setInterval(() => {
+      setRecordingTime((prev) => {
+        const next = prev + 1;
+        const boundedTime = Math.min(next, 30);
+        recordingTimeRef.current = boundedTime;
+
+        if (next >= 30) {
+          void stopAndNavigateToPreview(30);
+        }
+
+        return boundedTime;
+      });
+    }, 1000);
+
+    pulseAnimationRef.current = Animated.loop(
+      Animated.sequence([
+        Animated.timing(animation, {
+          toValue: 1,
+          duration: 1000,
+          useNativeDriver: true,
+        }),
+        Animated.timing(animation, {
+          toValue: 0,
+          duration: 1000,
+          useNativeDriver: true,
+        }),
+      ])
+    );
+
+    pulseAnimationRef.current.start();
 
     return () => {
-      if (interval) clearInterval(interval);
-      Animated.loop;
+      clearTimer();
+      stopPulseAnimation();
     };
-  }, [isRecording, animation, completeTest]);
-
-  const handleStartRecording = () => {
-    setIsRecording(true);
-    setRecordingTime(0);
-    setAudioWaveform([]);
-    hasCompleted.current = false; // Reset completion flag
-  };
-
-  const handleStopRecording = () => {
-    setIsRecording(false);
-    if (!hasCompleted.current) {
-      completeTest('speech-test', {});
-      hasCompleted.current = true;
-      router.push('/tests/speech-test/complete');
-    }
-  };
-
-  const handleBack = () => {
-    setIsRecording(false);
-    hasCompleted.current = false; // Reset completion flag
-    router.back();
-  };
+  }, [animation, clearTimer, isRecording, stopAndNavigateToPreview, stopPulseAnimation]);
 
   const interpolatedOpacity = animation.interpolate({
     inputRange: [0, 1],
@@ -94,12 +211,10 @@ export default function SpeechRecording() {
       </View>
 
       <View style={styles.content}>
-        {/* Microphone Icon */}
         <Animated.View style={[styles.microphoneContainer, { opacity: interpolatedOpacity }]}>
           <Mic size={64} color={Colors.surface} />
         </Animated.View>
 
-        {/* Timer */}
         <View style={styles.timerContainer}>
           <Text style={styles.timerText}>
             {String(Math.floor(recordingTime / 60)).padStart(2, '0')}:
@@ -108,20 +223,13 @@ export default function SpeechRecording() {
           <Text style={styles.timerLabel}>of 0:30</Text>
         </View>
 
-        {/* Waveform Visualization */}
         <View style={styles.waveformContainer}>
-          {Array.from({ length: 30 }).map((_, i) => {
-            const height = audioWaveform[i] || Math.random() * 40 + 10;
-            return (
-              <View
-                key={i}
-                style={[styles.waveformBar, { height: `${isRecording ? height : 20}%` }]}
-              />
-            );
+          {meteringLevels.map((level, i) => {
+            const barHeight = isRecording ? Math.max(8, level * 100) : 20;
+            return <View key={i} style={[styles.waveformBar, { height: `${barHeight}%` }]} />;
           })}
         </View>
 
-        {/* Recording Indicator */}
         {isRecording && (
           <View style={styles.recordingIndicator}>
             <View style={styles.recordingDot} />
@@ -138,7 +246,7 @@ export default function SpeechRecording() {
           </Button>
         ) : (
           <Button variant="danger" onPress={handleStopRecording} style={styles.stopButton}>
-            <Pause size={20} color={Colors.surface} style={styles.buttonIcon} />
+            <Square size={20} color={Colors.surface} style={styles.buttonIcon} />
             <Text style={styles.stopButtonText}>Stop Recording</Text>
           </Button>
         )}

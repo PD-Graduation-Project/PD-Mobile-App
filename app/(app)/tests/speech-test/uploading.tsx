@@ -1,13 +1,23 @@
 import { useEffect, useState } from 'react';
 import { View, Text, Animated, StyleSheet } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Upload } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/Colors';
 
 export default function SpeechUploading() {
+  const { recordingUri: rawRecordingUri } = useLocalSearchParams<{
+    recordingUri?: string | string[];
+  }>();
+  const recordingUri = Array.isArray(rawRecordingUri) ? rawRecordingUri[0] : rawRecordingUri;
   const [progress, setProgress] = useState(0);
   const progressAnim = useState(new Animated.Value(0))[0];
+
+  useEffect(() => {
+    if (recordingUri) {
+      console.log('Speech recording URI ready for upload:', recordingUri);
+    }
+  }, [recordingUri]);
 
   useEffect(() => {
     // Simulate upload progress
@@ -38,9 +48,7 @@ export default function SpeechUploading() {
       <View style={styles.uploadIconContainer}>
         <Upload size={40} color={Colors.primary[500]} />
       </View>
-      <Text style={styles.title} adjustsFontSizeToFit>
-        Analyzing Voice...
-      </Text>
+      <Text style={styles.title}>Analyzing Voice...</Text>
       <Text style={styles.description}>Please wait while we process your voice recording</Text>
       <View style={styles.progressContainer}>
         <View style={styles.progressBar}>

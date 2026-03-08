@@ -27,7 +27,7 @@ export default function TremorComplete() {
       <View style={styles.iconContainer}>
         <CheckCircle2 size={56} color={Colors.surface} />
       </View>
-      <Text adjustsFontSizeToFit style={styles.title}>
+      <Text style={styles.title}>
         All Tests Complete!
       </Text>
       <Text style={styles.description}>
@@ -51,7 +51,7 @@ export default function TremorComplete() {
 
       <View style={styles.footer}>
         <Button onPress={handleComplete} style={styles.resultButton}>
-          <Text style={styles.resultButtonText} adjustsFontSizeToFit>
+          <Text style={styles.resultButtonText}>
             View Results
           </Text>
         </Button>

@@ -41,7 +41,7 @@ export default function SpiralUploading() {
       <View style={styles.uploadIconContainer}>
         <Upload size={40} color={Colors.purple[600]} />
       </View>
-      <Text style={styles.title} adjustsFontSizeToFit>
+      <Text style={styles.title}>
         Analyzing Drawing...
       </Text>
       <Text style={styles.description}>Please wait while we process your spiral drawing</Text>

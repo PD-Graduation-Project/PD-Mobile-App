@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import {
   View,
   Text,
@@ -6,6 +6,8 @@ import {
   FlatList,
   useWindowDimensions,
   TouchableOpacity,
+  NativeSyntheticEvent,
+  NativeScrollEvent,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
@@ -46,36 +48,39 @@ export default function OnBoarding() {
   const [currentStep, setCurrentStep] = useState(0); // 0-2: welcome slides, 3-30: questions, 31: completion
   const [answers, setAnswers] = useState<Partial<QuestionnaireData>>({});
   const slideRef = useRef<FlatList>(null);
+  // Track slide index separately so updating it doesn't re-render the FlatList
+  const slideIndexRef = useRef(0);
 
   const submitMutation = useSubmitQuestionnaire();
 
-  // Welcome Slides Section
-  const handleNextSlide = () => {
-    if (currentStep < 2) {
-      slideRef.current?.scrollToIndex({ index: currentStep + 1 });
-      setCurrentStep((prev) => prev + 1);
+  const handleNextSlide = useCallback(() => {
+    const current = slideIndexRef.current;
+    if (current < 2) {
+      const next = current + 1;
+      slideRef.current?.scrollToIndex({ index: next, animated: true });
+      slideIndexRef.current = next;
+      setCurrentStep(next);
     } else {
-      setCurrentStep(3); // Go to questionnaire
+      setCurrentStep(3);
     }
-  };
+  }, []);
 
-  const skipWelcome = () => {
+  const skipWelcome = useCallback(() => {
     setCurrentStep(3);
-  };
+  }, []);
 
-  const handleScroll = (event: any) => {
-    if (currentStep < 3) {
-      const slideSize = event.nativeEvent.layoutMeasurement.width;
-      const index = event.nativeEvent.contentOffset.x / slideSize;
-      const roundIndex = Math.round(index);
-      if (roundIndex !== currentStep && roundIndex >= 0 && roundIndex <= 2) {
-        setCurrentStep(roundIndex);
-      }
+  const handleMomentumScrollEnd = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const slideSize = event.nativeEvent.layoutMeasurement.width;
+    const offset = event.nativeEvent.contentOffset.x;
+    const index = Math.round(offset / slideSize);
+    if (index >= 0 && index <= 2) {
+      slideIndexRef.current = index;
+      setCurrentStep(index);
     }
-  };
+  }, []);
 
-  const renderWelcomeSlide = ({ item }: { item: WelcomeSlide }) => {
-    return (
+  const renderWelcomeSlide = useCallback(
+    ({ item }: { item: WelcomeSlide }) => (
       <View style={[styles.slideContainer, { width }]}>
         <View style={styles.iconContainer}>
           {getIcon(item.icon as IconName, 64, Colors.primary[500])}
@@ -91,110 +96,32 @@ export default function OnBoarding() {
           ))}
         </View>
       </View>
-    );
-  };
-
-  const WelcomeSection = () => (
-    <View style={styles.sectionContainer}>
-      <TouchableOpacity style={styles.skipButton} onPress={skipWelcome}>
-        <Text style={styles.skipText}>Skip</Text>
-      </TouchableOpacity>
-      <FlatList
-        ref={slideRef}
-        data={WELCOME_SLIDES}
-        renderItem={renderWelcomeSlide}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        pagingEnabled
-        bounces={false}
-        onScroll={handleScroll}
-        scrollEventThrottle={32}
-      />
-      <View style={styles.footer}>
-        <View style={styles.pagination}>
-          {WELCOME_SLIDES.map((_, i) => (
-            <View key={i} style={[styles.dot, currentStep === i ? styles.activeDot : null]} />
-          ))}
-        </View>
-        <Button
-          onPress={handleNextSlide}
-          style={styles.nextButton}
-          icon={ChevronRight}
-          iconPosition="right">
-          {currentStep === 2 ? 'Start Questionnaire' : 'Next'}
-        </Button>
-      </View>
-    </View>
+    ),
+    [width]
   );
 
-  // Questionnaire Section
-  const handleAnswer = (answer: boolean) => {
-    const qIndex = currentStep - 3;
-    const qId = QUESTIONNAIRE_QUESTIONS[qIndex].id as keyof QuestionnaireData;
+  const handleAnswer = useCallback(
+    (answer: boolean) => {
+      const qIndex = currentStep - 3;
+      const qId = QUESTIONNAIRE_QUESTIONS[qIndex].id as keyof QuestionnaireData;
 
-    setAnswers((prev) => ({ ...prev, [qId]: answer }));
+      setAnswers((prev) => ({ ...prev, [qId]: answer }));
 
-    if (currentStep < 30) {
-      setCurrentStep((prev) => prev + 1);
-    } else {
-      setCurrentStep(31); // Go to completion
-    }
-  };
+      if (currentStep < 30) {
+        setCurrentStep((prev) => prev + 1);
+      } else {
+        setCurrentStep(31);
+      }
+    },
+    [currentStep]
+  );
 
-  const handlePreviousQuestion = () => {
+  const handlePreviousQuestion = useCallback(() => {
     setCurrentStep((prev) => prev - 1);
-  };
+  }, []);
 
-  const QuestionnaireSection = () => {
-    const qIndex = currentStep - 3;
-    const question = QUESTIONNAIRE_QUESTIONS[qIndex];
-    const progress = ((qIndex + 1) / 28) * 100;
-
-    return (
-      <View style={styles.sectionContainer}>
-        <View style={styles.questionHeader}>
-          {qIndex > 0 ? (
-            <TouchableOpacity onPress={handlePreviousQuestion} style={styles.backButton}>
-              <ChevronLeft size={24} color={Colors.text.primary} />
-            </TouchableOpacity>
-          ) : (
-            <View style={[styles.backButton, { opacity: 0 }]}>
-              <ChevronLeft size={24} color={Colors.text.primary} />
-            </View>
-          )}
-          <View style={styles.progressContainer}>
-            <Text style={styles.progressText}>Question {qIndex + 1} of 28</Text>
-            <View style={styles.progressBarBg}>
-              <View style={[styles.progressBarFill, { width: `${progress}%` }]} />
-            </View>
-          </View>
-        </View>
-
-        <View style={styles.questionCard}>
-          <Text style={styles.questionText}>{question.text}</Text>
-        </View>
-
-        <View style={styles.answerButtons}>
-          <Button
-            variant="outline"
-            onPress={() => handleAnswer(true)}
-            style={styles.answerButton}
-            textStyle={styles.answerButtonText}>
-            Yes
-          </Button>
-          <Button
-            variant="outline"
-            onPress={() => handleAnswer(false)}
-            style={styles.answerButton}
-            textStyle={styles.answerButtonText}>
-            No
-          </Button>
-        </View>
-      </View>
-    );
-  };
-
-  // Completion Section
+  // Completion
+  // Completion
   const handleComplete = async () => {
     try {
       if (Object.keys(answers).length === 28) {
@@ -207,34 +134,119 @@ export default function OnBoarding() {
     }
   };
 
-  const CompletionSection = () => (
-    <View style={styles.completionContainer}>
-      <View style={styles.completionContent}>
-        <View style={styles.completionIcon}>
-          <CheckCircle size={80} color={Colors.green[500]} />
-        </View>
-        <Text style={styles.completionTitle}>You're All Set!</Text>
-        <Text style={styles.completionText}>
-          Thank you for completing the questionnaire. You can now start taking tests to assess your
-          risk profile.
-        </Text>
-      </View>
-      <View style={styles.footer}>
-        <Button
-          onPress={handleComplete}
-          style={styles.fullWidthButton}
-          loading={submitMutation.isPending}>
-          Get Started
-        </Button>
-      </View>
-    </View>
-  );
+  const qIndex = currentStep - 3;
+  const question = currentStep >= 3 && currentStep <= 30 ? QUESTIONNAIRE_QUESTIONS[qIndex] : null;
+  const progress = question ? ((qIndex + 1) / 28) * 100 : 0;
 
   return (
     <SafeAreaView style={styles.container}>
-      {currentStep < 3 && <WelcomeSection />}
-      {currentStep >= 3 && currentStep <= 30 && <QuestionnaireSection />}
-      {currentStep === 31 && <CompletionSection />}
+      {/* Welcome Slides */}
+      {currentStep < 3 && (
+        <View style={styles.sectionContainer}>
+          <TouchableOpacity style={styles.skipButton} onPress={skipWelcome}>
+            <Text style={styles.skipText}>Skip</Text>
+          </TouchableOpacity>
+          <FlatList
+            ref={slideRef}
+            data={WELCOME_SLIDES}
+            renderItem={renderWelcomeSlide}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            pagingEnabled
+            bounces={false}
+            onMomentumScrollEnd={handleMomentumScrollEnd}
+            style={styles.flatList}
+            keyExtractor={(item) => item.id}
+            getItemLayout={(_, index) => ({
+              length: width,
+              offset: width * index,
+              index,
+            })}
+          />
+          <View style={styles.footer}>
+            <View style={styles.pagination}>
+              {WELCOME_SLIDES.map((_, i) => (
+                <View key={i} style={[styles.dot, currentStep === i && styles.activeDot]} />
+              ))}
+            </View>
+            <Button
+              onPress={handleNextSlide}
+              style={styles.nextButton}
+              icon={ChevronRight}
+              iconPosition="right">
+              {currentStep === 2 ? 'Start Questionnaire' : 'Next'}
+            </Button>
+          </View>
+        </View>
+      )}
+
+      {/* Questionnaire */}
+      {currentStep >= 3 && currentStep <= 30 && question && (
+        <View style={styles.sectionContainer}>
+          <View style={styles.questionHeader}>
+            {qIndex > 0 ? (
+              <TouchableOpacity onPress={handlePreviousQuestion} style={styles.backButton}>
+                <ChevronLeft size={24} color={Colors.text.primary} />
+              </TouchableOpacity>
+            ) : (
+              <View style={[styles.backButton, { opacity: 0 }]}>
+                <ChevronLeft size={24} color={Colors.text.primary} />
+              </View>
+            )}
+            <View style={styles.progressContainer}>
+              <Text style={styles.progressText}>Question {qIndex + 1} of 28</Text>
+              <View style={styles.progressBarBg}>
+                <View style={[styles.progressBarFill, { width: `${progress}%` }]} />
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.questionCard}>
+            <Text style={styles.questionText}>{question.text}</Text>
+          </View>
+
+          <View style={styles.answerButtons}>
+            <Button
+              variant="outline"
+              onPress={() => handleAnswer(true)}
+              style={styles.answerButton}
+              textStyle={styles.answerButtonText}>
+              Yes
+            </Button>
+            <Button
+              variant="outline"
+              onPress={() => handleAnswer(false)}
+              style={styles.answerButton}
+              textStyle={styles.answerButtonText}>
+              No
+            </Button>
+          </View>
+        </View>
+      )}
+
+      {/* Completion */}
+      {currentStep === 31 && (
+        <View style={styles.completionContainer}>
+          <View style={styles.completionContent}>
+            <View style={styles.completionIcon}>
+              <CheckCircle size={80} color={Colors.green[500]} />
+            </View>
+            <Text style={styles.completionTitle}>You&apos;re All Set!</Text>
+            <Text style={styles.completionText}>
+              Thank you for completing the questionnaire. You can now start taking tests to assess
+              your risk profile.
+            </Text>
+          </View>
+          <View style={styles.footer}>
+            <Button
+              onPress={handleComplete}
+              style={styles.fullWidthButton}
+              loading={submitMutation.isPending}>
+              Get Started
+            </Button>
+          </View>
+        </View>
+      )}
     </SafeAreaView>
   );
 }
@@ -245,6 +257,9 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.background,
   },
   sectionContainer: {
+    flex: 1,
+  },
+  flatList: {
     flex: 1,
   },
   // Welcome Slides
@@ -258,10 +273,10 @@ const styles = StyleSheet.create({
     color: Colors.text.secondary,
   },
   slideContainer: {
-    flex: 1,
+    height: '100%',
     alignItems: 'center',
+    justifyContent: 'center',
     paddingHorizontal: Spacing['3xl'],
-    paddingTop: Spacing['4xl'],
   },
   iconContainer: {
     width: 120,

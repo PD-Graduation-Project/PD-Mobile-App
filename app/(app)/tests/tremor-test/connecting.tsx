@@ -38,7 +38,7 @@ export default function TremorConnecting() {
       <View style={styles.connectIconContainer}>
         <Activity size={40} color={Colors.orange[500]} />
       </View>
-      <Text style={styles.title} adjustsFontSizeToFit>
+      <Text style={styles.title}>
         Initializing Sensors...
       </Text>
       <Text style={styles.description}>Connecting to motion sensors</Text>

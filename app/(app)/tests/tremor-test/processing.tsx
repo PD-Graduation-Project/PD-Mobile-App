@@ -20,7 +20,7 @@ export default function TremorProcessing() {
       <View style={styles.processIconContainer}>
         <Activity size={40} color={Colors.orange[500]} style={styles.spinningIcon} />
       </View>
-      <Text style={styles.title} adjustsFontSizeToFit>
+      <Text style={styles.title}>
         Analyzing Data...
       </Text>
       <Text style={styles.description}>Processing tremor measurements</Text>

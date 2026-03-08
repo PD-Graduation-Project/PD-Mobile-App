@@ -6,8 +6,12 @@ export default function AuthLayout() {
     <Stack
       screenOptions={{
         headerShown: false,
-        animation: 'slide_from_right',
+        animation: 'ios_from_right',
+        animationDuration: 200,
         contentStyle: { backgroundColor: Colors.background },
+        gestureEnabled: true,
+        gestureDirection: 'horizontal',
+        freezeOnBlur: false,
       }}
     />
   );

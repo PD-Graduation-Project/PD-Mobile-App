@@ -1,6 +1,7 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { CheckCircle } from 'lucide-react-native';
+import AppText from '@/components/ui/AppText';
 import Button from '@/components/ui/Button';
 import { useSpiralTestStore } from '@/store/spiralTestStore';
 import { useTestsStore } from '@/store/testsStore';
@@ -32,12 +33,10 @@ export default function SpiralComplete() {
       <View style={styles.iconContainer}>
         <CheckCircle size={56} color={Colors.green[500]} />
       </View>
-      <Text style={styles.title}>
-        Test Completed!
-      </Text>
-      <Text style={styles.description}>
+      <AppText style={styles.title}>Test Completed!</AppText>
+      <AppText style={styles.description}>
         Your spiral drawing has been successfully analyzed and saved.
-      </Text>
+      </AppText>
       <View style={styles.footer}>
         <Button variant="primary" onPress={handleComplete}>
           Back to Tests
@@ -69,12 +68,15 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: Colors.text.primary,
     marginBottom: 8,
+    textAlign: 'center',
+    width: '100%',
   },
   description: {
     fontSize: 16,
     color: Colors.text.secondary,
     textAlign: 'center',
     marginBottom: 32,
+    width: '100%',
   },
   footer: {
     width: '100%',

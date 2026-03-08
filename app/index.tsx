@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, Animated } from 'react-native';
+import { View, StyleSheet, Animated } from 'react-native';
 import { router } from 'expo-router';
 import { Activity } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import AppText from '@/components/ui/AppText';
 import { Colors } from '@/constants/Colors';
 import { useAuth, useHydration } from '@/hooks/useAuth';
 
@@ -67,7 +68,7 @@ export default function SplashScreen() {
       </View>
 
       <View style={styles.footer}>
-        <Text style={styles.footerText}>© {new Date().getFullYear()} PD Detection App</Text>
+        <AppText style={styles.footerText}>© {new Date().getFullYear()} PD Detection App</AppText>
       </View>
     </SafeAreaView>
   );

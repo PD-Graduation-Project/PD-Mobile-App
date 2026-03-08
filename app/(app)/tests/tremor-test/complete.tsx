@@ -1,6 +1,7 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { CheckCircle2 } from 'lucide-react-native';
+import AppText from '@/components/ui/AppText';
 import Button from '@/components/ui/Button';
 import { useTestsStore } from '@/store/testsStore';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -27,33 +28,29 @@ export default function TremorComplete() {
       <View style={styles.iconContainer}>
         <CheckCircle2 size={56} color={Colors.surface} />
       </View>
-      <Text style={styles.title}>
-        All Tests Complete!
-      </Text>
-      <Text style={styles.description}>
+      <AppText style={styles.title}>All Tests Complete!</AppText>
+      <AppText style={styles.description}>
         Congratulations! You&apos;ve successfully completed all three diagnostic tests.
-      </Text>
+      </AppText>
 
       <View style={styles.testListContainer}>
         <View style={styles.testItem}>
           <CheckCircle2 size={20} color={Colors.surface} style={styles.testIcon} />
-          <Text style={styles.testText}>Spiral Drawing Test</Text>
+          <AppText style={styles.testText}>Spiral Drawing Test</AppText>
         </View>
         <View style={styles.testItem}>
           <CheckCircle2 size={20} color={Colors.surface} style={styles.testIcon} />
-          <Text style={styles.testText}>Voice Analysis Test</Text>
+          <AppText style={styles.testText}>Voice Analysis Test</AppText>
         </View>
         <View style={styles.testItem}>
           <CheckCircle2 size={20} color={Colors.surface} style={styles.testIcon} />
-          <Text style={styles.testText}>Tremor Measurement Test</Text>
+          <AppText style={styles.testText}>Tremor Measurement Test</AppText>
         </View>
       </View>
 
       <View style={styles.footer}>
         <Button onPress={handleComplete} style={styles.resultButton}>
-          <Text style={styles.resultButtonText}>
-            View Results
-          </Text>
+          <AppText style={styles.resultButtonText}>View Results</AppText>
         </Button>
       </View>
     </SafeAreaView>
@@ -83,6 +80,7 @@ const styles = StyleSheet.create({
     color: Colors.surface,
     marginBottom: 8,
     textAlign: 'center',
+    width: '100%',
   },
   description: {
     fontSize: 16,
@@ -90,6 +88,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: 32,
     paddingHorizontal: 16,
+    width: '100%',
   },
   testListContainer: {
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
@@ -123,5 +122,6 @@ const styles = StyleSheet.create({
     color: Colors.green[800],
     fontSize: 16,
     fontWeight: '600',
+    flexShrink: 0,
   },
 });

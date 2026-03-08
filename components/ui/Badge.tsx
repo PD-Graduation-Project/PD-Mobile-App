@@ -1,5 +1,6 @@
 // ui/Badge.tsx
-import { StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { StyleSheet, View, ViewStyle } from 'react-native';
+import AppText from '@/components/ui/AppText';
 import { Colors } from '@/constants/Colors';
 import { BorderRadius, Spacing } from '@/constants/Spacing';
 import { Typography } from '@/constants/Typography';
@@ -40,7 +41,7 @@ export default function Badge({ text, variant = 'default', style }: BadgeProps) 
 
   return (
     <View style={[styles.badge, currentVariant.container, style]}>
-      <Text style={[styles.badgeText, currentVariant.text]}>{text}</Text>
+      <AppText style={[styles.badgeText, currentVariant.text]}>{text}</AppText>
     </View>
   );
 }
@@ -55,6 +56,7 @@ const styles = StyleSheet.create({
   badgeText: {
     ...Typography.caption,
     fontWeight: '600',
+    flexShrink: 0,
   },
   defaultContainer: {
     backgroundColor: Colors.neutral[200],

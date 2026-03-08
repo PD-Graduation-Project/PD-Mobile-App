@@ -1,7 +1,8 @@
 import { Activity, ChevronRight, Clock, Settings } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Container } from '@/components/ui/Container';
+import AppText from '@/components/ui/AppText';
 import { Colors } from '@/constants/Colors';
 import { BorderRadius, ComponentSize, IconSize, Spacing } from '@/constants/Spacing';
 import { Typography } from '@/constants/Typography';
@@ -30,8 +31,8 @@ export default function HomeScreen({
       {/* Header */}
       <View style={styles.header}>
         <View>
-          <Text style={styles.welcomeText}>Welcome back,</Text>
-          <Text style={styles.userName}>{userName}</Text>
+          <AppText style={styles.welcomeText}>Welcome back,</AppText>
+          <AppText style={styles.userName}>{userName}</AppText>
         </View>
         <TouchableOpacity style={styles.settingsButton} onPress={onSettings} activeOpacity={0.7}>
           <Settings size={IconSize.lg} color={Colors.neutral[700]} />
@@ -54,36 +55,36 @@ export default function HomeScreen({
               <Activity size={IconSize['3xl']} color={Colors.text.inverse} />
             </View>
             <View style={styles.heroTextContainer}>
-              <Text style={styles.heroTitle}>Parkinson&apos;s Detection</Text>
-              <Text style={styles.heroSubtitle}>3 tests to help assess risk</Text>
+              <AppText style={styles.heroTitle}>Parkinson&apos;s Detection</AppText>
+              <AppText style={styles.heroSubtitle}>3 tests to help assess risk</AppText>
             </View>
           </View>
 
           <View style={styles.testsContainer}>
             <View style={styles.testItem}>
               <View style={styles.bullet} />
-              <Text style={styles.testText}>
+              <AppText style={styles.testText}>
                 {completedTests}/{totalTests} Tests Completed
-              </Text>
+              </AppText>
             </View>
             <View style={styles.testItem}>
               <View style={styles.bullet} />
-              <Text style={styles.testText}>Last Assessment: {latestRisk || 'N/A'}</Text>
+              <AppText style={styles.testText}>Last Assessment: {latestRisk || 'N/A'}</AppText>
             </View>
             <View style={styles.testItem}>
               <View style={styles.bullet} />
-              <Text style={styles.testText}>Recommended: Every 2-4 weeks</Text>
+              <AppText style={styles.testText}>Recommended: Every 2-4 weeks</AppText>
             </View>
           </View>
 
           <TouchableOpacity style={styles.startButton} onPress={onStartNewTest} activeOpacity={0.8}>
-            <Text style={styles.startButtonText}>
+            <AppText style={styles.startButtonText}>
               {completedTests === 0
                 ? 'Start New Test'
                 : completedTests < totalTests
                   ? 'Continue Tests'
                   : 'Retake Tests'}
-            </Text>
+            </AppText>
             <ChevronRight size={IconSize.md} color={Colors.primary[600]} />
           </TouchableOpacity>
         </LinearGradient>
@@ -94,24 +95,24 @@ export default function HomeScreen({
             <Clock size={IconSize.lg} color={Colors.primary[600]} />
           </View>
           <View style={styles.actionTextContainer}>
-            <Text style={styles.actionTitle}>Test History</Text>
-            <Text style={styles.actionSubtitle}>View previous results</Text>
+            <AppText style={styles.actionTitle}>Test History</AppText>
+            <AppText style={styles.actionSubtitle}>View previous results</AppText>
           </View>
           <ChevronRight size={IconSize.md} color={Colors.text.tertiary} />
         </TouchableOpacity>
 
         {/* Info Card */}
         <View style={styles.infoCard}>
-          <Text style={styles.infoTitle}>Regular Testing Recommended</Text>
+          <AppText style={styles.infoTitle}>Regular Testing Recommended</AppText>
           {latestRisk ? (
-            <Text style={styles.infoText}>
+            <AppText style={styles.infoText}>
               Your latest assessment shows {latestRisk} risk. For best results, complete a test
               session every 2-4 weeks to track changes over time.
-            </Text>
+            </AppText>
           ) : (
-            <Text style={styles.infoText}>
+            <AppText style={styles.infoText}>
               For best results, complete a test session every 2-4 weeks to track changes over time.
-            </Text>
+            </AppText>
           )}
         </View>
       </ScrollView>
@@ -220,7 +221,8 @@ const styles = StyleSheet.create({
   startButton: {
     flexDirection: 'row',
     backgroundColor: Colors.surface,
-    height: ComponentSize.buttonLg,
+    minHeight: ComponentSize.buttonLg,
+    paddingVertical: Spacing.md,
     borderRadius: BorderRadius.lg,
     justifyContent: 'center',
     alignItems: 'center',
@@ -234,6 +236,7 @@ const styles = StyleSheet.create({
     ...Typography.button,
     color: Colors.primary[600],
     marginRight: Spacing.sm,
+    flexShrink: 0,
   },
   actionCard: {
     flexDirection: 'row',

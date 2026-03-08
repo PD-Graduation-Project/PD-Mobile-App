@@ -1,14 +1,8 @@
 import { useMemo } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  TouchableOpacity,
-  StyleSheet,
-  ActivityIndicator,
-} from 'react-native';
+import { View, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
 import { router } from 'expo-router';
 import { TrendingDown, Calendar, ChevronRight, AlertCircle } from 'lucide-react-native';
+import AppText from '@/components/ui/AppText';
 import { AppHeader } from '@/components/ui/AppHeader';
 import Button from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
@@ -201,7 +195,7 @@ export default function HistoryScreen() {
         />
         <View style={styles.stateContainer}>
           <ActivityIndicator size="large" color={Colors.primary[500]} />
-          <Text style={styles.stateText}>Loading...</Text>
+          <AppText style={styles.stateText}>Loading...</AppText>
         </View>
       </Container>
     );
@@ -217,8 +211,8 @@ export default function HistoryScreen() {
         />
         <View style={styles.stateContainerWithPadding}>
           <AlertCircle size={48} color={Colors.red[500]} />
-          <Text style={styles.errorTitle}>Something went wrong</Text>
-          <Text style={styles.errorSubtitle}>Unable to load data. Please try again.</Text>
+          <AppText style={styles.errorTitle}>Something went wrong</AppText>
+          <AppText style={styles.errorSubtitle}>Unable to load data. Please try again.</AppText>
           <Button onPress={() => refetch()} style={styles.retryButton}>
             Retry
           </Button>
@@ -237,10 +231,10 @@ export default function HistoryScreen() {
         />
         <View style={styles.stateContainerWithPadding}>
           <Calendar size={48} color={Colors.text.tertiary} />
-          <Text style={styles.errorTitle}>No Test History</Text>
-          <Text style={styles.errorSubtitle}>
+          <AppText style={styles.errorTitle}>No Test History</AppText>
+          <AppText style={styles.errorSubtitle}>
             No test history yet. Complete your first test to see results here.
-          </Text>
+          </AppText>
         </View>
       </Container>
     );
@@ -258,18 +252,18 @@ export default function HistoryScreen() {
         <View style={styles.trendCard}>
           <View style={styles.trendCardContent}>
             <View style={styles.trendTextContainer}>
-              <Text style={styles.trendSubtitle}>Overall Trend</Text>
-              <Text style={styles.trendTitle}>{trend.status}</Text>
+              <AppText style={styles.trendSubtitle}>Overall Trend</AppText>
+              <AppText style={styles.trendTitle}>{trend.status}</AppText>
             </View>
             <View style={styles.trendIconContainer}>
               <TrendingDown size={28} color={Colors.surface} />
             </View>
           </View>
-          <Text style={styles.trendDescription}>{trend.description}</Text>
+          <AppText style={styles.trendDescription}>{trend.description}</AppText>
         </View>
 
         <View style={styles.historyListContainer}>
-          <Text style={styles.historyTitle}>Previous Tests</Text>
+          <AppText style={styles.historyTitle}>Previous Tests</AppText>
 
           {historyData.map((test) => {
             const riskColors = getRiskColor(test.risk);
@@ -285,14 +279,14 @@ export default function HistoryScreen() {
                     <Calendar size={24} color={Colors.primary[500]} />
                   </View>
                   <View style={styles.testInfoContainer}>
-                    <Text style={styles.testDate}>{test.date}</Text>
+                    <AppText style={styles.testDate}>{test.date}</AppText>
                     <View style={styles.testDetailsRow}>
                       <View style={[styles.riskBadge, { backgroundColor: riskColors.background }]}>
-                        <Text style={[styles.riskText, { color: riskColors.text }]}>
+                        <AppText style={[styles.riskText, { color: riskColors.text }]}>
                           {test.risk} Risk
-                        </Text>
+                        </AppText>
                       </View>
-                      <Text style={styles.scoreText}>Score: {test.score}%</Text>
+                      <AppText style={styles.scoreText}>Score: {test.score}%</AppText>
                     </View>
                   </View>
                   <ChevronRight size={20} color={Colors.text.tertiary} />
@@ -426,8 +420,10 @@ const styles = StyleSheet.create({
   riskText: {
     ...Typography.caption,
     fontWeight: '600',
+    flexShrink: 0,
   },
   scoreText: {
     ...Typography.bodySmall,
+    flexShrink: 0,
   },
 });

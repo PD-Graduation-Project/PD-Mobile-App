@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Animated, Alert } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, Animated, Alert } from 'react-native';
 import { router } from 'expo-router';
+import AppText from '@/components/ui/AppText';
 import {
   useAudioRecorder,
   useAudioRecorderState,
@@ -216,11 +217,11 @@ export default function SpeechRecording() {
         </Animated.View>
 
         <View style={styles.timerContainer}>
-          <Text style={styles.timerText}>
+          <AppText style={styles.timerText}>
             {String(Math.floor(recordingTime / 60)).padStart(2, '0')}:
             {String(recordingTime % 60).padStart(2, '0')}
-          </Text>
-          <Text style={styles.timerLabel}>of 0:30</Text>
+          </AppText>
+          <AppText style={styles.timerLabel}>of 0:30</AppText>
         </View>
 
         <View style={styles.waveformContainer}>
@@ -233,7 +234,7 @@ export default function SpeechRecording() {
         {isRecording && (
           <View style={styles.recordingIndicator}>
             <View style={styles.recordingDot} />
-            <Text style={styles.recordingText}>Recording...</Text>
+            <AppText style={styles.recordingText}>Recording...</AppText>
           </View>
         )}
       </View>
@@ -242,12 +243,12 @@ export default function SpeechRecording() {
         {!isRecording ? (
           <Button onPress={handleStartRecording} style={styles.startButton}>
             <Mic size={20} color={Colors.text.primary} style={styles.buttonIcon} />
-            <Text style={styles.startButtonText}>Start Recording</Text>
+            <AppText style={styles.startButtonText}>Start Recording</AppText>
           </Button>
         ) : (
           <Button variant="danger" onPress={handleStopRecording} style={styles.stopButton}>
             <Square size={20} color={Colors.surface} style={styles.buttonIcon} />
-            <Text style={styles.stopButtonText}>Stop Recording</Text>
+            <AppText style={styles.stopButtonText}>Stop Recording</AppText>
           </Button>
         )}
       </View>
@@ -347,6 +348,7 @@ const styles = StyleSheet.create({
     color: Colors.text.primary,
     fontSize: 16,
     fontWeight: '600',
+    flexShrink: 0,
   },
   stopButton: {
     flexDirection: 'row',
@@ -358,6 +360,7 @@ const styles = StyleSheet.create({
     color: Colors.surface,
     fontSize: 16,
     fontWeight: '600',
+    flexShrink: 0,
   },
   buttonIcon: {
     marginRight: 8,

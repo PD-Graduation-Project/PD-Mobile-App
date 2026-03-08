@@ -1,8 +1,9 @@
-import { StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
+import { StyleSheet, TextStyle, View, ViewStyle } from 'react-native';
 import { LucideIcon } from 'lucide-react-native';
 import Badge, { BadgeVariant } from './Badge';
 import CheckIcon from './CheckIcon';
 import Button from './Button';
+import AppText from '@/components/ui/AppText';
 import { Colors } from '@/constants/Colors';
 import { BorderRadius, ComponentSize, Spacing } from '@/constants/Spacing';
 import { Typography } from '@/constants/Typography';
@@ -98,10 +99,10 @@ export default function TestCard({
         </View>
         <View style={styles.testInfo}>
           <View style={styles.titleRow}>
-            <Text style={styles.testTitle}>{title}</Text>
+            <AppText style={styles.testTitle}>{title}</AppText>
             <CheckIcon visible={isCompleted} />
           </View>
-          <Text style={styles.testDescription}>{description}</Text>
+          <AppText style={styles.testDescription}>{description}</AppText>
           <Badge text={getBadgeText()} variant={getBadgeVariant()} />
         </View>
       </View>

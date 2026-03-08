@@ -1,6 +1,7 @@
-import { ScrollView, View, Text, StyleSheet } from 'react-native';
+import { ScrollView, View, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { Camera as CameraIcon } from 'lucide-react-native';
+import AppText from '@/components/ui/AppText';
 import { AppHeader } from '@/components/ui/AppHeader';
 import Button from '@/components/ui/Button';
 import { InstructionCard } from '@/components/ui/InstructionCard';
@@ -38,22 +39,22 @@ export default function SpiralInstructions() {
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.needsCard}>
-          <Text style={styles.needsTitle}>What you&apos;ll need:</Text>
+          <AppText style={styles.needsTitle}>What you&apos;ll need:</AppText>
           <View style={styles.listItem}>
             <View style={styles.bullet} />
-            <Text style={styles.needsText}>A blank sheet of white paper</Text>
+            <AppText style={styles.needsText}>A blank sheet of white paper</AppText>
           </View>
           <View style={styles.listItem}>
             <View style={styles.bullet} />
-            <Text style={styles.needsText}>A black or blue pen</Text>
+            <AppText style={styles.needsText}>A black or blue pen</AppText>
           </View>
           <View style={styles.listItem}>
             <View style={styles.bullet} />
-            <Text style={styles.needsText}>Good lighting for photography</Text>
+            <AppText style={styles.needsText}>Good lighting for photography</AppText>
           </View>
         </View>
 
-        <Text style={styles.sectionTitle}>Instructions:</Text>
+        <AppText style={styles.sectionTitle}>Instructions:</AppText>
 
         <InstructionCard
           number={1}
@@ -75,14 +76,14 @@ export default function SpiralInstructions() {
 
         <View style={styles.examplePlaceholder}>
           <CameraIcon size={48} color={Colors.text.tertiary} />
-          <Text style={styles.placeholderText}>Example spiral and wave drawing</Text>
+          <AppText style={styles.placeholderText}>Example spiral and wave drawing</AppText>
         </View>
 
         <View style={styles.tipCard}>
-          <Text style={styles.tipText}>
-            <Text style={styles.tipBold}>Tip:</Text> Take your time and draw naturally. There&apos;s
-            no need to rush.
-          </Text>
+          <AppText style={styles.tipText}>
+            <AppText style={styles.tipBold}>Tip:</AppText> Take your time and draw naturally.
+            There&apos;s no need to rush.
+          </AppText>
         </View>
       </ScrollView>
 

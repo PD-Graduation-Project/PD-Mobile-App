@@ -1,13 +1,7 @@
 import { useMemo, useState } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  StyleSheet,
-  TouchableOpacity,
-  ActivityIndicator,
-} from 'react-native';
+import { View, ScrollView, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { router } from 'expo-router';
+import AppText from '@/components/ui/AppText';
 import {
   Share2,
   Download,
@@ -118,7 +112,7 @@ export default function ResultsScreen() {
         <AppHeader title="Your Results" onBack={handleBack} />
         <View style={styles.stateContainer}>
           <ActivityIndicator size="large" color={Colors.primary[500]} />
-          <Text style={styles.stateText}>Loading...</Text>
+          <AppText style={styles.stateText}>Loading...</AppText>
         </View>
       </Container>
     );
@@ -130,8 +124,8 @@ export default function ResultsScreen() {
         <AppHeader title="Your Results" onBack={handleBack} />
         <View style={styles.stateContainerWithPadding}>
           <AlertCircle size={48} color={Colors.red[500]} />
-          <Text style={styles.errorTitle}>Something went wrong</Text>
-          <Text style={styles.errorSubtitle}>Unable to load data. Please try again.</Text>
+          <AppText style={styles.errorTitle}>Something went wrong</AppText>
+          <AppText style={styles.errorSubtitle}>Unable to load data. Please try again.</AppText>
           <Button onPress={() => refetch()} style={styles.retryButton}>
             Retry
           </Button>
@@ -146,10 +140,10 @@ export default function ResultsScreen() {
         <AppHeader title="Your Results" onBack={handleBack} />
         <View style={styles.stateContainerWithPadding}>
           <AlertCircle size={48} color={Colors.text.tertiary} />
-          <Text style={styles.errorTitle}>No results yet</Text>
-          <Text style={styles.errorSubtitle}>
+          <AppText style={styles.errorTitle}>No results yet</AppText>
+          <AppText style={styles.errorSubtitle}>
             Complete your first test to see your analysis and risk assessment.
-          </Text>
+          </AppText>
           <Button onPress={handleNewTest} style={styles.retryButton}>
             Take New Test
           </Button>
@@ -178,14 +172,14 @@ export default function ResultsScreen() {
             ]}>
             <View style={styles.riskCardContent}>
               <View style={styles.riskTextContainer}>
-                <Text style={styles.riskSubtitle}>Overall Assessment</Text>
-                <Text style={styles.riskTitle}>{risk} Risk</Text>
+                <AppText style={styles.riskSubtitle}>Overall Assessment</AppText>
+                <AppText style={styles.riskTitle}>{risk} Risk</AppText>
               </View>
               <View style={styles.riskIconContainer}>
                 <TrendingDown size={32} color={Colors.surface} />
               </View>
             </View>
-            <Text style={styles.riskDescription}>{getRiskDescription(risk)}</Text>
+            <AppText style={styles.riskDescription}>{getRiskDescription(risk)}</AppText>
           </View>
 
           <View style={styles.testSummaryContainer}>
@@ -195,11 +189,11 @@ export default function ResultsScreen() {
                   <PenTool size={24} color={Colors.purple[600]} />
                 </View>
                 <View style={styles.testInfoContainer}>
-                  <Text style={styles.testTitle}>Spiral Drawing</Text>
-                  <Text style={styles.testSubtitle}>Pattern analysis</Text>
+                  <AppText style={styles.testTitle}>Spiral Drawing</AppText>
+                  <AppText style={styles.testSubtitle}>Pattern analysis</AppText>
                 </View>
                 <View style={styles.testBadge}>
-                  <Text style={styles.testBadgeText}>Normal</Text>
+                  <AppText style={styles.testBadgeText}>Normal</AppText>
                 </View>
               </View>
               <View style={styles.progressBarContainer}>
@@ -211,10 +205,10 @@ export default function ResultsScreen() {
                     ]}
                   />
                 </View>
-                <Text style={styles.progressLabel}>
+                <AppText style={styles.progressLabel}>
                   Consistency Score: {roundedSpiralScore ?? 'N/A'}
                   {roundedSpiralScore != null ? '%' : ''}
-                </Text>
+                </AppText>
               </View>
             </View>
 
@@ -224,11 +218,11 @@ export default function ResultsScreen() {
                   <Mic size={24} color={Colors.primary[500]} />
                 </View>
                 <View style={styles.testInfoContainer}>
-                  <Text style={styles.testTitle}>Voice Analysis</Text>
-                  <Text style={styles.testSubtitle}>Vocal pattern assessment</Text>
+                  <AppText style={styles.testTitle}>Voice Analysis</AppText>
+                  <AppText style={styles.testSubtitle}>Vocal pattern assessment</AppText>
                 </View>
                 <View style={styles.testBadge}>
-                  <Text style={styles.testBadgeText}>Normal</Text>
+                  <AppText style={styles.testBadgeText}>Normal</AppText>
                 </View>
               </View>
               <View style={styles.progressBarContainer}>
@@ -240,10 +234,10 @@ export default function ResultsScreen() {
                     ]}
                   />
                 </View>
-                <Text style={styles.progressLabel}>
+                <AppText style={styles.progressLabel}>
                   Clarity Score: {roundedSpeechScore ?? 'N/A'}
                   {roundedSpeechScore != null ? '%' : ''}
-                </Text>
+                </AppText>
               </View>
             </View>
 
@@ -253,11 +247,11 @@ export default function ResultsScreen() {
                   <Activity size={24} color={Colors.orange[500]} />
                 </View>
                 <View style={styles.testInfoContainer}>
-                  <Text style={styles.testTitle}>Tremor Test</Text>
-                  <Text style={styles.testSubtitle}>Motion stability analysis</Text>
+                  <AppText style={styles.testTitle}>Tremor Test</AppText>
+                  <AppText style={styles.testSubtitle}>Motion stability analysis</AppText>
                 </View>
                 <View style={styles.testBadge}>
-                  <Text style={styles.testBadgeText}>Normal</Text>
+                  <AppText style={styles.testBadgeText}>Normal</AppText>
                 </View>
               </View>
               <View style={styles.progressBarContainer}>
@@ -269,10 +263,10 @@ export default function ResultsScreen() {
                     ]}
                   />
                 </View>
-                <Text style={styles.progressLabel}>
+                <AppText style={styles.progressLabel}>
                   Stability Score: {roundedTremorScore ?? 'N/A'}
                   {roundedTremorScore != null ? '%' : ''}
-                </Text>
+                </AppText>
               </View>
             </View>
           </View>
@@ -281,11 +275,11 @@ export default function ResultsScreen() {
             <View style={styles.disclaimerContent}>
               <AlertCircle size={20} color={Colors.yellow[700]} style={styles.disclaimerIcon} />
               <View style={styles.disclaimerTextContainer}>
-                <Text style={styles.disclaimerTitle}>Medical Disclaimer</Text>
-                <Text style={styles.disclaimerText}>
+                <AppText style={styles.disclaimerTitle}>Medical Disclaimer</AppText>
+                <AppText style={styles.disclaimerText}>
                   This is a screening tool only and does not constitute a medical diagnosis. Please
                   consult with a qualified healthcare professional for proper evaluation.
-                </Text>
+                </AppText>
               </View>
             </View>
           </View>
@@ -293,7 +287,7 @@ export default function ResultsScreen() {
 
         <View style={styles.footer}>
           <Button style={styles.detailedButton} onPress={() => setView('detailed')}>
-            <Text style={styles.detailedButtonText}>View Detailed Analysis</Text>
+            <AppText style={styles.detailedButtonText}>View Detailed Analysis</AppText>
             <ChevronRight size={20} color={Colors.text.inverse} style={styles.buttonIcon} />
           </Button>
 
@@ -305,7 +299,9 @@ export default function ResultsScreen() {
                   alert('Share will be available in a future update.');
                 }}>
                 <Share2 size={16} color={Colors.neutral[400]} style={styles.actionIcon} />
-                <Text style={[styles.actionButtonText, { color: Colors.neutral[400] }]}>Share</Text>
+                <AppText style={[styles.actionButtonText, { color: Colors.neutral[400] }]}>
+                  Share
+                </AppText>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.actionButton, styles.actionButtonDisabled]}
@@ -313,15 +309,15 @@ export default function ResultsScreen() {
                   alert('Export PDF will be available in a future update.');
                 }}>
                 <Download size={16} color={Colors.neutral[400]} style={styles.actionIcon} />
-                <Text style={[styles.actionButtonText, { color: Colors.neutral[400] }]}>
+                <AppText style={[styles.actionButtonText, { color: Colors.neutral[400] }]}>
                   Export PDF
-                </Text>
+                </AppText>
               </TouchableOpacity>
             </View>
           </View>
 
           <Button onPress={handleNewTest}>
-            <Text style={styles.newTestButtonText}>Take New Test</Text>
+            <AppText style={styles.newTestButtonText}>Take New Test</AppText>
           </Button>
         </View>
       </Container>
@@ -343,61 +339,67 @@ export default function ResultsScreen() {
               <PenTool size={24} color={Colors.purple[600]} />
             </View>
             <View>
-              <Text style={styles.detailedSectionTitle}>Spiral Drawing Analysis</Text>
-              <Text style={styles.detailedSectionSubtitle}>Pattern consistency assessment</Text>
+              <AppText style={styles.detailedSectionTitle}>Spiral Drawing Analysis</AppText>
+              <AppText style={styles.detailedSectionSubtitle}>
+                Pattern consistency assessment
+              </AppText>
             </View>
           </View>
 
           <View style={styles.metricsCard}>
             <View style={styles.metricsGrid}>
               <View style={styles.metricItem}>
-                <Text style={styles.metricLabel}>Line Consistency</Text>
-                <Text style={styles.metricValue}>
+                <AppText style={styles.metricLabel}>Line Consistency</AppText>
+                <AppText style={styles.metricValue}>
                   {roundedSpiralScore != null
                     ? `${roundedSpiralScore > 90 ? roundedSpiralScore - 5 : roundedSpiralScore}%`
                     : 'N/A'}
-                </Text>
+                </AppText>
               </View>
               <View style={styles.metricItem}>
-                <Text style={styles.metricLabel}>Spacing Uniformity</Text>
-                <Text style={styles.metricValue}>
+                <AppText style={styles.metricLabel}>Spacing Uniformity</AppText>
+                <AppText style={styles.metricValue}>
                   {roundedSpiralScore != null
                     ? `${roundedSpiralScore > 85 ? roundedSpiralScore - 7 : roundedSpiralScore - 10}%`
                     : 'N/A'}
-                </Text>
+                </AppText>
               </View>
               <View style={styles.metricItem}>
-                <Text style={styles.metricLabel}>Smoothness</Text>
-                <Text style={styles.metricValue}>
+                <AppText style={styles.metricLabel}>Smoothness</AppText>
+                <AppText style={styles.metricValue}>
                   {roundedSpiralScore != null ? `${roundedSpiralScore}%` : 'N/A'}
-                </Text>
+                </AppText>
               </View>
               <View style={styles.metricItem}>
-                <Text style={styles.metricLabel}>Control</Text>
-                <Text style={styles.metricValue}>
+                <AppText style={styles.metricLabel}>Control</AppText>
+                <AppText style={styles.metricValue}>
                   {roundedSpiralScore != null
                     ? `${roundedSpiralScore > 80 ? roundedSpiralScore - 3 : roundedSpiralScore}%`
                     : 'N/A'}
-                </Text>
+                </AppText>
               </View>
             </View>
           </View>
 
           <View style={styles.findingsCard}>
-            <Text style={styles.findingsTitle}>Key Findings:</Text>
+            <AppText style={styles.findingsTitle}>Key Findings:</AppText>
             <View style={styles.findingItem}>
               <View style={styles.findingBullet} />
-              <Text style={styles.findingText}>
+              <AppText style={styles.findingText}>
                 Drawing shows good motor control with minimal tremor
-              </Text>
+              </AppText>
             </View>
             <View style={styles.findingItem}>
               <View style={styles.findingBullet} />
-              <Text style={styles.findingText}>Consistent line spacing throughout the spiral</Text>
+              <AppText style={styles.findingText}>
+                Consistent line spacing throughout the spiral
+              </AppText>
             </View>
             <View style={styles.findingItem}>
               <View style={styles.findingBullet} />
-              <Text style={styles.findingText}>Wave pattern shows smooth, controlled motion</Text>
+              <AppText style={styles.findingText}>
+                Wave pattern shows smooth, controlled motion
+              </AppText>
             </View>
           </View>
         </View>
@@ -408,55 +410,59 @@ export default function ResultsScreen() {
               <Mic size={24} color={Colors.primary[500]} />
             </View>
             <View>
-              <Text style={styles.detailedSectionTitle}>Voice Analysis</Text>
-              <Text style={styles.detailedSectionSubtitle}>Vocal pattern metrics</Text>
+              <AppText style={styles.detailedSectionTitle}>Voice Analysis</AppText>
+              <AppText style={styles.detailedSectionSubtitle}>Vocal pattern metrics</AppText>
             </View>
           </View>
 
           <View style={styles.metricsCard}>
             <View style={styles.metricsGrid}>
               <View style={styles.metricItem}>
-                <Text style={styles.metricLabel}>Voice Clarity</Text>
-                <Text style={styles.metricValue}>
+                <AppText style={styles.metricLabel}>Voice Clarity</AppText>
+                <AppText style={styles.metricValue}>
                   {roundedSpeechScore != null ? `${roundedSpeechScore}%` : 'N/A'}
-                </Text>
+                </AppText>
               </View>
               <View style={styles.metricItem}>
-                <Text style={styles.metricLabel}>Pitch Stability</Text>
-                <Text style={styles.metricValue}>
+                <AppText style={styles.metricLabel}>Pitch Stability</AppText>
+                <AppText style={styles.metricValue}>
                   {roundedSpeechScore != null
                     ? `${roundedSpeechScore > 90 ? roundedSpeechScore - 5 : roundedSpeechScore - 8}%`
                     : 'N/A'}
-                </Text>
+                </AppText>
               </View>
               <View style={styles.metricItem}>
-                <Text style={styles.metricLabel}>Volume Control</Text>
-                <Text style={styles.metricValue}>
+                <AppText style={styles.metricLabel}>Volume Control</AppText>
+                <AppText style={styles.metricValue}>
                   {roundedSpeechScore != null
                     ? `${roundedSpeechScore > 85 ? roundedSpeechScore - 3 : roundedSpeechScore}%`
                     : 'N/A'}
-                </Text>
+                </AppText>
               </View>
               <View style={styles.metricItem}>
-                <Text style={styles.metricLabel}>Speech Rate</Text>
-                <Text style={styles.metricValue}>Normal</Text>
+                <AppText style={styles.metricLabel}>Speech Rate</AppText>
+                <AppText style={styles.metricValue}>Normal</AppText>
               </View>
             </View>
           </View>
 
           <View style={styles.findingsCard}>
-            <Text style={styles.findingsTitle}>Key Findings:</Text>
+            <AppText style={styles.findingsTitle}>Key Findings:</AppText>
             <View style={styles.findingItem}>
               <View style={styles.findingBullet} />
-              <Text style={styles.findingText}>Clear articulation with normal speech patterns</Text>
+              <AppText style={styles.findingText}>
+                Clear articulation with normal speech patterns
+              </AppText>
             </View>
             <View style={styles.findingItem}>
               <View style={styles.findingBullet} />
-              <Text style={styles.findingText}>Consistent volume throughout recording</Text>
+              <AppText style={styles.findingText}>Consistent volume throughout recording</AppText>
             </View>
             <View style={styles.findingItem}>
               <View style={styles.findingBullet} />
-              <Text style={styles.findingText}>No significant monotone indicators detected</Text>
+              <AppText style={styles.findingText}>
+                No significant monotone indicators detected
+              </AppText>
             </View>
           </View>
         </View>
@@ -467,16 +473,16 @@ export default function ResultsScreen() {
               <Activity size={24} color={Colors.orange[500]} />
             </View>
             <View>
-              <Text style={styles.detailedSectionTitle}>Tremor Measurement</Text>
-              <Text style={styles.detailedSectionSubtitle}>Motion stability metrics</Text>
+              <AppText style={styles.detailedSectionTitle}>Tremor Measurement</AppText>
+              <AppText style={styles.detailedSectionSubtitle}>Motion stability metrics</AppText>
             </View>
           </View>
 
           <View style={styles.metricsCard}>
             <View style={styles.metricsGrid}>
               <View style={styles.metricItem}>
-                <Text style={styles.metricLabel}>Rest Tremor</Text>
-                <Text style={styles.metricValue}>
+                <AppText style={styles.metricLabel}>Rest Tremor</AppText>
+                <AppText style={styles.metricValue}>
                   {roundedTremorScore != null
                     ? roundedTremorScore > 85
                       ? 'Minimal'
@@ -484,11 +490,11 @@ export default function ResultsScreen() {
                         ? 'Slight'
                         : 'Moderate'
                     : 'N/A'}
-                </Text>
+                </AppText>
               </View>
               <View style={styles.metricItem}>
-                <Text style={styles.metricLabel}>Action Tremor</Text>
-                <Text style={styles.metricValue}>
+                <AppText style={styles.metricLabel}>Action Tremor</AppText>
+                <AppText style={styles.metricValue}>
                   {roundedTremorScore != null
                     ? roundedTremorScore > 80
                       ? 'Normal'
@@ -496,61 +502,65 @@ export default function ResultsScreen() {
                         ? 'Mild'
                         : 'Noticeable'
                     : 'N/A'}
-                </Text>
+                </AppText>
               </View>
               <View style={styles.metricItem}>
-                <Text style={styles.metricLabel}>Hand Stability</Text>
-                <Text style={styles.metricValue}>
+                <AppText style={styles.metricLabel}>Hand Stability</AppText>
+                <AppText style={styles.metricValue}>
                   {roundedTremorScore != null ? `${roundedTremorScore}%` : 'N/A'}
-                </Text>
+                </AppText>
               </View>
               <View style={styles.metricItem}>
-                <Text style={styles.metricLabel}>Motion Control</Text>
-                <Text style={styles.metricValue}>
+                <AppText style={styles.metricLabel}>Motion Control</AppText>
+                <AppText style={styles.metricValue}>
                   {roundedTremorScore != null
                     ? `${roundedTremorScore > 75 ? roundedTremorScore - 5 : roundedTremorScore - 10}%`
                     : 'N/A'}
-                </Text>
+                </AppText>
               </View>
             </View>
           </View>
 
           <View style={styles.findingsCard}>
-            <Text style={styles.findingsTitle}>Key Findings:</Text>
+            <AppText style={styles.findingsTitle}>Key Findings:</AppText>
             <View style={styles.findingItem}>
               <View style={styles.findingBullet} />
-              <Text style={styles.findingText}>Minimal tremor detected during rest positions</Text>
+              <AppText style={styles.findingText}>
+                Minimal tremor detected during rest positions
+              </AppText>
             </View>
             <View style={styles.findingItem}>
               <View style={styles.findingBullet} />
-              <Text style={styles.findingText}>Good motor control during movement tasks</Text>
+              <AppText style={styles.findingText}>Good motor control during movement tasks</AppText>
             </View>
             <View style={styles.findingItem}>
               <View style={styles.findingBullet} />
-              <Text style={styles.findingText}>No significant postural instability observed</Text>
+              <AppText style={styles.findingText}>
+                No significant postural instability observed
+              </AppText>
             </View>
           </View>
         </View>
 
         <View style={styles.recommendationsCard}>
-          <Text style={styles.findingsTitle}>Recommendations:</Text>
+          <AppText style={styles.findingsTitle}>Recommendations:</AppText>
           <View style={styles.findingItem}>
             <View style={styles.recommendationBullet} />
-            <Text style={styles.findingText}>
+            <AppText style={styles.findingText}>
               Continue regular testing every 2-4 weeks to monitor trends
-            </Text>
+            </AppText>
           </View>
           <View style={styles.findingItem}>
             <View style={styles.recommendationBullet} />
-            <Text style={styles.findingText}>
+            <AppText style={styles.findingText}>
               Share these results with your healthcare provider
-            </Text>
+            </AppText>
           </View>
           <View style={styles.findingItem}>
             <View style={styles.recommendationBullet} />
-            <Text style={styles.findingText}>
+            <AppText style={styles.findingText}>
               Maintain a healthy lifestyle with regular exercise
-            </Text>
+            </AppText>
           </View>
         </View>
       </ScrollView>

@@ -1,6 +1,7 @@
-import { ScrollView, View, Text, StyleSheet } from 'react-native';
+import { ScrollView, View, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { Activity, Smartphone } from 'lucide-react-native';
+import AppText from '@/components/ui/AppText';
 import { AppHeader } from '@/components/ui/AppHeader';
 import Button from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
@@ -17,7 +18,7 @@ export default function TremorInstructions() {
   }, [startTest]);
 
   const handleStart = () => {
-    router.push('/tests/tremor-test/connecting');
+    router.push('/tests/tremor-test/config');
   };
 
   const handleBack = () => {
@@ -29,81 +30,83 @@ export default function TremorInstructions() {
 
   return (
     <Container>
-      <AppHeader title="Tremor Measurement" subtitle="Step 1 of 4" onBack={handleBack} />
+      <AppHeader title="Tremor Measurement" subtitle="Step 1 of 5" onBack={handleBack} />
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.needsCard}>
-          <Text style={styles.needsTitle}>What you&apos;ll need:</Text>
+          <AppText style={styles.needsTitle}>What you&apos;ll need:</AppText>
           <View style={styles.listItem}>
             <View style={styles.bullet} />
-            <Text style={styles.needsText}>Your smartphone (this device)</Text>
+            <AppText style={styles.needsText}>Your smartphone (this device)</AppText>
           </View>
           <View style={styles.listItem}>
             <View style={styles.bullet} />
-            <Text style={styles.needsText}>A comfortable seated position</Text>
+            <AppText style={styles.needsText}>A comfortable seated position</AppText>
           </View>
           <View style={styles.listItem}>
             <View style={styles.bullet} />
-            <Text style={styles.needsText}>About 2 minutes of uninterrupted time</Text>
+            <AppText style={styles.needsText}>About 2 minutes of uninterrupted time</AppText>
           </View>
         </View>
 
-        <Text style={styles.sectionTitle}>Instructions:</Text>
+        <AppText style={styles.sectionTitle}>Instructions:</AppText>
 
         <View style={styles.instructionStep}>
           <View style={styles.stepNumber}>
-            <Text style={styles.stepNumberText}>1</Text>
+            <AppText style={styles.stepNumberText}>1</AppText>
           </View>
           <View style={styles.stepContent}>
-            <Text style={styles.stepTitle}>Hold your phone</Text>
-            <Text style={styles.stepDescription}>
+            <AppText style={styles.stepTitle}>Hold your phone</AppText>
+            <AppText style={styles.stepDescription}>
               The phone&apos;s motion sensors will detect hand movements and tremors.
-            </Text>
+            </AppText>
           </View>
         </View>
 
         <View style={styles.instructionStep}>
           <View style={styles.stepNumber}>
-            <Text style={styles.stepNumberText}>2</Text>
+            <AppText style={styles.stepNumberText}>2</AppText>
           </View>
           <View style={styles.stepContent}>
-            <Text style={styles.stepTitle}>Follow the instructions</Text>
-            <Text style={styles.stepDescription}>
+            <AppText style={styles.stepTitle}>Follow the instructions</AppText>
+            <AppText style={styles.stepDescription}>
               You&apos;ll be asked to perform simple hand movements and hold positions.
-            </Text>
+            </AppText>
           </View>
         </View>
 
         <View style={styles.instructionStep}>
           <View style={styles.stepNumber}>
-            <Text style={styles.stepNumberText}>3</Text>
+            <AppText style={styles.stepNumberText}>3</AppText>
           </View>
           <View style={styles.stepContent}>
-            <Text style={styles.stepTitle}>Stay relaxed</Text>
-            <Text style={styles.stepDescription}>
+            <AppText style={styles.stepTitle}>Stay relaxed</AppText>
+            <AppText style={styles.stepDescription}>
               Perform movements naturally. The test measures your normal hand stability.
-            </Text>
+            </AppText>
           </View>
         </View>
 
         {/* Illustration */}
         <View style={styles.illustrationCard}>
           <Smartphone size={64} color={Colors.orange[500]} style={styles.illustrationIcon} />
-          <Text style={styles.illustrationText}>Hold phone comfortably in your dominant hand</Text>
+          <AppText style={styles.illustrationText}>
+            Hold phone comfortably in your dominant hand
+          </AppText>
         </View>
 
         <View style={styles.noteCard}>
-          <Text style={styles.noteText}>
-            <Text style={styles.noteBold}>Note:</Text> Make sure you&apos;re in a comfortable
+          <AppText style={styles.noteText}>
+            <AppText style={styles.noteBold}>Note:</AppText> Make sure you&apos;re in a comfortable
             position before starting. The test cannot be paused once begun.
-          </Text>
+          </AppText>
         </View>
       </ScrollView>
 
       <View style={styles.footer}>
         <Button variant="primary" onPress={handleStart}>
           <Activity size={20} color={Colors.surface} style={styles.buttonIcon} />
-          <Text style={styles.buttonText}>Start Sensor Test</Text>
+          <AppText style={styles.buttonText}>Start Sensor Test</AppText>
         </Button>
       </View>
     </Container>
@@ -234,5 +237,6 @@ const styles = StyleSheet.create({
     color: Colors.surface,
     fontSize: 16,
     fontWeight: '600',
+    flexShrink: 0,
   },
 });

@@ -1,6 +1,7 @@
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Alert } from 'react-native';
+import { View, ScrollView, StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { User, Shield, Bell, Key, LogOut, Info, Cpu, ClipboardList } from 'lucide-react-native';
+import AppText from '@/components/ui/AppText';
 import { AppHeader } from '@/components/ui/AppHeader';
 import { Container } from '@/components/ui/Container';
 import { useTestsStore } from '@/store/testsStore';
@@ -127,9 +128,9 @@ export default function SettingsScreen() {
                     color={item.danger ? Colors.red[500] : Colors.primary[500]}
                   />
                 </View>
-                <Text style={[styles.menuItemText, item.danger && styles.dangerText]}>
+                <AppText style={[styles.menuItemText, item.danger && styles.dangerText]}>
                   {item.title}
-                </Text>
+                </AppText>
               </View>
             </TouchableOpacity>
           ))}

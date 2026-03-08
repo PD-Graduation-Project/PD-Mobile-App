@@ -1,4 +1,5 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import AppText from '@/components/ui/AppText';
 import { Colors } from '@/constants/Colors';
 import { BorderRadius, Spacing } from '@/constants/Spacing';
 import { Typography } from '@/constants/Typography';
@@ -13,11 +14,11 @@ export function InstructionCard({ number, title, description }: InstructionCardP
   return (
     <View style={styles.card}>
       <View style={styles.number}>
-        <Text style={styles.numberText}>{number}</Text>
+        <AppText style={styles.numberText}>{number}</AppText>
       </View>
       <View style={styles.content}>
-        <Text style={styles.title}>{title}</Text>
-        <Text style={styles.description}>{description}</Text>
+        <AppText style={styles.title}>{title}</AppText>
+        <AppText style={styles.description}>{description}</AppText>
       </View>
     </View>
   );

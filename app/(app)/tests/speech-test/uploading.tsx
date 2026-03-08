@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { View, Text, Animated, StyleSheet } from 'react-native';
+import { View, Animated, StyleSheet } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Upload } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import AppText from '@/components/ui/AppText';
 import { Colors } from '@/constants/Colors';
 
 export default function SpeechUploading() {
@@ -48,8 +49,10 @@ export default function SpeechUploading() {
       <View style={styles.uploadIconContainer}>
         <Upload size={40} color={Colors.primary[500]} />
       </View>
-      <Text style={styles.title}>Analyzing Voice...</Text>
-      <Text style={styles.description}>Please wait while we process your voice recording</Text>
+      <AppText style={styles.title}>Analyzing Voice...</AppText>
+      <AppText style={styles.description}>
+        Please wait while we process your voice recording
+      </AppText>
       <View style={styles.progressContainer}>
         <View style={styles.progressBar}>
           <Animated.View
@@ -64,7 +67,7 @@ export default function SpeechUploading() {
             ]}
           />
         </View>
-        <Text style={styles.progressText}>{progress}%</Text>
+        <AppText style={styles.progressText}>{progress}%</AppText>
       </View>
     </SafeAreaView>
   );
@@ -92,12 +95,15 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: Colors.text.primary,
     marginBottom: 8,
+    textAlign: 'center',
+    width: '100%',
   },
   description: {
     fontSize: 16,
     color: Colors.text.secondary,
     textAlign: 'center',
     marginBottom: 32,
+    width: '100%',
   },
   progressContainer: {
     width: '100%',

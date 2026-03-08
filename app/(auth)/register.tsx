@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   TextInput,
   KeyboardAvoidingView,
@@ -11,6 +10,7 @@ import {
 import { router } from 'expo-router';
 import { Activity, Eye, EyeOff } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import AppText from '@/components/ui/AppText';
 import { Colors } from '@/constants/Colors';
 import { Typography } from '@/constants/Typography';
 import { Spacing } from '@/constants/Spacing';
@@ -61,15 +61,15 @@ export default function RegisterScreen() {
             <View style={styles.logoContainer}>
               <Activity size={48} color={Colors.primary[600]} />
             </View>
-            <Text style={styles.title}>Create Account</Text>
-            <Text style={styles.subtitle}>Start your health journey</Text>
+            <AppText style={styles.title}>Create Account</AppText>
+            <AppText style={styles.subtitle}>Start your health journey</AppText>
           </View>
 
           <View style={styles.form}>
-            {error && <Text style={styles.errorText}>{error}</Text>}
+            {error && <AppText style={styles.errorText}>{error}</AppText>}
 
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Email</Text>
+              <AppText style={styles.label}>Email</AppText>
               <TextInput
                 style={styles.input}
                 value={email}
@@ -83,7 +83,7 @@ export default function RegisterScreen() {
             </View>
 
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Password</Text>
+              <AppText style={styles.label}>Password</AppText>
               <View style={styles.passwordContainer}>
                 <TextInput
                   style={styles.passwordInput}
@@ -109,7 +109,7 @@ export default function RegisterScreen() {
             </View>
 
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Confirm Password</Text>
+              <AppText style={styles.label}>Confirm Password</AppText>
               <View style={styles.passwordContainer}>
                 <TextInput
                   style={styles.passwordInput}
@@ -143,9 +143,9 @@ export default function RegisterScreen() {
             </Button>
 
             <View style={styles.footer}>
-              <Text style={styles.footerText}>Already have an account? </Text>
+              <AppText style={styles.footerText}>Already have an account? </AppText>
               <TouchableOpacity onPress={() => router.push('/login')}>
-                <Text style={styles.signInLink}>Sign In</Text>
+                <AppText style={styles.signInLink}>Sign In</AppText>
               </TouchableOpacity>
             </View>
           </View>
@@ -185,10 +185,14 @@ const styles = StyleSheet.create({
     ...Typography.h1,
     color: Colors.text.primary,
     marginBottom: Spacing.xs,
+    textAlign: 'center',
+    width: '100%',
   },
   subtitle: {
     ...Typography.body,
     color: Colors.text.secondary,
+    textAlign: 'center',
+    width: '100%',
   },
   form: {
     width: '100%',
@@ -245,10 +249,12 @@ const styles = StyleSheet.create({
   footerText: {
     ...Typography.body,
     color: Colors.text.secondary,
+    flexShrink: 0,
   },
   signInLink: {
     ...Typography.body,
     fontWeight: '600',
     color: Colors.primary[600],
+    flexShrink: 0,
   },
 });

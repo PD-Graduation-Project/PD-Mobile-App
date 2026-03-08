@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, ScrollView } from 'react-native';
+import { StyleSheet, View, ScrollView } from 'react-native';
 import { Activity, ChevronRight, Mic, Pencil } from 'lucide-react-native';
 import { Container } from '../ui/Container';
 import { AppHeader } from '../ui/AppHeader';
@@ -6,6 +6,7 @@ import TestCard from '../ui/TestCard';
 import * as Progress from 'react-native-progress';
 import Badge from '../ui/Badge';
 import Button from '../ui/Button';
+import AppText from '@/components/ui/AppText';
 import { useTestsStore } from '@/store/testsStore';
 import { Colors } from '@/constants/Colors';
 import { BorderRadius, Spacing } from '@/constants/Spacing';
@@ -58,7 +59,7 @@ const TestSelectionScreen = ({ onBack, onStartTest, onViewResults }: TestSelecti
         onBack={onBack}>
         <View>
           <View style={styles.progressHeader}>
-            <Text style={styles.progressLabel}>Progress</Text>
+            <AppText style={styles.progressLabel}>Progress</AppText>
             <Badge text={`${completedCount}/${totalCount} completed`} variant="default" />
           </View>
           <Progress.Bar
@@ -103,7 +104,7 @@ const TestSelectionScreen = ({ onBack, onStartTest, onViewResults }: TestSelecti
           </Button>
         ) : (
           <View style={styles.infoCard}>
-            <Text style={styles.infoText}>Complete all three tests to view your results</Text>
+            <AppText style={styles.infoText}>Complete all three tests to view your results</AppText>
           </View>
         )}
       </View>

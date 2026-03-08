@@ -1,6 +1,7 @@
-import { ScrollView, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { ScrollView, View, TouchableOpacity, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { CheckCircle, RotateCcw } from 'lucide-react-native';
+import AppText from '@/components/ui/AppText';
 import { AppHeader } from '@/components/ui/AppHeader';
 import Button from '@/components/ui/Button';
 import { useSpiralTestStore } from '@/store/spiralTestStore';
@@ -25,33 +26,33 @@ export default function SpiralPreview() {
       <ScrollView style={styles.content}>
         <View style={styles.previewContainer}>
           <CheckCircle size={64} color={Colors.green[500]} />
-          <Text style={styles.previewText}>Photo captured successfully</Text>
+          <AppText style={styles.previewText}>Photo captured successfully</AppText>
         </View>
 
         <View style={styles.checklistCard}>
-          <Text style={styles.checklistTitle}>Check your photo:</Text>
+          <AppText style={styles.checklistTitle}>Check your photo:</AppText>
           <View style={styles.checklistItem}>
             <CheckCircle size={16} color={Colors.primary[600]} />
-            <Text style={styles.checklistText}>Drawing is clearly visible</Text>
+            <AppText style={styles.checklistText}>Drawing is clearly visible</AppText>
           </View>
           <View style={styles.checklistItem}>
             <CheckCircle size={16} color={Colors.primary[600]} />
-            <Text style={styles.checklistText}>Good lighting, no shadows</Text>
+            <AppText style={styles.checklistText}>Good lighting, no shadows</AppText>
           </View>
           <View style={styles.checklistItem}>
             <CheckCircle size={16} color={Colors.primary[600]} />
-            <Text style={styles.checklistText}>Paper is flat and in focus</Text>
+            <AppText style={styles.checklistText}>Paper is flat and in focus</AppText>
           </View>
         </View>
       </ScrollView>
 
       <View style={styles.footer}>
         <Button variant="primary" onPress={handleUpload} style={styles.uploadButton}>
-          <Text style={styles.buttonText}>Upload Photo</Text>
+          <AppText style={styles.buttonText}>Upload Photo</AppText>
         </Button>
         <TouchableOpacity onPress={handleRetake} style={styles.secondaryButton}>
           <RotateCcw size={20} color={Colors.neutral[700]} style={{ marginRight: 8 }} />
-          <Text style={styles.secondaryButtonText}>Retake Photo</Text>
+          <AppText style={styles.secondaryButtonText}>Retake Photo</AppText>
         </TouchableOpacity>
       </View>
     </Container>
@@ -81,6 +82,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: Colors.text.secondary,
     marginTop: 8,
+    width: '100%',
+    textAlign: 'center',
   },
   checklistCard: {
     backgroundColor: Colors.primary[50],

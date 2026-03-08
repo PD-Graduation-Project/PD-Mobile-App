@@ -1,9 +1,10 @@
 import { ReactNode } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { ArrowLeft } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { Colors } from '@/constants/Colors';
 import { ComponentSize, Spacing } from '@/constants/Spacing';
+import AppText from '@/components/ui/AppText';
 
 interface AppHeaderProps {
   title: string;
@@ -30,8 +31,8 @@ export function AppHeader({
         </TouchableOpacity>
       )}
 
-      <Text style={styles.title}>{title}</Text>
-      {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
+      <AppText style={styles.title}>{title}</AppText>
+      {subtitle && <AppText style={styles.subtitle}>{subtitle}</AppText>}
       {children && <View style={styles.childrenContainer}>{children}</View>}
     </View>
   );

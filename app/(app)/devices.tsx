@@ -1,14 +1,7 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TextInput,
-  ActivityIndicator,
-  ScrollView,
-  Alert,
-} from 'react-native';
+import { View, StyleSheet, TextInput, ActivityIndicator, ScrollView, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import AppText from '@/components/ui/AppText';
 import { AppHeader } from '@/components/ui/AppHeader';
 import Button from '@/components/ui/Button';
 import { Colors } from '@/constants/Colors';
@@ -76,10 +69,10 @@ export default function DevicesScreen() {
         <View style={styles.deviceInfo}>
           <View style={styles.deviceHeader}>
             <Cpu size={20} color={Colors.primary[600]} style={styles.deviceIcon} />
-            <Text style={styles.deviceName}>{device.name || 'Unnamed Device'}</Text>
+            <AppText style={styles.deviceName}>{device.name || 'Unnamed Device'}</AppText>
           </View>
 
-          <Text style={styles.deviceIdText}>ID: {device.device_id}</Text>
+          <AppText style={styles.deviceIdText}>ID: {device.device_id}</AppText>
 
           <View style={styles.statusRow}>
             <View
@@ -88,13 +81,15 @@ export default function DevicesScreen() {
                 { backgroundColor: isConnected ? Colors.green[500] : Colors.neutral[400] },
               ]}
             />
-            <Text style={styles.statusText}>{isConnected ? 'Connected' : 'Disconnected'}</Text>
+            <AppText style={styles.statusText}>
+              {isConnected ? 'Connected' : 'Disconnected'}
+            </AppText>
           </View>
 
           {device.last_seen_at && (
-            <Text style={styles.lastSeenText}>
+            <AppText style={styles.lastSeenText}>
               Last seen: {new Date(device.last_seen_at).toLocaleDateString()}
-            </Text>
+            </AppText>
           )}
         </View>
 
@@ -118,7 +113,7 @@ export default function DevicesScreen() {
 
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Paired Devices</Text>
+          <AppText style={styles.sectionTitle}>Paired Devices</AppText>
 
           {isLoading ? (
             <View style={styles.centerContainer}>
@@ -126,7 +121,7 @@ export default function DevicesScreen() {
             </View>
           ) : isError ? (
             <View style={styles.centerContainer}>
-              <Text style={styles.errorText}>Failed to load devices</Text>
+              <AppText style={styles.errorText}>Failed to load devices</AppText>
               <Button onPress={() => refetch()} variant="outline" size="sm">
                 Retry
               </Button>
@@ -134,7 +129,7 @@ export default function DevicesScreen() {
           ) : devices.length === 0 ? (
             <View style={styles.emptyContainer}>
               <Cpu size={48} color={Colors.neutral[300]} style={styles.emptyIcon} />
-              <Text style={styles.emptyText}>No devices paired yet</Text>
+              <AppText style={styles.emptyText}>No devices paired yet</AppText>
             </View>
           ) : (
             <View style={styles.deviceList}>{devices.map(renderDevice)}</View>
@@ -142,10 +137,10 @@ export default function DevicesScreen() {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Pair New Device</Text>
+          <AppText style={styles.sectionTitle}>Pair New Device</AppText>
           <View style={styles.pairCard}>
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Device ID *</Text>
+              <AppText style={styles.label}>Device ID *</AppText>
               <TextInput
                 style={styles.input}
                 value={deviceId}
@@ -158,7 +153,7 @@ export default function DevicesScreen() {
             </View>
 
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Device Name (Optional)</Text>
+              <AppText style={styles.label}>Device Name (Optional)</AppText>
               <TextInput
                 style={styles.input}
                 value={deviceName}

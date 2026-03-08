@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   TextInput,
   TouchableOpacity,
@@ -11,6 +10,7 @@ import {
   Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import AppText from '@/components/ui/AppText';
 import { AppHeader } from '@/components/ui/AppHeader';
 import Button from '@/components/ui/Button';
 import { Colors } from '@/constants/Colors';
@@ -66,7 +66,7 @@ export default function ProfileScreen() {
         style={[styles.chip, isSelected && styles.chipSelected]}
         onPress={() => setGender(value)}
         activeOpacity={0.7}>
-        <Text style={[styles.chipText, isSelected && styles.chipTextSelected]}>{label}</Text>
+        <AppText style={[styles.chipText, isSelected && styles.chipTextSelected]}>{label}</AppText>
       </TouchableOpacity>
     );
   };
@@ -87,7 +87,7 @@ export default function ProfileScreen() {
       <SafeAreaView style={styles.safeArea}>
         <AppHeader title="Profile" />
         <View style={styles.centerContainer}>
-          <Text style={styles.errorText}>Failed to load profile</Text>
+          <AppText style={styles.errorText}>Failed to load profile</AppText>
           <Button onPress={() => refetch()} variant="outline" style={styles.retryButton}>
             Retry
           </Button>
@@ -104,16 +104,16 @@ export default function ProfileScreen() {
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
         <View style={styles.avatarContainer}>
           <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{initial}</Text>
+            <AppText style={styles.avatarText}>{initial}</AppText>
           </View>
-          <Text style={styles.emailText}>{user.email}</Text>
+          <AppText style={styles.emailText}>{user.email}</AppText>
         </View>
 
         <View style={styles.formSection}>
-          <Text style={styles.sectionTitle}>Personal Details</Text>
+          <AppText style={styles.sectionTitle}>Personal Details</AppText>
 
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>Age</Text>
+            <AppText style={styles.label}>Age</AppText>
             <TextInput
               style={styles.input}
               value={age}
@@ -126,7 +126,7 @@ export default function ProfileScreen() {
 
           <View style={styles.row}>
             <View style={[styles.inputGroup, { flex: 1, marginRight: Spacing.sm }]}>
-              <Text style={styles.label}>Height (cm)</Text>
+              <AppText style={styles.label}>Height (cm)</AppText>
               <TextInput
                 style={styles.input}
                 value={height}
@@ -138,7 +138,7 @@ export default function ProfileScreen() {
             </View>
 
             <View style={[styles.inputGroup, { flex: 1, marginLeft: Spacing.sm }]}>
-              <Text style={styles.label}>Weight (kg)</Text>
+              <AppText style={styles.label}>Weight (kg)</AppText>
               <TextInput
                 style={styles.input}
                 value={weight}
@@ -151,7 +151,7 @@ export default function ProfileScreen() {
           </View>
 
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>Gender</Text>
+            <AppText style={styles.label}>Gender</AppText>
             <View style={styles.chipGroup}>
               {renderGenderChip('Male', 'male')}
               {renderGenderChip('Female', 'female')}
@@ -162,10 +162,10 @@ export default function ProfileScreen() {
         </View>
 
         <View style={styles.formSection}>
-          <Text style={styles.sectionTitle}>Medical History</Text>
+          <AppText style={styles.sectionTitle}>Medical History</AppText>
 
           <View style={styles.switchRow}>
-            <Text style={styles.switchLabel}>PD in family?</Text>
+            <AppText style={styles.switchLabel}>PD in family?</AppText>
             <Switch
               value={pdFamily}
               onValueChange={setPdFamily}
@@ -176,7 +176,7 @@ export default function ProfileScreen() {
 
           {pdFamily && (
             <View style={styles.switchRow}>
-              <Text style={styles.switchLabel}>PD in first-degree relative?</Text>
+              <AppText style={styles.switchLabel}>PD in first-degree relative?</AppText>
               <Switch
                 value={pdFirstDegree}
                 onValueChange={setPdFirstDegree}

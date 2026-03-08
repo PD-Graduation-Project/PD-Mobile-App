@@ -1,9 +1,10 @@
 import { useRef } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { ArrowLeft } from 'lucide-react-native';
 import { useSpiralTestStore } from '@/store/spiralTestStore';
+import AppText from '@/components/ui/AppText';
 import Button from '@/components/ui/Button';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/Colors';
@@ -30,7 +31,7 @@ export default function SpiralCamera() {
   if (!permission) {
     return (
       <View style={styles.centerContainer}>
-        <Text>Requesting camera permission...</Text>
+        <AppText>Requesting camera permission...</AppText>
       </View>
     );
   }
@@ -38,7 +39,7 @@ export default function SpiralCamera() {
   if (!permission.granted) {
     return (
       <View style={styles.centerContainer}>
-        <Text style={styles.permissionText}>We need your permission to show the camera</Text>
+        <AppText style={styles.permissionText}>We need your permission to show the camera</AppText>
         <Button variant="primary" onPress={requestPermission}>
           Grant Permission
         </Button>
@@ -58,7 +59,7 @@ export default function SpiralCamera() {
         <View style={styles.cameraGuide}>
           <View style={styles.guidanceFrame} />
           <View style={styles.guidanceTextContainer}>
-            <Text style={styles.guidanceText}>Position your drawing within the frame</Text>
+            <AppText style={styles.guidanceText}>Position your drawing within the frame</AppText>
           </View>
         </View>
 

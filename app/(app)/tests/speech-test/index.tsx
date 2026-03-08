@@ -1,6 +1,7 @@
-import { ScrollView, View, Text, StyleSheet } from 'react-native';
+import { ScrollView, View, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { Mic } from 'lucide-react-native';
+import AppText from '@/components/ui/AppText';
 import { AppHeader } from '@/components/ui/AppHeader';
 import Button from '@/components/ui/Button';
 import { InstructionCard } from '@/components/ui/InstructionCard';
@@ -34,22 +35,22 @@ export default function SpeechInstructions() {
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.needsCard}>
-          <Text style={styles.needsTitle}>What you&apos;ll need:</Text>
+          <AppText style={styles.needsTitle}>What you&apos;ll need:</AppText>
           <View style={styles.listItem}>
             <View style={styles.bullet} />
-            <Text style={styles.needsText}>A quiet location</Text>
+            <AppText style={styles.needsText}>A quiet location</AppText>
           </View>
           <View style={styles.listItem}>
             <View style={styles.bullet} />
-            <Text style={styles.needsText}>A device with a working microphone</Text>
+            <AppText style={styles.needsText}>A device with a working microphone</AppText>
           </View>
           <View style={styles.listItem}>
             <View style={styles.bullet} />
-            <Text style={styles.needsText}>Good audio quality</Text>
+            <AppText style={styles.needsText}>Good audio quality</AppText>
           </View>
         </View>
 
-        <Text style={styles.sectionTitle}>Instructions:</Text>
+        <AppText style={styles.sectionTitle}>Instructions:</AppText>
 
         <InstructionCard
           number={1}
@@ -71,14 +72,14 @@ export default function SpeechInstructions() {
 
         <View style={styles.examplePlaceholder}>
           <Mic size={48} color={Colors.text.tertiary} />
-          <Text style={styles.placeholderText}>Voice recording example</Text>
+          <AppText style={styles.placeholderText}>Voice recording example</AppText>
         </View>
 
         <View style={styles.tipCard}>
-          <Text style={styles.tipText}>
-            <Text style={styles.tipBold}>Tip:</Text> Speak naturally as you would in a normal
+          <AppText style={styles.tipText}>
+            <AppText style={styles.tipBold}>Tip:</AppText> Speak naturally as you would in a normal
             conversation. Don&apos;t worry about being perfect.
-          </Text>
+          </AppText>
         </View>
       </ScrollView>
 

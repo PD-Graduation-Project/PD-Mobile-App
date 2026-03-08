@@ -1,7 +1,6 @@
 import React, { useState, useRef, useCallback } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   FlatList,
   useWindowDimensions,
@@ -11,6 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
+import AppText from '@/components/ui/AppText';
 import {
   Activity,
   ClipboardList,
@@ -85,13 +85,13 @@ export default function OnBoarding() {
         <View style={styles.iconContainer}>
           {getIcon(item.icon as IconName, 64, Colors.primary[500])}
         </View>
-        <Text style={styles.title}>{item.title}</Text>
-        <Text style={styles.description}>{item.description}</Text>
+        <AppText style={styles.title}>{item.title}</AppText>
+        <AppText style={styles.description}>{item.description}</AppText>
         <View style={styles.bulletsContainer}>
           {item.bullets.map((bullet, i) => (
             <View key={i} style={styles.bulletItem}>
               <CheckCircle size={20} color={Colors.primary[500]} />
-              <Text style={styles.bulletText}>{bullet}</Text>
+              <AppText style={styles.bulletText}>{bullet}</AppText>
             </View>
           ))}
         </View>
@@ -144,7 +144,7 @@ export default function OnBoarding() {
       {currentStep < 3 && (
         <View style={styles.sectionContainer}>
           <TouchableOpacity style={styles.skipButton} onPress={skipWelcome}>
-            <Text style={styles.skipText}>Skip</Text>
+            <AppText style={styles.skipText}>Skip</AppText>
           </TouchableOpacity>
           <FlatList
             ref={slideRef}
@@ -194,7 +194,7 @@ export default function OnBoarding() {
               </View>
             )}
             <View style={styles.progressContainer}>
-              <Text style={styles.progressText}>Question {qIndex + 1} of 28</Text>
+              <AppText style={styles.progressText}>Question {qIndex + 1} of 28</AppText>
               <View style={styles.progressBarBg}>
                 <View style={[styles.progressBarFill, { width: `${progress}%` }]} />
               </View>
@@ -202,7 +202,7 @@ export default function OnBoarding() {
           </View>
 
           <View style={styles.questionCard}>
-            <Text style={styles.questionText}>{question.text}</Text>
+            <AppText style={styles.questionText}>{question.text}</AppText>
           </View>
 
           <View style={styles.answerButtons}>
@@ -231,11 +231,11 @@ export default function OnBoarding() {
             <View style={styles.completionIcon}>
               <CheckCircle size={80} color={Colors.green[500]} />
             </View>
-            <Text style={styles.completionTitle}>You&apos;re All Set!</Text>
-            <Text style={styles.completionText}>
+            <AppText style={styles.completionTitle}>You&apos;re All Set!</AppText>
+            <AppText style={styles.completionText}>
               Thank you for completing the questionnaire. You can now start taking tests to assess
               your risk profile.
-            </Text>
+            </AppText>
           </View>
           <View style={styles.footer}>
             <Button

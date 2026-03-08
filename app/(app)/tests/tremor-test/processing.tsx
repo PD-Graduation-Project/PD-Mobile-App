@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { Activity } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import AppText from '@/components/ui/AppText';
 import { Colors } from '@/constants/Colors';
 
 export default function TremorProcessing() {
@@ -20,10 +21,8 @@ export default function TremorProcessing() {
       <View style={styles.processIconContainer}>
         <Activity size={40} color={Colors.orange[500]} style={styles.spinningIcon} />
       </View>
-      <Text style={styles.title}>
-        Analyzing Data...
-      </Text>
-      <Text style={styles.description}>Processing tremor measurements</Text>
+      <AppText style={styles.title}>Analyzing Data...</AppText>
+      <AppText style={styles.description}>Processing tremor measurements</AppText>
     </SafeAreaView>
   );
 }
@@ -54,10 +53,13 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: Colors.text.primary,
     marginBottom: 8,
+    textAlign: 'center',
+    width: '100%',
   },
   description: {
     fontSize: 16,
     color: Colors.text.secondary,
     textAlign: 'center',
+    width: '100%',
   },
 });

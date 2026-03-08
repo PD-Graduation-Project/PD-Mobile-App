@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
-import { TouchableOpacity, StyleSheet, ViewStyle, TextStyle, Text, View } from 'react-native';
+import { TouchableOpacity, StyleSheet, ViewStyle, TextStyle, View } from 'react-native';
 import { LucideIcon } from 'lucide-react-native';
+import AppText from '@/components/ui/AppText';
 import { Colors } from '@/constants/Colors';
 import { BorderRadius, ComponentSize, Spacing } from '@/constants/Spacing';
 import { Typography } from '@/constants/Typography';
@@ -37,11 +38,23 @@ export default function Button({
   const getSizeStyles = (): ViewStyle => {
     switch (size) {
       case 'sm':
-        return { height: ComponentSize.buttonSm, paddingHorizontal: Spacing.xl };
+        return {
+          minHeight: ComponentSize.buttonSm,
+          paddingHorizontal: Spacing.xl,
+          paddingVertical: Spacing.sm,
+        };
       case 'lg':
-        return { height: ComponentSize.buttonLg, paddingHorizontal: Spacing['3xl'] };
+        return {
+          minHeight: ComponentSize.buttonLg,
+          paddingHorizontal: Spacing['3xl'],
+          paddingVertical: Spacing.md,
+        };
       default:
-        return { height: ComponentSize.buttonMd, paddingHorizontal: Spacing['2xl'] };
+        return {
+          minHeight: ComponentSize.buttonMd,
+          paddingHorizontal: Spacing['2xl'],
+          paddingVertical: Spacing.sm,
+        };
     }
   };
 
@@ -101,7 +114,7 @@ export default function Button({
       )}
 
       {typeof children === 'string' || typeof children === 'number' ? (
-        <Text style={[styles.buttonText, getTextColor(), textStyle]}>{children}</Text>
+        <AppText style={[styles.buttonText, getTextColor(), textStyle]}>{children}</AppText>
       ) : (
         children
       )}
@@ -147,6 +160,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     ...Typography.button,
+    flexShrink: 1,
   },
   primaryText: {
     color: Colors.text.inverse,

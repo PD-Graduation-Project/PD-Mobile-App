@@ -1,107 +1,101 @@
-import { useState, useEffect } from 'react';
-import { View, Text, ScrollView, StyleSheet } from 'react-native';
-import { router } from 'expo-router';
-import { Activity, Hand, MoveUp, RotateCcw } from 'lucide-react-native';
+import { useState, useMemo, useCallback } from 'react';
+import { View, StyleSheet } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { ChevronRight, CheckCircle } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import AppText from '@/components/ui/AppText';
+import Button from '@/components/ui/Button';
 import { useTestsStore } from '@/store/testsStore';
 import { Colors } from '@/constants/Colors';
+import { TREMOR_SUBTESTS, type TremorSubtest } from '@/constants/tremorSubtests';
 
 export default function TremorTesting() {
-  const [testProgress, setTestProgress] = useState(0);
-  const [currentInstruction, setCurrentInstruction] = useState('');
-  const [sensorData, setSensorData] = useState<number[]>([]);
+  const { subtestConfig: rawConfig } = useLocalSearchParams<{
+    subtestConfig?: string | string[];
+  }>();
+
+  const enabledSubtests = useMemo<TremorSubtest[]>(() => {
+    try {
+      const raw = Array.isArray(rawConfig) ? rawConfig[0] : rawConfig;
+      if (!raw) return TREMOR_SUBTESTS;
+      const config = JSON.parse(raw) as Record<string, boolean>;
+      return TREMOR_SUBTESTS.filter((s) => config[s.key] !== false);
+    } catch {
+      return TREMOR_SUBTESTS;
+    }
+  }, [rawConfig]);
+
+  const [currentIndex, setCurrentIndex] = useState(0);
   const completeTest = useTestsStore((state) => state.completeTest);
 
-  const instructions = [
-    'Hold both hands steady',
-    'Extend arms forward',
-    'Hold steady for 5 seconds',
-    'Rotate right hand clockwise',
-    'Rotate left hand counterclockwise',
-    'Return to resting position',
-  ];
+  const currentSubtest = enabledSubtests[currentIndex];
+  const totalTests = enabledSubtests.length;
+  const progress = totalTests > 0 ? ((currentIndex + 1) / totalTests) * 100 : 0;
+  const isLast = currentIndex === totalTests - 1;
 
-  useEffect(() => {
-    let currentIndex = 0;
-    setCurrentInstruction(instructions[0]);
-    setTestProgress(0); // Initially show 0% while displaying first instruction
+  const handleNext = useCallback(() => {
+    if (isLast) {
+      completeTest('tremor-test', {});
+      router.replace('/tests/tremor-test/processing');
+    } else {
+      setCurrentIndex((prev) => prev + 1);
+    }
+  }, [completeTest, isLast]);
 
-    const testInterval = setInterval(() => {
-      // Generate random sensor data
-      setSensorData((prev) => [...prev.slice(-30), Math.random() * 100]);
+  if (!currentSubtest) {
+    return null;
+  }
 
-      // Update progress to reflect that we're completing the current instruction
-      const progress = ((currentIndex + 1) / instructions.length) * 100;
-      setTestProgress(progress);
-
-      currentIndex++;
-      if (currentIndex < instructions.length) {
-        setCurrentInstruction(instructions[currentIndex]);
-      } else {
-        // All instructions completed, ensure progress is 100%
-        setTestProgress(100);
-        clearInterval(testInterval);
-        // Complete the test with mock data
-        completeTest('tremor-test', {});
-        setTimeout(() => {
-          router.replace('/tests/tremor-test/complete');
-        }, 500);
-      }
-    }, 3000);
-
-    return () => clearInterval(testInterval);
-  }, [completeTest]);
-
-  const getInstructionIcon = () => {
-    if (currentInstruction.includes('steady')) return <Hand size={40} color={Colors.surface} />;
-    if (currentInstruction.includes('forward')) return <MoveUp size={40} color={Colors.surface} />;
-    if (currentInstruction.includes('Rotate'))
-      return <RotateCcw size={40} color={Colors.surface} />;
-    return <Activity size={40} color={Colors.surface} />;
-  };
+  const Icon = currentSubtest.icon;
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.headerText}>Test in Progress</Text>
-        <Text style={styles.headerText}>{Math.round(testProgress)}%</Text>
+        <AppText style={styles.headerText}>
+          Test {currentIndex + 1} of {totalTests}
+        </AppText>
+        <AppText style={styles.headerText}>{Math.round(progress)}%</AppText>
       </View>
 
       <View style={styles.progressBarContainer}>
         <View style={styles.progressBar}>
-          <View style={[styles.progressFill, { width: `${testProgress}%` }]} />
+          <View style={[styles.progressFill, { width: `${progress}%` }]} />
         </View>
       </View>
 
       <View style={styles.content}>
-        {/* Current Instruction */}
         <View style={styles.instructionCard}>
-          <View style={styles.instructionIconContainer}>{getInstructionIcon()}</View>
-          <Text style={styles.instructionText}>{currentInstruction}</Text>
+          <View style={styles.instructionIconContainer}>
+            <Icon size={48} color={Colors.surface} />
+          </View>
+          <AppText style={styles.subtestName}>{currentSubtest.name}</AppText>
+          <AppText style={styles.subtestDescription}>{currentSubtest.description}</AppText>
         </View>
 
-        {/* Live Sensor Data Visualization */}
-        <View style={styles.sensorCard}>
-          <Text style={styles.sensorTitle}>Tremor Measurement</Text>
-          <View style={styles.waveformContainer}>
-            {Array.from({ length: 40 }).map((_, i) => {
-              const height = sensorData[i] || Math.random() * 80 + 20;
-              return <View key={i} style={[styles.waveformBar, { height: `${height}%` }]} />;
-            })}
-          </View>
-          <View style={styles.sensorStatus}>
-            <View style={styles.sensorDot} />
-            <Text style={styles.sensorStatusText}>Sensors Active</Text>
-          </View>
+        <View style={styles.statusCard}>
+          <View style={styles.statusDot} />
+          <AppText style={styles.statusText}>ESP32 sensors recording...</AppText>
+        </View>
+
+        <View style={styles.completedList}>
+          {enabledSubtests.slice(0, currentIndex).map((subtest) => {
+            return (
+              <View key={subtest.key} style={styles.completedItem}>
+                <CheckCircle size={16} color="rgba(255, 255, 255, 0.6)" />
+                <AppText style={styles.completedText}>{subtest.name}</AppText>
+              </View>
+            );
+          })}
         </View>
       </View>
 
       <View style={styles.footer}>
-        <View style={styles.instructionFooter}>
-          <Text style={styles.instructionFooterText}>
-            Follow the instructions and hold positions as steady as possible
-          </Text>
-        </View>
+        <Button onPress={handleNext} style={styles.nextButton}>
+          <AppText style={styles.nextButtonText}>
+            {isLast ? 'Finish All Tests' : 'Next Test'}
+          </AppText>
+          <ChevronRight size={20} color={Colors.orange[800]} />
+        </Button>
       </View>
     </SafeAreaView>
   );
@@ -143,92 +137,87 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 24,
     paddingVertical: 24,
-    alignItems: 'center',
     justifyContent: 'center',
+    alignItems: 'center',
   },
   instructionCard: {
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    backdropFilter: 'blur(10px)',
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
     borderRadius: 24,
     padding: 32,
     alignItems: 'center',
-    marginBottom: 32,
     width: '100%',
+    marginBottom: 24,
   },
   instructionIconContainer: {
-    width: 80,
-    height: 80,
+    width: 96,
+    height: 96,
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    borderRadius: 40,
+    borderRadius: 48,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 16,
+    marginBottom: 20,
   },
-  instructionText: {
-    fontSize: 20,
-    fontWeight: '500',
-    color: Colors.surface,
-    textAlign: 'center',
-  },
-  sensorCard: {
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    backdropFilter: 'blur(10px)',
-    borderRadius: 16,
-    padding: 16,
-    width: '100%',
-  },
-  sensorTitle: {
-    fontSize: 14,
+  subtestName: {
+    fontSize: 22,
     fontWeight: '600',
     color: Colors.surface,
     textAlign: 'center',
-    marginBottom: 12,
-  },
-  waveformContainer: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'center',
-    gap: 2,
-    height: 96,
     marginBottom: 8,
   },
-  waveformBar: {
-    flex: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.7)',
-    borderRadius: 2,
-    maxHeight: '100%',
+  subtestDescription: {
+    fontSize: 15,
+    color: 'rgba(255, 255, 255, 0.85)',
+    textAlign: 'center',
+    lineHeight: 22,
   },
-  sensorStatus: {
+  statusCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    marginBottom: 24,
+  },
+  statusDot: {
+    width: 10,
+    height: 10,
+    backgroundColor: Colors.green[400],
+    borderRadius: 5,
+  },
+  statusText: {
+    fontSize: 14,
+    color: 'rgba(255, 255, 255, 0.8)',
+  },
+  completedList: {
+    width: '100%',
     gap: 6,
   },
-  sensorDot: {
-    width: 8,
-    height: 8,
-    backgroundColor: Colors.green[400],
-    borderRadius: 4,
+  completedItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
-  sensorStatusText: {
-    fontSize: 12,
-    color: 'rgba(255, 255, 255, 0.8)',
+  completedText: {
+    fontSize: 13,
+    color: 'rgba(255, 255, 255, 0.5)',
   },
   footer: {
     paddingHorizontal: 24,
     paddingVertical: 16,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
   },
-  instructionFooter: {
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    backdropFilter: 'blur(10px)',
-    borderRadius: 16,
-    padding: 16,
+  nextButton: {
+    backgroundColor: Colors.surface,
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
   },
-  instructionFooterText: {
-    fontSize: 14,
-    color: Colors.surface,
-    textAlign: 'center',
+  nextButtonText: {
+    color: Colors.orange[800],
+    fontSize: 16,
+    fontWeight: '600',
+    flexShrink: 0,
   },
 });

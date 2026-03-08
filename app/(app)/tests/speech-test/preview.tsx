@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ScrollView, View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { ScrollView, View, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useAudioPlayer, useAudioPlayerStatus, setAudioModeAsync } from 'expo-audio';
 import { CheckCircle, Pause, Play, RotateCcw } from 'lucide-react-native';
+import AppText from '@/components/ui/AppText';
 import { AppHeader } from '@/components/ui/AppHeader';
 import Button from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
@@ -106,15 +107,15 @@ export default function SpeechPlayback() {
       <ScrollView style={styles.content}>
         <View style={styles.previewContainer}>
           <CheckCircle size={64} color={Colors.green[500]} />
-          <Text style={styles.previewText}>Recording completed successfully</Text>
-          <Text style={styles.durationText}>
+          <AppText style={styles.previewText}>Recording completed successfully</AppText>
+          <AppText style={styles.durationText}>
             Duration: {Math.floor(recordingDuration / 60)}:
             {String(recordingDuration % 60).padStart(2, '0')}
-          </Text>
+          </AppText>
         </View>
 
         <View style={styles.playbackCard}>
-          <Text style={styles.playbackTitle}>Playback Recording</Text>
+          <AppText style={styles.playbackTitle}>Playback Recording</AppText>
           <View style={styles.waveformContainer}>
             {waveformData.length > 0
               ? waveformData.map((level, i) => {
@@ -137,46 +138,46 @@ export default function SpeechPlayback() {
                   <View key={i} style={[styles.waveformBar, styles.waveformBarPlaceholder]} />
                 ))}
           </View>
-          <Text style={styles.playbackProgressText}>
+          <AppText style={styles.playbackProgressText}>
             {Math.floor(elapsedSeconds / 60)}:{String(elapsedSeconds % 60).padStart(2, '0')} /{' '}
             {Math.floor(recordingDuration / 60)}:{String(recordingDuration % 60).padStart(2, '0')}
-          </Text>
+          </AppText>
           <Button onPress={handlePlayPause} style={styles.playButton}>
             {isPlaying ? (
               <Pause size={20} color={Colors.surface} style={styles.buttonIcon} />
             ) : (
               <Play size={20} color={Colors.surface} style={styles.buttonIcon} />
             )}
-            <Text style={styles.playButtonText}>
+            <AppText style={styles.playButtonText}>
               {isPlaying ? 'Pause Recording' : 'Play Recording'}
-            </Text>
+            </AppText>
           </Button>
         </View>
 
         <View style={styles.checklistCard}>
-          <Text style={styles.checklistTitle}>Check your recording:</Text>
+          <AppText style={styles.checklistTitle}>Check your recording:</AppText>
           <View style={styles.checklistItem}>
             <CheckCircle size={16} color={Colors.primary[600]} />
-            <Text style={styles.checklistText}>Audio is clear and audible</Text>
+            <AppText style={styles.checklistText}>Audio is clear and audible</AppText>
           </View>
           <View style={styles.checklistItem}>
             <CheckCircle size={16} color={Colors.primary[600]} />
-            <Text style={styles.checklistText}>Background noise is minimal</Text>
+            <AppText style={styles.checklistText}>Background noise is minimal</AppText>
           </View>
           <View style={styles.checklistItem}>
             <CheckCircle size={16} color={Colors.primary[600]} />
-            <Text style={styles.checklistText}>Speech is spoken clearly</Text>
+            <AppText style={styles.checklistText}>Speech is spoken clearly</AppText>
           </View>
         </View>
       </ScrollView>
 
       <View style={styles.footer}>
         <Button variant="primary" onPress={handleUpload} style={styles.uploadButton}>
-          <Text style={styles.buttonText}>Upload Recording</Text>
+          <AppText style={styles.buttonText}>Upload Recording</AppText>
         </Button>
         <TouchableOpacity onPress={handleRetake} style={styles.secondaryButton}>
           <RotateCcw size={20} color={Colors.neutral[700]} style={{ marginRight: 8 }} />
-          <Text style={styles.secondaryButtonText}>Record Again</Text>
+          <AppText style={styles.secondaryButtonText}>Record Again</AppText>
         </TouchableOpacity>
       </View>
     </Container>
@@ -257,6 +258,7 @@ const styles = StyleSheet.create({
     color: Colors.surface,
     fontSize: 16,
     fontWeight: '600',
+    flexShrink: 0,
   },
   buttonIcon: {
     marginRight: 8,
@@ -301,6 +303,7 @@ const styles = StyleSheet.create({
     color: Colors.surface,
     fontSize: 16,
     fontWeight: '600',
+    flexShrink: 0,
   },
   secondaryButton: {
     height: 48,
@@ -315,5 +318,6 @@ const styles = StyleSheet.create({
     color: Colors.neutral[700],
     fontSize: 16,
     fontWeight: '600',
+    flexShrink: 0,
   },
 });

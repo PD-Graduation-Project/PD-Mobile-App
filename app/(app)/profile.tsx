@@ -89,7 +89,7 @@ export default function ProfileScreen() {
         <View style={styles.centerContainer}>
           <AppText style={styles.errorText}>Failed to load profile</AppText>
           <Button onPress={() => refetch()} variant="outline" style={styles.retryButton}>
-            Retry
+            <AppText>Retry</AppText>
           </Button>
         </View>
       </SafeAreaView>
@@ -188,7 +188,7 @@ export default function ProfileScreen() {
         </View>
 
         <Button onPress={handleSave} loading={updateUser.isPending} style={styles.saveButton}>
-          Save Changes
+          <AppText>Save Changes</AppText>
         </Button>
       </ScrollView>
     </SafeAreaView>

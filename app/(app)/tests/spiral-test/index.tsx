@@ -89,7 +89,7 @@ export default function SpiralInstructions() {
 
       <View style={styles.footer}>
         <Button variant="primary" onPress={handleStart}>
-          I&apos;m Ready - Open Camera
+          <AppText>I&apos;m Ready - Open Camera</AppText>
         </Button>
       </View>
     </Container>

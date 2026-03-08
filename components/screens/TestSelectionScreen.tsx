@@ -100,7 +100,7 @@ const TestSelectionScreen = ({ onBack, onStartTest, onViewResults }: TestSelecti
             onPress={onViewResults}
             icon={ChevronRight}
             iconPosition="right">
-            View Results
+            <AppText>View Results</AppText>
           </Button>
         ) : (
           <View style={styles.infoCard}>

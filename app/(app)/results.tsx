@@ -127,7 +127,7 @@ export default function ResultsScreen() {
           <AppText style={styles.errorTitle}>Something went wrong</AppText>
           <AppText style={styles.errorSubtitle}>Unable to load data. Please try again.</AppText>
           <Button onPress={() => refetch()} style={styles.retryButton}>
-            Retry
+            <AppText>Retry</AppText>
           </Button>
         </View>
       </Container>
@@ -145,7 +145,7 @@ export default function ResultsScreen() {
             Complete your first test to see your analysis and risk assessment.
           </AppText>
           <Button onPress={handleNewTest} style={styles.retryButton}>
-            Take New Test
+            <AppText>Take New Test</AppText>
           </Button>
         </View>
       </Container>

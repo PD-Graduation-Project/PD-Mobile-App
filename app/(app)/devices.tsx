@@ -101,7 +101,7 @@ export default function DevicesScreen() {
           iconPosition="left"
           loading={unpairDevice.isPending && unpairDevice.variables === device.device_id}
           style={styles.unpairButton}>
-          Unpair
+          <AppText>Unpair</AppText>
         </Button>
       </View>
     );
@@ -123,7 +123,7 @@ export default function DevicesScreen() {
             <View style={styles.centerContainer}>
               <AppText style={styles.errorText}>Failed to load devices</AppText>
               <Button onPress={() => refetch()} variant="outline" size="sm">
-                Retry
+                <AppText>Retry</AppText>
               </Button>
             </View>
           ) : devices.length === 0 ? (
@@ -164,7 +164,7 @@ export default function DevicesScreen() {
             </View>
 
             <Button onPress={handlePair} loading={pairDevice.isPending} style={styles.pairButton}>
-              Pair Device
+              <AppText>Pair Device</AppText>
             </Button>
           </View>
         </View>

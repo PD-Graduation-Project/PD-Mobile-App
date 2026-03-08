@@ -211,14 +211,14 @@ export default function OnBoarding() {
               onPress={() => handleAnswer(true)}
               style={styles.answerButton}
               textStyle={styles.answerButtonText}>
-              Yes
+              <AppText>Yes</AppText>
             </Button>
             <Button
               variant="outline"
               onPress={() => handleAnswer(false)}
               style={styles.answerButton}
               textStyle={styles.answerButtonText}>
-              No
+              <AppText>No</AppText>
             </Button>
           </View>
         </View>
@@ -242,7 +242,7 @@ export default function OnBoarding() {
               onPress={handleComplete}
               style={styles.fullWidthButton}
               loading={submitMutation.isPending}>
-              Get Started
+              <AppText>Get Started</AppText>
             </Button>
           </View>
         </View>

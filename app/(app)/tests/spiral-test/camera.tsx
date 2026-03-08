@@ -41,7 +41,7 @@ export default function SpiralCamera() {
       <View style={styles.centerContainer}>
         <AppText style={styles.permissionText}>We need your permission to show the camera</AppText>
         <Button variant="primary" onPress={requestPermission}>
-          Grant Permission
+          <AppText>Grant Permission</AppText>
         </Button>
       </View>
     );
@@ -49,7 +49,8 @@ export default function SpiralCamera() {
 
   return (
     <SafeAreaView style={styles.cameraContainer}>
-      <CameraView style={styles.camera} facing="back" ref={cameraRef}>
+      <CameraView style={styles.camera} facing="back" ref={cameraRef} />
+      <View style={styles.overlay}>
         <View style={styles.cameraHeader}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
             <ArrowLeft size={24} color={Colors.surface} />
@@ -68,7 +69,7 @@ export default function SpiralCamera() {
             <View style={styles.captureButtonInner} />
           </TouchableOpacity>
         </View>
-      </CameraView>
+      </View>
     </SafeAreaView>
   );
 }
@@ -93,6 +94,9 @@ const styles = StyleSheet.create({
   },
   camera: {
     flex: 1,
+  },
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
   },
   cameraHeader: {
     paddingHorizontal: 24,

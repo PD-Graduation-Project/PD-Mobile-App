@@ -85,7 +85,7 @@ export default function SpeechInstructions() {
 
       <View style={styles.footer}>
         <Button variant="danger" onPress={handleStart}>
-          Start Recording
+          <AppText>Start Recording</AppText>
         </Button>
       </View>
     </Container>

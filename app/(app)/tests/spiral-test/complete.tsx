@@ -39,7 +39,7 @@ export default function SpiralComplete() {
       </AppText>
       <View style={styles.footer}>
         <Button variant="primary" onPress={handleComplete}>
-          Back to Tests
+          <AppText>Back to Tests</AppText>
         </Button>
       </View>
     </SafeAreaView>

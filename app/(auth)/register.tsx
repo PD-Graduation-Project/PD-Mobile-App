@@ -139,7 +139,7 @@ export default function RegisterScreen() {
               loading={loading}
               disabled={loading}
               style={styles.registerButton}>
-              Create Account
+              <AppText>Create Account</AppText>
             </Button>
 
             <View style={styles.footer}>

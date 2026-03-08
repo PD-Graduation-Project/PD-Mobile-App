@@ -214,7 +214,7 @@ export default function HistoryScreen() {
           <AppText style={styles.errorTitle}>Something went wrong</AppText>
           <AppText style={styles.errorSubtitle}>Unable to load data. Please try again.</AppText>
           <Button onPress={() => refetch()} style={styles.retryButton}>
-            Retry
+            <AppText>Retry</AppText>
           </Button>
         </View>
       </Container>

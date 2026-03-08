@@ -106,7 +106,7 @@ export default function LoginScreen() {
               loading={loading}
               disabled={loading}
               style={styles.loginButton}>
-              Sign In
+              <AppText>Sign In</AppText>
             </Button>
 
             <View style={styles.footer}>

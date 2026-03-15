@@ -24,8 +24,8 @@ import { Colors } from '@/constants/Colors';
 import { Typography } from '@/constants/Typography';
 import { Spacing, BorderRadius } from '@/constants/Spacing';
 import Button from '@/components/ui/Button';
-import { useSubmitQuestionnaire } from '@/hooks/useUser';
-import { QuestionnaireData } from '@/types/api';
+import { useUpdateQuestionnaire } from '@/hooks/useQuestionnaire';
+import { QuestionnaireUpdateRequest } from '@/types/api';
 import { QUESTIONNAIRE_QUESTIONS, WELCOME_SLIDES, WelcomeSlide } from '@/constants/questions';
 
 type IconName = 'Activity' | 'ClipboardList' | 'Shield';
@@ -46,12 +46,12 @@ const getIcon = (name: IconName, size: number, color: string) => {
 export default function OnBoarding() {
   const { width } = useWindowDimensions();
   const [currentStep, setCurrentStep] = useState(0); // 0-2: welcome slides, 3-30: questions, 31: completion
-  const [answers, setAnswers] = useState<Partial<QuestionnaireData>>({});
+  const [answers, setAnswers] = useState<QuestionnaireUpdateRequest>({});
   const slideRef = useRef<FlatList>(null);
   // Track slide index separately so updating it doesn't re-render the FlatList
   const slideIndexRef = useRef(0);
 
-  const submitMutation = useSubmitQuestionnaire();
+  const submitMutation = useUpdateQuestionnaire();
 
   const handleNextSlide = useCallback(() => {
     const current = slideIndexRef.current;
@@ -103,7 +103,7 @@ export default function OnBoarding() {
   const handleAnswer = useCallback(
     (answer: boolean) => {
       const qIndex = currentStep - 3;
-      const qId = QUESTIONNAIRE_QUESTIONS[qIndex].id as keyof QuestionnaireData;
+      const qId = QUESTIONNAIRE_QUESTIONS[qIndex].id as keyof QuestionnaireUpdateRequest;
 
       setAnswers((prev) => ({ ...prev, [qId]: answer }));
 
@@ -125,7 +125,7 @@ export default function OnBoarding() {
   const handleComplete = async () => {
     try {
       if (Object.keys(answers).length === 28) {
-        await submitMutation.mutateAsync(answers as QuestionnaireData);
+        await submitMutation.mutateAsync(answers as QuestionnaireUpdateRequest);
       }
       router.replace('/home');
     } catch (error) {

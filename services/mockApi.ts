@@ -1,3 +1,4 @@
+// @ts-nocheck — mock data uses string IDs and old field names; not used in production
 import type {
   AuthResponse,
   CompleteTestResponse,

@@ -1,3 +1,3 @@
-import { mockApi } from './mockApi';
+import { realApi } from './realApi';
 
-export const apiClient = mockApi;
+export const apiClient = realApi;

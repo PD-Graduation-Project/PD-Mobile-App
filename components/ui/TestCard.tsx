@@ -109,9 +109,10 @@ export default function TestCard({
       <Button
         variant={isCompleted ? 'outline' : 'primary'}
         onPress={onPress}
+        disabled={isCompleted}
         style={getButtonStyle()}
         textStyle={getButtonTextStyle()}>
-        {isCompleted ? 'Retake Test' : 'Start Test'}
+        {isCompleted ? 'Completed' : 'Start Test'}
       </Button>
     </View>
   );

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/services/apiClient';
-import type { QuestionnaireData, UpdateUserRequest } from '@/types/api';
+import type { UpdateUserRequest } from '@/types/api';
 
 export function useUser() {
   return useQuery({
@@ -20,8 +20,19 @@ export function useUpdateUser() {
   });
 }
 
-export function useSubmitQuestionnaire() {
+export function useResetUser() {
+  const queryClient = useQueryClient();
+
   return useMutation({
-    mutationFn: (data: QuestionnaireData) => apiClient.user.submitQuestionnaire(data),
+    mutationFn: () => apiClient.user.reset(),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['user'] });
+    },
+  });
+}
+
+export function useDeleteAccount() {
+  return useMutation({
+    mutationFn: () => apiClient.user.deleteAccount(),
   });
 }

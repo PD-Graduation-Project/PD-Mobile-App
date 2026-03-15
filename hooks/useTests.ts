@@ -1,6 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/services/apiClient';
-import type { CreateTestRequest, TestListParams, TremorUploadRequest } from '@/types/api';
+import type {
+  CreateTestRequest,
+  GroupListParams,
+  TestListParams,
+  TremorUploadRequest,
+} from '@/types/api';
 
 export function useTests(params?: TestListParams) {
   return useQuery({
@@ -9,11 +14,28 @@ export function useTests(params?: TestListParams) {
   });
 }
 
-export function useTest(testId: string) {
+export function useTest(testId: number | string) {
   return useQuery({
     queryKey: ['tests', testId] as const,
     queryFn: () => apiClient.tests.get(testId),
     enabled: Boolean(testId),
+  });
+}
+
+export function useGroups(params?: GroupListParams, refetchInterval?: number) {
+  return useQuery({
+    queryKey: ['groups', params] as const,
+    queryFn: () => apiClient.groups.list(params),
+    refetchInterval,
+  });
+}
+
+export function useGroup(groupId: number | string | null | undefined, refetchInterval?: number) {
+  return useQuery({
+    queryKey: ['groups', groupId] as const,
+    queryFn: () => apiClient.groups.get(groupId!),
+    enabled: groupId != null,
+    refetchInterval,
   });
 }
 
@@ -28,22 +50,51 @@ export function useCreateTest() {
   });
 }
 
-export function useUploadFile() {
+export function useUploadTremorData() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ testId, file }: { testId: string; file: FormData }) =>
-      apiClient.tests.uploadFile(testId, file),
+    mutationFn: ({ testId, data }: { testId: number | string; data: TremorUploadRequest }) =>
+      apiClient.tests.uploadTremorData(testId, data),
     onSuccess: async (_data, variables) => {
       await queryClient.invalidateQueries({ queryKey: ['tests', variables.testId] });
     },
   });
 }
 
-export function useUploadTremorData() {
+export function useUploadTremorFile() {
+  const queryClient = useQueryClient();
+
   return useMutation({
-    mutationFn: ({ testId, data }: { testId: string; data: TremorUploadRequest }) =>
-      apiClient.tests.uploadTremorData(testId, data),
+    mutationFn: ({ testId, file }: { testId: number | string; file: FormData }) =>
+      apiClient.tests.uploadTremorFile(testId, file),
+    onSuccess: async (_data, variables) => {
+      await queryClient.invalidateQueries({ queryKey: ['tests', variables.testId] });
+    },
+  });
+}
+
+export function useUploadDrawings() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ testId, form }: { testId: number | string; form: FormData }) =>
+      apiClient.tests.uploadDrawings(testId, form),
+    onSuccess: async (_data, variables) => {
+      await queryClient.invalidateQueries({ queryKey: ['tests', variables.testId] });
+    },
+  });
+}
+
+export function useUploadVoice() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ testId, form }: { testId: number | string; form: FormData }) =>
+      apiClient.tests.uploadVoice(testId, form),
+    onSuccess: async (_data, variables) => {
+      await queryClient.invalidateQueries({ queryKey: ['tests', variables.testId] });
+    },
   });
 }
 
@@ -51,20 +102,12 @@ export function useCompleteTest() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (testId: string) => apiClient.tests.complete(testId),
+    mutationFn: (testId: number | string) => apiClient.tests.complete(testId),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['tests'] });
-    },
-  });
-}
-
-export function useDeleteTest() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (testId: string) => apiClient.tests.delete(testId),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['tests'] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['tests'] }),
+        queryClient.invalidateQueries({ queryKey: ['groups'] }),
+      ]);
     },
   });
 }

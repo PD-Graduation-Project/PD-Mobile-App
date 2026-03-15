@@ -1,6 +1,5 @@
 import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useActiveGroupStore } from './activeGroupStore';
 
 export type TestStatus = 'not-started' | 'in-progress' | 'completed';
 
@@ -66,152 +65,138 @@ const initialTests: Record<string, TestResult> = {
 
 const initialTestHistory: TestHistoryItem[] = [];
 
-export const useTestsStore = create<TestsState>()(
-  persist(
-    (set, get) => ({
-      tests: initialTests,
-      testHistory: initialTestHistory,
+export const useTestsStore = create<TestsState>()((set, get) => ({
+  tests: initialTests,
+  testHistory: initialTestHistory,
 
-      // Getters
-      getTestStatus: (testId) => {
-        return get().tests[testId]?.status || 'not-started';
+  // Getters
+  getTestStatus: (testId) => {
+    return get().tests[testId]?.status || 'not-started';
+  },
+
+  getTestResult: (testId) => {
+    return get().tests[testId];
+  },
+
+  getCompletedCount: () => {
+    return Object.values(get().tests).filter((test) => test.status === 'completed').length;
+  },
+
+  getTotalCount: () => {
+    return Object.keys(get().tests).length;
+  },
+
+  getProgress: () => {
+    const completed = get().getCompletedCount();
+    const total = get().getTotalCount();
+    return total > 0 ? completed / total : 0;
+  },
+
+  areAllTestsCompleted: () => {
+    return Object.values(get().tests).every((test) => test.status === 'completed');
+  },
+
+  getTestHistory: () => {
+    return get().testHistory;
+  },
+
+  // Actions
+  startTest: (testId) => {
+    set((state) => ({
+      tests: {
+        ...state.tests,
+        [testId]: {
+          ...state.tests[testId],
+          status: 'in-progress',
+        },
       },
+    }));
+  },
 
-      getTestResult: (testId) => {
-        return get().tests[testId];
-      },
+  completeTest: (testId, data = {}) => {
+    set((state) => {
+      const updatedTests: Record<string, TestResult> = {
+        ...state.tests,
+        [testId]: {
+          ...state.tests[testId],
+          ...data,
+          status: 'completed' as TestStatus,
+          completedAt: new Date().toISOString(),
+        },
+      };
 
-      getCompletedCount: () => {
-        return Object.values(get().tests).filter((test) => test.status === 'completed').length;
-      },
+      // Check if all tests are now completed
+      const allCompleted = Object.values(updatedTests).every((test) => test.status === 'completed');
 
-      getTotalCount: () => {
-        return Object.keys(get().tests).length;
-      },
+      // If all tests are now completed, add to history
+      if (allCompleted) {
+        const spiralScore = updatedTests['spiral-test']?.score || 0;
+        const speechScore = updatedTests['speech-test']?.score || 0;
+        const tremorScore = updatedTests['tremor-test']?.score || 0;
 
-      getProgress: () => {
-        const completed = get().getCompletedCount();
-        const total = get().getTotalCount();
-        return total > 0 ? completed / total : 0;
-      },
+        const overallScore = Math.round((spiralScore + speechScore + tremorScore) / 3);
 
-      areAllTestsCompleted: () => {
-        return Object.values(get().tests).every((test) => test.status === 'completed');
-      },
+        let riskLevel: 'Low' | 'Medium' | 'High' = 'Low';
+        if (overallScore < 70) {
+          riskLevel = 'High';
+        } else if (overallScore < 85) {
+          riskLevel = 'Medium';
+        }
 
-      getTestHistory: () => {
-        return get().testHistory;
-      },
-
-      // Actions
-      startTest: (testId) => {
-        set((state) => ({
-          tests: {
-            ...state.tests,
-            [testId]: {
-              ...state.tests[testId],
-              status: 'in-progress',
+        const newHistory = [
+          {
+            id: `test-${Date.now()}`,
+            date: new Date().toLocaleDateString('en-US', {
+              month: 'long',
+              day: 'numeric',
+              year: 'numeric',
+            }),
+            risk: riskLevel,
+            score: overallScore,
+            details: {
+              spiral: spiralScore,
+              voice: speechScore,
+              tremor: tremorScore,
             },
           },
-        }));
+          ...state.testHistory,
+        ];
+
+        return {
+          tests: updatedTests,
+          testHistory: newHistory,
+        };
+      }
+
+      return { tests: updatedTests };
+    });
+  },
+
+  resetTest: (testId) => {
+    set((state) => ({
+      tests: {
+        ...state.tests,
+        [testId]: {
+          id: testId,
+          status: 'not-started',
+        },
       },
+    }));
+  },
 
-      completeTest: (testId, data = {}) => {
-        set((state) => {
-          const updatedTests: Record<string, TestResult> = {
-            ...state.tests,
-            [testId]: {
-              ...state.tests[testId],
-              ...data,
-              status: 'completed' as TestStatus,
-              completedAt: new Date().toISOString(),
-            },
-          };
+  resetAllTests: () => {
+    set({ tests: initialTests });
+    useActiveGroupStore.getState().clearGroup();
+  },
 
-          // Check if all tests are now completed
-          const allCompleted = Object.values(updatedTests).every(
-            (test) => test.status === 'completed'
-          );
+  addTestResultToHistory: (result) => {
+    set((state) => {
+      const newHistory = [result, ...state.testHistory];
+      return { testHistory: newHistory };
+    });
+  },
 
-          // If all tests are now completed, add to history
-          if (allCompleted) {
-            // Calculate overall scores from all test results
-            const spiralScore = updatedTests['spiral-test']?.score || 0;
-            const speechScore = updatedTests['speech-test']?.score || 0;
-            const tremorScore = updatedTests['tremor-test']?.score || 0;
-
-            // Calculate overall score (this is a placeholder algorithm)
-            const overallScore = Math.round((spiralScore + speechScore + tremorScore) / 3);
-
-            // Determine risk level based on score (placeholder algorithm)
-            let riskLevel: 'Low' | 'Medium' | 'High' = 'Low';
-            if (overallScore < 70) {
-              riskLevel = 'High';
-            } else if (overallScore < 85) {
-              riskLevel = 'Medium';
-            }
-
-            // Add to test history
-            const newHistory = [
-              {
-                id: `test-${Date.now()}`, // Generate unique ID
-                date: new Date().toLocaleDateString('en-US', {
-                  month: 'long',
-                  day: 'numeric',
-                  year: 'numeric',
-                }),
-                risk: riskLevel,
-                score: overallScore,
-                details: {
-                  spiral: spiralScore,
-                  voice: speechScore,
-                  tremor: tremorScore,
-                },
-              },
-              ...state.testHistory,
-            ]; // Add new result to the beginning of the history array
-
-            return {
-              tests: updatedTests,
-              testHistory: newHistory,
-            };
-          }
-
-          return { tests: updatedTests };
-        });
-      },
-
-      resetTest: (testId) => {
-        set((state) => ({
-          tests: {
-            ...state.tests,
-            [testId]: {
-              id: testId,
-              status: 'not-started',
-            },
-          },
-        }));
-      },
-
-      resetAllTests: () => {
-        set({ tests: initialTests });
-      },
-
-      addTestResultToHistory: (result) => {
-        set((state) => {
-          // Add the new result to the beginning of the history array
-          const newHistory = [result, ...state.testHistory];
-          return { testHistory: newHistory };
-        });
-      },
-
-      clearTestHistory: () => {
-        set({ testHistory: [] });
-      },
-    }),
-    {
-      name: 'tests-storage',
-      storage: createJSONStorage(() => AsyncStorage),
-    }
-  )
-);
+  clearTestHistory: () => {
+    set({ testHistory: [] });
+  },
+}));

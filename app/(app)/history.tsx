@@ -1,27 +1,27 @@
 import { useMemo } from 'react';
-import { View, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
+import {
+  View,
+  ScrollView,
+  RefreshControl,
+  TouchableOpacity,
+  StyleSheet,
+  ActivityIndicator,
+} from 'react-native';
+
 import { router } from 'expo-router';
 import { TrendingDown, Calendar, ChevronRight, AlertCircle } from 'lucide-react-native';
 import AppText from '@/components/ui/AppText';
 import { AppHeader } from '@/components/ui/AppHeader';
 import Button from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
-import { useTests } from '@/hooks/useTests';
+import { useGroups } from '@/hooks/useTests';
 import { useUser } from '@/hooks/useUser';
 import { Colors } from '@/constants/Colors';
 import { Spacing } from '@/constants/Spacing';
 import { Typography } from '@/constants/Typography';
-import type { TestSession } from '@/types/api';
+import type { TestGroup } from '@/types/api';
 
 type RiskLevel = 'Low' | 'Medium' | 'High';
-
-type HistoryItem = {
-  id: string;
-  date: string;
-  risk: RiskLevel;
-  score: number;
-  timestamp: number;
-};
 
 const getRiskFromScore = (score: number): RiskLevel => {
   if (score >= 85) return 'Low';
@@ -35,86 +35,45 @@ const getRiskColor = (risk: RiskLevel) => {
   return Colors.risk.high;
 };
 
-const toDateKey = (value: string) => {
-  const date = new Date(value);
-  const year = date.getUTCFullYear();
-  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
-  const day = String(date.getUTCDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+/** Returns the display score (0–100) for a group, or null if no scores are available. */
+const groupScore = (group: TestGroup): number | null => {
+  if (group.overall_score != null) return Math.round(group.overall_score * 100);
+  const scores = group.tests.map((t) => t.ml_score).filter((s): s is number => s != null);
+  if (scores.length === 0) return null;
+  return Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 100);
 };
 
-const getDisplayDate = (dateKey: string) => {
-  const [year, month, day] = dateKey.split('-').map(Number);
-  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('en-US', {
+const getDisplayDate = (isoDate: string) =>
+  new Date(isoDate).toLocaleDateString('en-US', {
     month: 'long',
     day: 'numeric',
     year: 'numeric',
   });
-};
 
-const calculateTrend = (completedTests: TestSession[]) => {
-  if (completedTests.length <= 1) {
-    return {
-      status: 'Stable',
-      description: 'Complete more tests to track trends',
-    };
+const calculateTrend = (groups: TestGroup[]) => {
+  // Only consider groups that have at least one score
+  const scored = groups
+    .map((g) => ({ score: groupScore(g), date: g.completed_at ?? g.created_at }))
+    .filter((g): g is { score: number; date: string } => g.score != null)
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+  if (scored.length < 2) {
+    return { status: 'Stable', description: 'Complete more tests to track trends' };
   }
 
-  const sorted = [...completedTests].sort(
-    (a, b) =>
-      new Date(b.completed_at ?? b.created_at).getTime() -
-      new Date(a.completed_at ?? a.created_at).getTime()
-  );
-
-  const latestTimestamp = new Date(sorted[0].completed_at ?? sorted[0].created_at).getTime();
-  const latestDateKey = toDateKey(new Date(latestTimestamp).toISOString());
-
-  const previousDateKey = sorted
-    .map((item) => toDateKey(item.completed_at ?? item.created_at))
-    .find((key) => key !== latestDateKey);
-
-  if (!previousDateKey) {
-    return {
-      status: 'Stable',
-      description: 'Complete more tests to track trends',
-    };
-  }
-
-  const latestScores = sorted
-    .filter((item) => toDateKey(item.completed_at ?? item.created_at) === latestDateKey)
-    .map((item) => item.ml_score)
-    .filter((score): score is number => score != null);
-  const previousScores = sorted
-    .filter((item) => toDateKey(item.completed_at ?? item.created_at) === previousDateKey)
-    .map((item) => item.ml_score)
-    .filter((score): score is number => score != null);
-
-  if (latestScores.length === 0 || previousScores.length === 0) {
-    return {
-      status: 'Stable',
-      description: 'Complete more tests to track trends',
-    };
-  }
-
-  const latestAverage = latestScores.reduce((sum, score) => sum + score, 0) / latestScores.length;
-  const previousAverage =
-    previousScores.reduce((sum, score) => sum + score, 0) / previousScores.length;
-  const diff = latestAverage - previousAverage;
-
+  const diff = scored[0].score - scored[1].score;
   if (diff >= 5) {
     return {
       status: 'Improving',
-      description: 'Your latest scores improved compared with your previous completed session.',
+      description: 'Your latest scores improved compared with your previous session.',
     };
   }
-
   if (diff <= -5) {
     return {
       status: 'Declining',
-      description: 'Your latest scores declined compared with your previous completed session.',
+      description: 'Your latest scores declined compared with your previous session.',
     };
   }
-
   return {
     status: 'Stable',
     description: 'Your scores have remained consistent between recent sessions.',
@@ -122,68 +81,21 @@ const calculateTrend = (completedTests: TestSession[]) => {
 };
 
 export default function HistoryScreen() {
-  const { data: testsData, isLoading, error, refetch } = useTests();
+  // Fetch all groups, most-recent first
+  const { data: groupsData, isLoading, isRefetching, error, refetch } = useGroups({ per_page: 50 });
   useUser();
 
-  const completedTests = useMemo(() => {
-    const tests = testsData?.data.tests ?? [];
-    return tests.filter((test) => test.status === 'completed' && test.ml_score != null);
-  }, [testsData]);
+  const allGroups: TestGroup[] = useMemo(
+    () =>
+      (groupsData?.data.groups ?? [])
+        .slice()
+        .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()),
+    [groupsData]
+  );
 
-  const historyData = useMemo<HistoryItem[]>(() => {
-    const groups = new Map<
-      string,
-      {
-        scores: number[];
-        latestTimestamp: number;
-      }
-    >();
+  const trend = useMemo(() => calculateTrend(allGroups), [allGroups]);
 
-    for (const test of completedTests) {
-      const isoDate = test.completed_at ?? test.created_at;
-      const dateKey = toDateKey(isoDate);
-      const timestamp = new Date(isoDate).getTime();
-      const score = test.ml_score;
-
-      if (score == null) continue;
-
-      const existing = groups.get(dateKey);
-      if (existing) {
-        existing.scores.push(score);
-        existing.latestTimestamp = Math.max(existing.latestTimestamp, timestamp);
-      } else {
-        groups.set(dateKey, {
-          scores: [score],
-          latestTimestamp: timestamp,
-        });
-      }
-    }
-
-    return Array.from(groups.entries())
-      .map(([dateKey, group], index) => {
-        const average = Math.round(
-          group.scores.reduce((sum, score) => sum + score, 0) / group.scores.length
-        );
-        return {
-          id: `${dateKey}-${index}`,
-          date: getDisplayDate(dateKey),
-          risk: getRiskFromScore(average),
-          score: average,
-          timestamp: group.latestTimestamp,
-        };
-      })
-      .sort((a, b) => b.timestamp - a.timestamp);
-  }, [completedTests]);
-
-  const trend = useMemo(() => calculateTrend(completedTests), [completedTests]);
-
-  const handleBack = () => {
-    router.back();
-  };
-
-  const handleViewTestDetails = () => {
-    router.push('/results');
-  };
+  const handleBack = () => router.back();
 
   if (isLoading) {
     return (
@@ -221,7 +133,7 @@ export default function HistoryScreen() {
     );
   }
 
-  if (historyData.length === 0) {
+  if (allGroups.length === 0) {
     return (
       <Container>
         <AppHeader
@@ -248,7 +160,16 @@ export default function HistoryScreen() {
         onBack={handleBack}
       />
 
-      <ScrollView style={styles.content}>
+      <ScrollView
+        style={styles.content}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefetching}
+            onRefresh={refetch}
+            tintColor={Colors.primary[500]}
+            colors={[Colors.primary[500]]}
+          />
+        }>
         <View style={styles.trendCard}>
           <View style={styles.trendCardContent}>
             <View style={styles.trendTextContainer}>
@@ -265,28 +186,57 @@ export default function HistoryScreen() {
         <View style={styles.historyListContainer}>
           <AppText style={styles.historyTitle}>Previous Tests</AppText>
 
-          {historyData.map((test) => {
-            const riskColors = getRiskColor(test.risk);
+          {allGroups.map((group) => {
+            const score = groupScore(group);
+            const risk = score != null ? getRiskFromScore(score) : null;
+            const riskColors = risk != null ? getRiskColor(risk) : null;
+            const dateLabel = getDisplayDate(group.completed_at ?? group.created_at);
+            const completedCount = group.tests.filter((t) => t.status === 'completed').length;
+            const statusLabel =
+              group.status === 'completed'
+                ? `${completedCount}/3 tests`
+                : `${completedCount}/3 in progress`;
 
             return (
               <TouchableOpacity
-                key={test.id}
+                key={group.id}
                 style={styles.testItem}
-                onPress={handleViewTestDetails}
+                onPress={() =>
+                  router.push({
+                    pathname: '/results',
+                    params: { groupId: String(group.id), source: 'history' },
+                  })
+                }
                 activeOpacity={0.7}>
                 <View style={styles.testItemContent}>
                   <View style={styles.testIconContainer}>
                     <Calendar size={24} color={Colors.primary[500]} />
                   </View>
                   <View style={styles.testInfoContainer}>
-                    <AppText style={styles.testDate}>{test.date}</AppText>
+                    <AppText style={styles.testDate}>{dateLabel}</AppText>
                     <View style={styles.testDetailsRow}>
-                      <View style={[styles.riskBadge, { backgroundColor: riskColors.background }]}>
-                        <AppText style={[styles.riskText, { color: riskColors.text }]}>
-                          {test.risk} Risk
-                        </AppText>
-                      </View>
-                      <AppText style={styles.scoreText}>Score: {test.score}%</AppText>
+                      {riskColors != null && risk != null ? (
+                        <View
+                          style={[styles.riskBadge, { backgroundColor: riskColors.background }]}>
+                          <AppText style={[styles.riskText, { color: riskColors.text }]}>
+                            {risk} Risk
+                          </AppText>
+                        </View>
+                      ) : (
+                        <View style={[styles.riskBadge, styles.inProgressBadge]}>
+                          <ActivityIndicator
+                            size={10}
+                            color={Colors.primary[500]}
+                            style={styles.inProgressSpinner}
+                          />
+                          <AppText style={[styles.riskText, { color: Colors.neutral[600] }]}>
+                            In Progress
+                          </AppText>
+                        </View>
+                      )}
+                      <AppText style={styles.scoreText}>
+                        {score != null ? `Score: ${score}%` : statusLabel}
+                      </AppText>
                     </View>
                   </View>
                   <ChevronRight size={20} color={Colors.text.tertiary} />
@@ -416,6 +366,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.sm,
     paddingVertical: Spacing.xs,
     borderRadius: 12,
+  },
+  inProgressBadge: {
+    backgroundColor: Colors.neutral[100],
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  inProgressSpinner: {
+    width: 10,
+    height: 10,
   },
   riskText: {
     ...Typography.caption,

@@ -1,16 +1,21 @@
 import { useEffect, useState } from 'react';
-import { View, Animated, StyleSheet } from 'react-native';
+import { View, Animated, StyleSheet, Alert } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Activity } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AppText from '@/components/ui/AppText';
 import { Colors } from '@/constants/Colors';
+import { apiClient } from '@/services/apiClient';
+import { useActiveGroupStore } from '@/store/activeGroupStore';
+import type { TremorConfig } from '@/types/api';
 
 export default function TremorConnecting() {
   const { subtestConfig: rawConfig } = useLocalSearchParams<{
     subtestConfig?: string | string[];
   }>();
   const subtestConfig = Array.isArray(rawConfig) ? rawConfig[0] : rawConfig;
+
+  const groupId = useActiveGroupStore((state) => state.groupId);
 
   const [progress, setProgress] = useState(0);
   const progressAnim = useState(new Animated.Value(0))[0];
@@ -29,17 +34,55 @@ export default function TremorConnecting() {
 
       if (currentProgress >= 100) {
         clearInterval(interval);
-        setTimeout(() => {
-          router.replace({
-            pathname: '/tests/tremor-test/testing',
-            params: { subtestConfig: subtestConfig ?? '{}' },
-          });
+
+        setTimeout(async () => {
+          try {
+            if (!groupId) throw new Error('No active test group');
+
+            // Parse the subtest config to build the tremor config object
+            let config: TremorConfig = {};
+            try {
+              const parsed = JSON.parse(subtestConfig ?? '{}') as Record<string, boolean>;
+              // Keys arrive as numbers from the config screen; convert to string keys
+              config = Object.fromEntries(
+                Object.entries(parsed).map(([k, v]) => [String(k), v])
+              ) as TremorConfig;
+            } catch {
+              // fallback: all subtests enabled
+            }
+
+            // Create the tremor test in the current group
+            const testSession = await apiClient.tests.create({
+              group_id: groupId,
+              test_type: 'tremor',
+              config,
+            });
+
+            router.replace({
+              pathname: '/tests/tremor-test/testing',
+              params: {
+                subtestConfig: subtestConfig ?? '{}',
+                testId: String(testSession.id),
+              },
+            });
+          } catch (err) {
+            const msg = err instanceof Error ? err.message : 'Failed to start tremor test';
+            Alert.alert('Error', msg, [
+              {
+                text: 'OK',
+                onPress: () => {
+                  router.dismissAll();
+                  router.replace('/(app)/test-selection');
+                },
+              },
+            ]);
+          }
         }, 500);
       }
     }, 300);
 
     return () => clearInterval(interval);
-  }, [progressAnim, subtestConfig]);
+  }, [groupId, progressAnim, subtestConfig]);
 
   return (
     <SafeAreaView style={styles.container}>

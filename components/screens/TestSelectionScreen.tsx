@@ -9,7 +9,7 @@ import Button from '../ui/Button';
 import AppText from '@/components/ui/AppText';
 import { useTestsStore } from '@/store/testsStore';
 import { Colors } from '@/constants/Colors';
-import { BorderRadius, Spacing } from '@/constants/Spacing';
+import { Spacing } from '@/constants/Spacing';
 import { Typography } from '@/constants/Typography';
 
 interface TestSelectionProps {
@@ -25,6 +25,9 @@ const TestSelectionScreen = ({ onBack, onStartTest, onViewResults }: TestSelecti
   const totalCount = useTestsStore((state) => state.getTotalCount());
   const progress = useTestsStore((state) => state.getProgress());
   const allTestsCompleted = useTestsStore((state) => state.areAllTestsCompleted());
+  const anyTestStarted = useTestsStore((state) =>
+    Object.values(state.tests).some((t) => t.status !== 'not-started')
+  );
 
   // Test definitions
   const testDefinitions = [
@@ -93,20 +96,15 @@ const TestSelectionScreen = ({ onBack, onStartTest, onViewResults }: TestSelecti
 
       {/* Bottom Action */}
       <View style={styles.bottomContainer}>
-        {allTestsCompleted ? (
-          <Button
-            variant="success"
-            size="lg"
-            onPress={onViewResults}
-            icon={ChevronRight}
-            iconPosition="right">
-            <AppText>View Results</AppText>
-          </Button>
-        ) : (
-          <View style={styles.infoCard}>
-            <AppText style={styles.infoText}>Complete all three tests to view your results</AppText>
-          </View>
-        )}
+        <Button
+          variant={allTestsCompleted ? 'success' : 'outline'}
+          size="lg"
+          onPress={onViewResults}
+          icon={ChevronRight}
+          iconPosition="right"
+          disabled={!anyTestStarted}>
+          <AppText>View Results</AppText>
+        </Button>
       </View>
     </Container>
   );
@@ -136,19 +134,6 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: Colors.border,
     backgroundColor: Colors.surface,
-  },
-  infoCard: {
-    backgroundColor: Colors.primary[50],
-    borderWidth: 2,
-    borderColor: Colors.primary[200],
-    borderRadius: BorderRadius.lg,
-    padding: Spacing.lg,
-    alignItems: 'center',
-  },
-  infoText: {
-    ...Typography.bodySmall,
-    color: Colors.primary[800],
-    textAlign: 'center',
   },
 });
 

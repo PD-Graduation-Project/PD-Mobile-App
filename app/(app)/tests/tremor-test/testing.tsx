@@ -8,10 +8,12 @@ import Button from '@/components/ui/Button';
 import { useTestsStore } from '@/store/testsStore';
 import { Colors } from '@/constants/Colors';
 import { TREMOR_SUBTESTS, type TremorSubtest } from '@/constants/tremorSubtests';
+import { queryClient } from '@/providers/QueryProvider';
 
 export default function TremorTesting() {
-  const { subtestConfig: rawConfig } = useLocalSearchParams<{
+  const { subtestConfig: rawConfig, testId: rawTestId } = useLocalSearchParams<{
     subtestConfig?: string | string[];
+    testId?: string | string[];
   }>();
 
   const enabledSubtests = useMemo<TremorSubtest[]>(() => {
@@ -36,7 +38,10 @@ export default function TremorTesting() {
   const handleNext = useCallback(() => {
     if (isLast) {
       completeTest('tremor-test', {});
-      router.replace('/tests/tremor-test/processing');
+      // Invalidate groups cache so home screen sees the updated group status
+      void queryClient.invalidateQueries({ queryKey: ['groups'] });
+      router.dismissAll();
+      router.replace('/(app)/test-selection');
     } else {
       setCurrentIndex((prev) => prev + 1);
     }

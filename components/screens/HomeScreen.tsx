@@ -1,4 +1,4 @@
-import { Activity, ChevronRight, Clock, Settings } from 'lucide-react-native';
+import { Activity, ChevronRight, Clock, Plus, Settings } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Container } from '@/components/ui/Container';
@@ -9,20 +9,24 @@ import { Typography } from '@/constants/Typography';
 
 interface HomeScreenProps {
   userName: string;
-  completedTests: number;
-  totalTests: number;
   latestRisk: 'Low' | 'Medium' | 'High' | null;
-  onStartNewTest: () => void;
+  continueLabel: string;
+  showNewGroupButton: boolean;
+  newGroupEnabled: boolean;
+  onContinueTest: () => void;
+  onStartNewGroup: () => void;
   onViewHistory: () => void;
   onSettings: () => void;
 }
 
 export default function HomeScreen({
   userName,
-  completedTests,
-  totalTests,
   latestRisk,
-  onStartNewTest,
+  continueLabel,
+  showNewGroupButton,
+  newGroupEnabled,
+  onContinueTest,
+  onStartNewGroup,
   onViewHistory,
   onSettings,
 }: HomeScreenProps) {
@@ -63,12 +67,6 @@ export default function HomeScreen({
           <View style={styles.testsContainer}>
             <View style={styles.testItem}>
               <View style={styles.bullet} />
-              <AppText style={styles.testText}>
-                {completedTests}/{totalTests} Tests Completed
-              </AppText>
-            </View>
-            <View style={styles.testItem}>
-              <View style={styles.bullet} />
               <AppText style={styles.testText}>Last Assessment: {latestRisk || 'N/A'}</AppText>
             </View>
             <View style={styles.testItem}>
@@ -77,16 +75,27 @@ export default function HomeScreen({
             </View>
           </View>
 
-          <TouchableOpacity style={styles.startButton} onPress={onStartNewTest} activeOpacity={0.8}>
-            <AppText style={styles.startButtonText}>
-              {completedTests === 0
-                ? 'Start New Test'
-                : completedTests < totalTests
-                  ? 'Continue Tests'
-                  : 'Retake Tests'}
-            </AppText>
-            <ChevronRight size={IconSize.md} color={Colors.primary[600]} />
-          </TouchableOpacity>
+          <View style={styles.startButtonRow}>
+            <TouchableOpacity
+              style={styles.startButton}
+              onPress={onContinueTest}
+              activeOpacity={0.8}>
+              <AppText style={styles.startButtonText}>{continueLabel}</AppText>
+              <ChevronRight size={IconSize.md} color={Colors.primary[600]} />
+            </TouchableOpacity>
+
+            {showNewGroupButton && (
+              <TouchableOpacity
+                style={[styles.newGroupButton, !newGroupEnabled && styles.newGroupButtonDisabled]}
+                onPress={newGroupEnabled ? onStartNewGroup : undefined}
+                activeOpacity={newGroupEnabled ? 0.8 : 1}>
+                <Plus
+                  size={IconSize.md}
+                  color={newGroupEnabled ? Colors.primary[600] : Colors.neutral[400]}
+                />
+              </TouchableOpacity>
+            )}
+          </View>
         </LinearGradient>
 
         {/* Quick Actions */}
@@ -219,6 +228,7 @@ const styles = StyleSheet.create({
     color: Colors.text.inverse,
   },
   startButton: {
+    flex: 1,
     flexDirection: 'row',
     backgroundColor: Colors.surface,
     minHeight: ComponentSize.buttonLg,
@@ -231,6 +241,27 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 3,
+  },
+  startButtonRow: {
+    flexDirection: 'row',
+    gap: Spacing.sm,
+    alignItems: 'center',
+  },
+  newGroupButton: {
+    width: ComponentSize.buttonLg,
+    height: ComponentSize.buttonLg,
+    backgroundColor: Colors.surface,
+    borderRadius: BorderRadius.lg,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: Colors.neutral[900],
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  newGroupButtonDisabled: {
+    backgroundColor: Colors.neutral[200],
   },
   startButtonText: {
     ...Typography.button,

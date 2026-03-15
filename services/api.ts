@@ -91,10 +91,13 @@ api.interceptors.response.use(
       isRefreshing = true;
       refreshPromise = refreshAccessToken().finally(() => {
         isRefreshing = false;
+        refreshPromise = null;
       });
     }
 
-    const newToken = await refreshPromise;
+    // Capture the current promise before it can be nulled by the finally handler
+    const pendingRefresh = refreshPromise;
+    const newToken = await pendingRefresh;
 
     if (!newToken) {
       await clearTokens();

@@ -313,6 +313,14 @@ export interface CompleteTestResponse {
   };
 }
 
+export interface ResetTestResponse {
+  success: true;
+  data: {
+    message: string;
+    status: 'pending';
+  };
+}
+
 // Group endpoint types
 
 export interface GroupListParams {

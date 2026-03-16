@@ -1,5 +1,5 @@
 import { ScrollView, View, StyleSheet } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Activity, Smartphone } from 'lucide-react-native';
 import AppText from '@/components/ui/AppText';
 import { AppHeader } from '@/components/ui/AppHeader';
@@ -10,6 +10,11 @@ import { useTestsStore } from '@/store/testsStore';
 import { Colors } from '@/constants/Colors';
 
 export default function TremorInstructions() {
+  const { testSessionId: rawTestSessionId } = useLocalSearchParams<{
+    testSessionId?: string | string[];
+  }>();
+  const testSessionId = Array.isArray(rawTestSessionId) ? rawTestSessionId[0] : rawTestSessionId;
+
   const startTest = useTestsStore((state) => state.startTest);
 
   useEffect(() => {
@@ -18,6 +23,13 @@ export default function TremorInstructions() {
   }, [startTest]);
 
   const handleStart = () => {
+    if (testSessionId) {
+      router.push({
+        pathname: '/tests/tremor-test/config',
+        params: { testSessionId },
+      });
+      return;
+    }
     router.push('/tests/tremor-test/config');
   };
 

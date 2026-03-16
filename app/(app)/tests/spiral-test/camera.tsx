@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { View, TouchableOpacity, StyleSheet } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { ArrowLeft } from 'lucide-react-native';
 import { useSpiralTestStore } from '@/store/spiralTestStore';
@@ -10,6 +10,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/Colors';
 
 export default function SpiralCamera() {
+  const { testSessionId: rawTestSessionId } = useLocalSearchParams<{
+    testSessionId?: string | string[];
+  }>();
+  const testSessionId = Array.isArray(rawTestSessionId) ? rawTestSessionId[0] : rawTestSessionId;
+
   const [permission, requestPermission] = useCameraPermissions();
   const cameraRef = useRef<CameraView>(null);
   const setCapturedImage = useSpiralTestStore((state) => state.setCapturedImage);
@@ -20,6 +25,13 @@ export default function SpiralCamera() {
         const photo = await cameraRef.current.takePictureAsync({ quality: 0.8 });
         if (photo) {
           setCapturedImage(photo.uri);
+          if (testSessionId) {
+            router.push({
+              pathname: '/tests/spiral-test/preview',
+              params: { testSessionId },
+            });
+            return;
+          }
           router.push('/tests/spiral-test/preview');
         }
       } catch (error) {

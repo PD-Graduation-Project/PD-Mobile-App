@@ -1,5 +1,5 @@
 import { ScrollView, View, TouchableOpacity, StyleSheet } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { CheckCircle, RotateCcw } from 'lucide-react-native';
 import AppText from '@/components/ui/AppText';
 import { AppHeader } from '@/components/ui/AppHeader';
@@ -9,9 +9,21 @@ import { Container } from '@/components/ui/Container';
 import { Colors } from '@/constants/Colors';
 
 export default function SpiralPreview() {
+  const { testSessionId: rawTestSessionId } = useLocalSearchParams<{
+    testSessionId?: string | string[];
+  }>();
+  const testSessionId = Array.isArray(rawTestSessionId) ? rawTestSessionId[0] : rawTestSessionId;
+
   const capturedImage = useSpiralTestStore((state) => state.capturedImage);
 
   const handleUpload = () => {
+    if (testSessionId) {
+      router.push({
+        pathname: '/tests/spiral-test/uploading',
+        params: { testSessionId },
+      });
+      return;
+    }
     router.push('/tests/spiral-test/uploading');
   };
 

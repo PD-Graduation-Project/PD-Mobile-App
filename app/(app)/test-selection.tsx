@@ -1,13 +1,13 @@
-import { useCallback, useEffect, useRef } from 'react';
-import { BackHandler } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { Alert, BackHandler } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import TestSelectionScreen from '@/components/screens/TestSelectionScreen';
 import { useTestsStore } from '@/store/testsStore';
 import { useActiveGroupStore } from '@/store/activeGroupStore';
-import { useGroup, useGroups } from '@/hooks/useTests';
+import { useGroup, useGroups, useResetTest } from '@/hooks/useTests';
 import { apiClient } from '@/services/apiClient';
 import { queryClient } from '@/providers/QueryProvider';
-import type { TestSession } from '@/types/api';
+import type { TestSession, TestStatus } from '@/types/api';
 
 // Map backend test_type → local store test id
 const TEST_TYPE_TO_ID: Record<TestSession['test_type'], string> = {
@@ -30,13 +30,13 @@ export default function TestSelection() {
   const resetAllTests = useTestsStore((s) => s.resetAllTests);
   const completeTest = useTestsStore((s) => s.completeTest);
   const startTest = useTestsStore((s) => s.startTest);
+  const resetTest = useTestsStore((s) => s.resetTest);
 
   const groupId = useActiveGroupStore((s) => s.groupId);
   const isCreating = useActiveGroupStore((s) => s.isCreating);
   const setGroupId = useActiveGroupStore((s) => s.setGroupId);
   const setCreating = useActiveGroupStore((s) => s.setCreating);
   const setError = useActiveGroupStore((s) => s.setError);
-  const clearGroup = useActiveGroupStore((s) => s.clearGroup);
 
   // Track whether the initial setup effect has run so it doesn't re-fire on
   // every React Query refetch of the group data.
@@ -49,6 +49,34 @@ export default function TestSelection() {
 
   // For both modes: once we have a groupId, fetch its full data (tests etc.)
   const { data: activeGroup } = useGroup(groupId);
+
+  // Reset test mutation
+  const { mutateAsync: resetTestSession } = useResetTest();
+
+  // Derive session IDs and backend statuses from activeGroup tests
+  const { sessionIds, backendStatuses } = useMemo(() => {
+    const ids: Record<string, number | null> = {
+      'spiral-test': null,
+      'speech-test': null,
+      'tremor-test': null,
+    };
+    const statuses: Record<string, TestStatus | null> = {
+      'spiral-test': null,
+      'speech-test': null,
+      'tremor-test': null,
+    };
+
+    if (activeGroup?.tests) {
+      for (const test of activeGroup.tests) {
+        const localId = TEST_TYPE_TO_ID[test.test_type];
+        if (localId) {
+          ids[localId] = test.id;
+          statuses[localId] = test.status;
+        }
+      }
+    }
+    return { sessionIds: ids, backendStatuses: statuses };
+  }, [activeGroup]);
 
   // ── Android back button ─────────────────────────────────────────────
   useEffect(() => {
@@ -139,8 +167,51 @@ export default function TestSelection() {
     };
     const route = testRoutes[testId];
     if (route) {
-      router.push(route as any);
+      const sessionId = sessionIds[testId];
+      if (sessionId) {
+        router.push({
+          pathname: route as any,
+          params: { testSessionId: String(sessionId) },
+        });
+      } else {
+        router.push(route as any);
+      }
     }
+  };
+
+  const handleRetry = async (testId: string) => {
+    const sessionId = sessionIds[testId];
+    if (!sessionId) {
+      Alert.alert('Error', 'No test session found to reset');
+      return;
+    }
+
+    const testName =
+      testId === 'spiral-test' ? 'Spiral Drawing' : testId === 'speech-test' ? 'Voice' : 'Tremor';
+    const isRedo = backendStatuses[testId] === 'completed';
+
+    Alert.alert(
+      isRedo ? 'Redo Test?' : 'Retry Test?',
+      `This will reset your ${testName} test and allow you to try again.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: isRedo ? 'Redo' : 'Retry',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await resetTestSession(sessionId);
+              resetTest(testId);
+              await queryClient.invalidateQueries({ queryKey: ['groups', groupId] });
+              await queryClient.invalidateQueries({ queryKey: ['groups'] });
+            } catch (err) {
+              const msg = err instanceof Error ? err.message : 'Failed to reset test';
+              Alert.alert('Error', msg);
+            }
+          },
+        },
+      ]
+    );
   };
 
   return (
@@ -148,6 +219,8 @@ export default function TestSelection() {
       onBack={() => router.replace('/(app)/home')}
       onStartTest={handleStartTest}
       onViewResults={() => router.push('./results')}
+      backendStatuses={backendStatuses}
+      onRetry={handleRetry}
     />
   );
 }

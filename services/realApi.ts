@@ -15,6 +15,7 @@ import type {
   QuestionnaireUpdateResponse,
   RefreshRequest,
   RefreshResponse,
+  ResetTestResponse,
   Session,
   SessionsResponse,
   TestGroup,
@@ -148,6 +149,11 @@ export const realApi = {
 
     async complete(testId: number | string): Promise<CompleteTestResponse> {
       const res = await api.post<CompleteTestResponse>(`/tests/${testId}/complete`);
+      return res.data;
+    },
+
+    async reset(testId: number | string): Promise<ResetTestResponse> {
+      const res = await api.post<ResetTestResponse>(`/tests/${testId}/reset`);
       return res.data;
     },
   },

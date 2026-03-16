@@ -11,14 +11,23 @@ import { useTestsStore } from '@/store/testsStore';
 import { Colors } from '@/constants/Colors';
 import { Spacing } from '@/constants/Spacing';
 import { Typography } from '@/constants/Typography';
+import type { TestStatus as BackendTestStatus } from '@/types/api';
 
 interface TestSelectionProps {
   onBack: () => void;
   onStartTest: (testId: string) => void;
   onViewResults: () => void;
+  backendStatuses?: Record<string, BackendTestStatus | null>;
+  onRetry?: (testId: string) => void;
 }
 
-const TestSelectionScreen = ({ onBack, onStartTest, onViewResults }: TestSelectionProps) => {
+const TestSelectionScreen = ({
+  onBack,
+  onStartTest,
+  onViewResults,
+  backendStatuses = {},
+  onRetry,
+}: TestSelectionProps) => {
   // Get state from Zustand store
   const tests = useTestsStore((state) => state.tests);
   const completedCount = useTestsStore((state) => state.getCompletedCount());
@@ -88,8 +97,10 @@ const TestSelectionScreen = ({ onBack, onStartTest, onViewResults }: TestSelecti
             title={testDef.title}
             description={testDef.description}
             status={tests[testDef.id]?.status || 'not-started'}
+            backendStatus={backendStatuses[testDef.id] ?? undefined}
             color={testDef.color}
             onPress={() => onStartTest(testDef.id)}
+            onRetry={onRetry ? () => onRetry(testDef.id) : undefined}
           />
         ))}
       </ScrollView>

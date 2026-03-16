@@ -1,5 +1,5 @@
 import { ScrollView, View, StyleSheet } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Mic } from 'lucide-react-native';
 import AppText from '@/components/ui/AppText';
 import { AppHeader } from '@/components/ui/AppHeader';
@@ -11,6 +11,11 @@ import { useEffect } from 'react';
 import { Colors } from '@/constants/Colors';
 
 export default function SpeechInstructions() {
+  const { testSessionId: rawTestSessionId } = useLocalSearchParams<{
+    testSessionId?: string | string[];
+  }>();
+  const testSessionId = Array.isArray(rawTestSessionId) ? rawTestSessionId[0] : rawTestSessionId;
+
   const startTest = useTestsStore((state) => state.startTest);
 
   useEffect(() => {
@@ -19,6 +24,13 @@ export default function SpeechInstructions() {
   }, [startTest]);
 
   const handleStart = () => {
+    if (testSessionId) {
+      router.push({
+        pathname: '/tests/speech-test/recording',
+        params: { testSessionId },
+      });
+      return;
+    }
     router.push('/tests/speech-test/recording');
   };
 

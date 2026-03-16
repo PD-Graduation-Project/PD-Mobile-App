@@ -1,4 +1,4 @@
-import { StyleSheet, TextStyle, View, ViewStyle } from 'react-native';
+import { StyleSheet, TextStyle, View, ViewStyle, TouchableOpacity } from 'react-native';
 import { LucideIcon } from 'lucide-react-native';
 import Badge, { BadgeVariant } from './Badge';
 import CheckIcon from './CheckIcon';
@@ -10,13 +10,17 @@ import { Typography } from '@/constants/Typography';
 
 export type TestStatus = 'not-started' | 'in-progress' | 'completed';
 
+type BackendTestStatus = 'pending' | 'in_progress' | 'completed' | 'failed';
+
 interface TestCardProps {
   icon: LucideIcon;
   title: string;
   description: string;
   status: TestStatus;
+  backendStatus?: BackendTestStatus;
   color: 'purple' | 'blue' | 'orange';
   onPress: () => void;
+  onRetry?: () => void;
 }
 
 export default function TestCard({
@@ -24,11 +28,15 @@ export default function TestCard({
   title,
   description,
   status,
+  backendStatus,
   color,
   onPress,
+  onRetry,
 }: TestCardProps) {
   const Icon = icon;
   const isCompleted = status === 'completed';
+  const isFailed = backendStatus === 'failed';
+  const showRetry = onRetry && (isFailed || isCompleted);
 
   const colorStyles = {
     purple: {
@@ -46,6 +54,7 @@ export default function TestCard({
   };
 
   const getBadgeVariant = (): BadgeVariant => {
+    if (isFailed) return 'error';
     switch (status) {
       case 'completed':
         return 'success';
@@ -57,6 +66,7 @@ export default function TestCard({
   };
 
   const getBadgeText = () => {
+    if (isFailed) return 'Failed';
     switch (status) {
       case 'completed':
         return 'Completed';
@@ -72,7 +82,9 @@ export default function TestCard({
   const getButtonStyle = (): ViewStyle => {
     const baseStyle: ViewStyle = {};
 
-    if (isCompleted) {
+    if (isFailed) {
+      baseStyle.backgroundColor = Colors.red[500];
+    } else if (isCompleted) {
       baseStyle.backgroundColor = 'transparent';
       baseStyle.borderWidth = 2;
       baseStyle.borderColor = currentColor.button.backgroundColor;
@@ -84,10 +96,27 @@ export default function TestCard({
   };
 
   const getButtonTextStyle = (): TextStyle | undefined => {
+    if (isFailed) {
+      return { color: Colors.surface };
+    }
     if (isCompleted) {
       return { color: currentColor.button.backgroundColor };
     }
     return undefined;
+  };
+
+  const getButtonText = () => {
+    if (isFailed) return 'Retry';
+    if (isCompleted) return 'Completed';
+    return 'Start Test';
+  };
+
+  const handleButtonPress = () => {
+    if (isFailed && onRetry) {
+      onRetry();
+    } else if (!isCompleted) {
+      onPress();
+    }
   };
 
   return (
@@ -100,20 +129,30 @@ export default function TestCard({
         <View style={styles.testInfo}>
           <View style={styles.titleRow}>
             <AppText style={styles.testTitle}>{title}</AppText>
-            <CheckIcon visible={isCompleted} />
+            <CheckIcon visible={isCompleted && !isFailed} />
           </View>
           <AppText style={styles.testDescription}>{description}</AppText>
           <Badge text={getBadgeText()} variant={getBadgeVariant()} />
         </View>
       </View>
-      <Button
-        variant={isCompleted ? 'outline' : 'primary'}
-        onPress={onPress}
-        disabled={isCompleted}
-        style={getButtonStyle()}
-        textStyle={getButtonTextStyle()}>
-        {isCompleted ? 'Completed' : 'Start Test'}
-      </Button>
+      <View style={showRetry && isCompleted && !isFailed ? styles.buttonRow : undefined}>
+        <Button
+          variant={isFailed ? 'danger' : isCompleted ? 'outline' : 'primary'}
+          onPress={handleButtonPress}
+          disabled={isCompleted && !isFailed}
+          style={{
+            ...getButtonStyle(),
+            ...(showRetry && isCompleted && !isFailed ? { flex: 1 } : {}),
+          }}
+          textStyle={getButtonTextStyle()}>
+          {getButtonText()}
+        </Button>
+        {showRetry && isCompleted && !isFailed && (
+          <TouchableOpacity style={styles.redoButton} onPress={onRetry}>
+            <AppText style={styles.redoText}>Redo</AppText>
+          </TouchableOpacity>
+        )}
+      </View>
     </View>
   );
 }
@@ -163,5 +202,19 @@ const styles = StyleSheet.create({
     color: Colors.neutral[600],
     lineHeight: 20,
     marginBottom: Spacing.md,
+  },
+  buttonRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+  },
+  redoButton: {
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.md,
+  },
+  redoText: {
+    ...Typography.bodySmall,
+    color: Colors.neutral[500],
+    fontWeight: '600',
   },
 });

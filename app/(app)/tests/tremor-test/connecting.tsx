@@ -10,10 +10,12 @@ import { useActiveGroupStore } from '@/store/activeGroupStore';
 import type { TremorConfig } from '@/types/api';
 
 export default function TremorConnecting() {
-  const { subtestConfig: rawConfig } = useLocalSearchParams<{
+  const { subtestConfig: rawConfig, testSessionId: rawTestSessionId } = useLocalSearchParams<{
     subtestConfig?: string | string[];
+    testSessionId?: string | string[];
   }>();
   const subtestConfig = Array.isArray(rawConfig) ? rawConfig[0] : rawConfig;
+  const testSessionId = Array.isArray(rawTestSessionId) ? rawTestSessionId[0] : rawTestSessionId;
 
   const groupId = useActiveGroupStore((state) => state.groupId);
 
@@ -51,18 +53,23 @@ export default function TremorConnecting() {
               // fallback: all subtests enabled
             }
 
-            // Create the tremor test in the current group
-            const testSession = await apiClient.tests.create({
-              group_id: groupId,
-              test_type: 'tremor',
-              config,
-            });
+            // Use existing reset session when available; otherwise create a new tremor session
+            const existingId = testSessionId ? Number(testSessionId) : NaN;
+            const sessionId = Number.isFinite(existingId)
+              ? existingId
+              : (
+                  await apiClient.tests.create({
+                    group_id: groupId,
+                    test_type: 'tremor',
+                    config,
+                  })
+                ).id;
 
             router.replace({
               pathname: '/tests/tremor-test/testing',
               params: {
                 subtestConfig: subtestConfig ?? '{}',
-                testId: String(testSession.id),
+                testId: String(sessionId),
               },
             });
           } catch (err) {
@@ -82,7 +89,7 @@ export default function TremorConnecting() {
     }, 300);
 
     return () => clearInterval(interval);
-  }, [groupId, progressAnim, subtestConfig]);
+  }, [groupId, progressAnim, subtestConfig, testSessionId]);
 
   return (
     <SafeAreaView style={styles.container}>

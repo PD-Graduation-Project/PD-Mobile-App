@@ -14,13 +14,16 @@ export default function SpeechPlayback() {
     recordingUri: rawRecordingUri,
     duration: rawDuration,
     waveform: rawWaveform,
+    testSessionId: rawTestSessionId,
   } = useLocalSearchParams<{
     recordingUri?: string | string[];
     duration?: string | string[];
     waveform?: string | string[];
+    testSessionId?: string | string[];
   }>();
 
   const recordingUri = Array.isArray(rawRecordingUri) ? rawRecordingUri[0] : rawRecordingUri;
+  const testSessionId = Array.isArray(rawTestSessionId) ? rawTestSessionId[0] : rawTestSessionId;
 
   const recordingDuration = useMemo(() => {
     const raw = Array.isArray(rawDuration) ? rawDuration[0] : rawDuration;
@@ -81,7 +84,10 @@ export default function SpeechPlayback() {
 
     router.push({
       pathname: '/tests/speech-test/uploading',
-      params: { recordingUri },
+      params: {
+        recordingUri,
+        ...(testSessionId ? { testSessionId } : {}),
+      },
     });
   };
 

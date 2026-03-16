@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { View, TouchableOpacity, StyleSheet, Animated, Alert } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import AppText from '@/components/ui/AppText';
 import {
   useAudioRecorder,
@@ -30,6 +30,11 @@ const RECORDING_OPTIONS: RecordingOptions = {
 };
 
 export default function SpeechRecording() {
+  const { testSessionId: rawTestSessionId } = useLocalSearchParams<{
+    testSessionId?: string | string[];
+  }>();
+  const testSessionId = Array.isArray(rawTestSessionId) ? rawTestSessionId[0] : rawTestSessionId;
+
   const [recordingTime, setRecordingTime] = useState(0);
   const [meteringLevels, setMeteringLevels] = useState<number[]>(() => new Array(NUM_BARS).fill(0));
   const animation = useRef(new Animated.Value(0)).current;
@@ -103,6 +108,7 @@ export default function SpeechRecording() {
             recordingUri: uri,
             duration: String(finalDuration),
             waveform: JSON.stringify(waveformSnapshot),
+            ...(testSessionId ? { testSessionId } : {}),
           },
         });
       } catch {
@@ -111,7 +117,7 @@ export default function SpeechRecording() {
         isStoppingRef.current = false;
       }
     },
-    [clearTimer, completeTest, recorder, stopPulseAnimation]
+    [clearTimer, completeTest, recorder, stopPulseAnimation, testSessionId]
   );
 
   const handleStartRecording = useCallback(async () => {

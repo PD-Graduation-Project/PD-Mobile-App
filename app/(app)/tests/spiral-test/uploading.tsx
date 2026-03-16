@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { View, StyleSheet, BackHandler } from 'react-native';
-import { router, Stack } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Upload, CheckCircle, XCircle } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AppText from '@/components/ui/AppText';
@@ -15,6 +15,11 @@ import { queryClient } from '@/providers/QueryProvider';
 type Stage = 'uploading' | 'done' | 'error';
 
 export default function SpiralUploading() {
+  const { testSessionId: rawTestSessionId } = useLocalSearchParams<{
+    testSessionId?: string | string[];
+  }>();
+  const testSessionId = Array.isArray(rawTestSessionId) ? rawTestSessionId[0] : rawTestSessionId;
+
   const capturedImage = useSpiralTestStore((state) => state.capturedImage);
   const resetSpiral = useSpiralTestStore((state) => state.reset);
   const completeTest = useTestsStore((state) => state.completeTest);
@@ -39,11 +44,16 @@ export default function SpiralUploading() {
         if (!capturedImage) throw new Error('No image captured');
         if (!groupId) throw new Error('No active test group — please return to test selection');
 
-        // 1. Create test session in the current group
-        const testSession = await apiClient.tests.create({
-          group_id: groupId,
-          test_type: 'drawing',
-        });
+        // 1. Use existing reset session when available; otherwise create a new session
+        const existingId = testSessionId ? Number(testSessionId) : NaN;
+        const sessionId = Number.isFinite(existingId)
+          ? existingId
+          : (
+              await apiClient.tests.create({
+                group_id: groupId,
+                test_type: 'drawing',
+              })
+            ).id;
 
         // 2. Build FormData — both hands required by backend
         const form = new FormData();
@@ -61,10 +71,10 @@ export default function SpiralUploading() {
         form.append('spiral_right', imageBlob);
 
         // 3. Upload to /tests/<id>/drawings
-        await apiClient.tests.uploadDrawings(testSession.id, form);
+        await apiClient.tests.uploadDrawings(sessionId, form);
 
         // 4. Call /tests/<id>/complete to trigger inference
-        await apiClient.tests.complete(testSession.id);
+        await apiClient.tests.complete(sessionId);
 
         // Invalidate groups cache so home screen sees the updated group status
         void queryClient.invalidateQueries({ queryKey: ['groups'] });
@@ -78,7 +88,7 @@ export default function SpiralUploading() {
         setStage('error');
       }
     })();
-  }, [capturedImage, completeTest, groupId, resetSpiral]);
+  }, [capturedImage, completeTest, groupId, resetSpiral, testSessionId]);
 
   const handleDone = () => {
     router.dismissAll();

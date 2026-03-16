@@ -1,4 +1,4 @@
-import { Activity, ChevronRight, Clock, Plus, Settings } from 'lucide-react-native';
+import { Activity, ChevronRight, Clock, Plus, Settings, AlertTriangle } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Container } from '@/components/ui/Container';
@@ -13,10 +13,14 @@ interface HomeScreenProps {
   continueLabel: string;
   showNewGroupButton: boolean;
   newGroupEnabled: boolean;
+  profileIncomplete: boolean;
+  questionnaireIncomplete: boolean;
   onContinueTest: () => void;
   onStartNewGroup: () => void;
   onViewHistory: () => void;
   onSettings: () => void;
+  onCompleteProfile: () => void;
+  onCompleteQuestionnaire: () => void;
 }
 
 export default function HomeScreen({
@@ -25,10 +29,14 @@ export default function HomeScreen({
   continueLabel,
   showNewGroupButton,
   newGroupEnabled,
+  profileIncomplete,
+  questionnaireIncomplete,
   onContinueTest,
   onStartNewGroup,
   onViewHistory,
   onSettings,
+  onCompleteProfile,
+  onCompleteQuestionnaire,
 }: HomeScreenProps) {
   return (
     <Container>
@@ -97,6 +105,43 @@ export default function HomeScreen({
             )}
           </View>
         </LinearGradient>
+
+        {/* Warning Notices */}
+        {profileIncomplete && (
+          <TouchableOpacity
+            style={styles.warningCard}
+            onPress={onCompleteProfile}
+            activeOpacity={0.7}>
+            <View style={styles.warningIconContainer}>
+              <AlertTriangle size={IconSize.lg} color={Colors.orange[600]} />
+            </View>
+            <View style={styles.warningTextContainer}>
+              <AppText style={styles.warningTitle}>Complete Your Profile</AppText>
+              <AppText style={styles.warningSubtitle}>
+                Add your age, height, weight, and gender for accurate results
+              </AppText>
+            </View>
+            <ChevronRight size={IconSize.md} color={Colors.text.tertiary} />
+          </TouchableOpacity>
+        )}
+
+        {questionnaireIncomplete && (
+          <TouchableOpacity
+            style={styles.warningCard}
+            onPress={onCompleteQuestionnaire}
+            activeOpacity={0.7}>
+            <View style={styles.warningIconContainer}>
+              <AlertTriangle size={IconSize.lg} color={Colors.red[500]} />
+            </View>
+            <View style={styles.warningTextContainer}>
+              <AppText style={styles.warningTitle}>Complete Questionnaire</AppText>
+              <AppText style={styles.warningSubtitle}>
+                Answer all 28 questions to get accurate risk assessment
+              </AppText>
+            </View>
+            <ChevronRight size={IconSize.md} color={Colors.text.tertiary} />
+          </TouchableOpacity>
+        )}
 
         {/* Quick Actions */}
         <TouchableOpacity style={styles.actionCard} onPress={onViewHistory} activeOpacity={0.7}>
@@ -296,6 +341,36 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   actionSubtitle: {
+    ...Typography.bodySmall,
+    color: Colors.text.secondary,
+  },
+  warningCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.surface,
+    borderWidth: 2,
+    borderColor: Colors.orange[300],
+    borderRadius: BorderRadius.lg,
+    padding: Spacing.lg,
+    marginBottom: Spacing.lg,
+  },
+  warningIconContainer: {
+    width: ComponentSize.iconContainerMd,
+    height: ComponentSize.iconContainerMd,
+    backgroundColor: Colors.orange[100],
+    borderRadius: BorderRadius.full,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: Spacing.lg,
+  },
+  warningTextContainer: {
+    flex: 1,
+  },
+  warningTitle: {
+    ...Typography.label,
+    marginBottom: 2,
+  },
+  warningSubtitle: {
     ...Typography.bodySmall,
     color: Colors.text.secondary,
   },

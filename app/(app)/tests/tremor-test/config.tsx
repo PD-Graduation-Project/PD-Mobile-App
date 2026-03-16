@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { ScrollView, View, TouchableOpacity, StyleSheet, Switch } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import AppText from '@/components/ui/AppText';
 import { AppHeader } from '@/components/ui/AppHeader';
 import Button from '@/components/ui/Button';
@@ -10,6 +10,11 @@ import { TREMOR_SUBTESTS } from '@/constants/tremorSubtests';
 import { Settings2, ChevronRight } from 'lucide-react-native';
 
 export default function TremorConfig() {
+  const { testSessionId: rawTestSessionId } = useLocalSearchParams<{
+    testSessionId?: string | string[];
+  }>();
+  const testSessionId = Array.isArray(rawTestSessionId) ? rawTestSessionId[0] : rawTestSessionId;
+
   const [enabledSubtests, setEnabledSubtests] = useState<Record<number, boolean>>(() =>
     Object.fromEntries(TREMOR_SUBTESTS.map((s) => [s.key, s.defaultEnabled]))
   );
@@ -29,7 +34,10 @@ export default function TremorConfig() {
     const config = JSON.stringify(enabledSubtests);
     router.push({
       pathname: '/tests/tremor-test/connecting',
-      params: { subtestConfig: config },
+      params: {
+        subtestConfig: config,
+        ...(testSessionId ? { testSessionId } : {}),
+      },
     });
   };
 

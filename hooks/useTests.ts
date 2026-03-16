@@ -111,3 +111,17 @@ export function useCompleteTest() {
     },
   });
 }
+
+export function useResetTest() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (testId: number | string) => apiClient.tests.reset(testId),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['tests'] }),
+        queryClient.invalidateQueries({ queryKey: ['groups'] }),
+      ]);
+    },
+  });
+}

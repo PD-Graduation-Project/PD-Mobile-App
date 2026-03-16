@@ -1,5 +1,5 @@
 import { ScrollView, View, StyleSheet } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Camera as CameraIcon } from 'lucide-react-native';
 import AppText from '@/components/ui/AppText';
 import { AppHeader } from '@/components/ui/AppHeader';
@@ -12,6 +12,11 @@ import { useTestsStore } from '@/store/testsStore';
 import { Colors } from '@/constants/Colors';
 
 export default function SpiralInstructions() {
+  const { testSessionId: rawTestSessionId } = useLocalSearchParams<{
+    testSessionId?: string | string[];
+  }>();
+  const testSessionId = Array.isArray(rawTestSessionId) ? rawTestSessionId[0] : rawTestSessionId;
+
   const reset = useSpiralTestStore((state) => state.reset);
   const startTest = useTestsStore((state) => state.startTest);
 
@@ -23,6 +28,13 @@ export default function SpiralInstructions() {
   }, [reset, startTest]);
 
   const handleStart = () => {
+    if (testSessionId) {
+      router.push({
+        pathname: '/tests/spiral-test/camera',
+        params: { testSessionId },
+      });
+      return;
+    }
     router.push('/tests/spiral-test/camera');
   };
 

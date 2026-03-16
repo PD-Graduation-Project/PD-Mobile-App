@@ -14,8 +14,12 @@ import { queryClient } from '@/providers/QueryProvider';
 type Stage = 'uploading' | 'done' | 'error';
 
 export default function SpeechUploading() {
-  const { recordingUri: rawUri } = useLocalSearchParams<{ recordingUri?: string | string[] }>();
+  const { recordingUri: rawUri, testSessionId: rawTestSessionId } = useLocalSearchParams<{
+    recordingUri?: string | string[];
+    testSessionId?: string | string[];
+  }>();
   const recordingUri = Array.isArray(rawUri) ? rawUri[0] : rawUri;
+  const testSessionId = Array.isArray(rawTestSessionId) ? rawTestSessionId[0] : rawTestSessionId;
 
   const [stage, setStage] = useState<Stage>('uploading');
   const [errorMessage, setErrorMessage] = useState('');
@@ -38,8 +42,11 @@ export default function SpeechUploading() {
         if (!recordingUri) throw new Error('No recording found');
         if (!groupId) throw new Error('No active test group — please return to test selection');
 
-        // 1. Create test session in the current group
-        const testSession = await apiClient.tests.create({ group_id: groupId, test_type: 'voice' });
+        // 1. Use existing reset session when available; otherwise create a new session
+        const existingId = testSessionId ? Number(testSessionId) : NaN;
+        const sessionId = Number.isFinite(existingId)
+          ? existingId
+          : (await apiClient.tests.create({ group_id: groupId, test_type: 'voice' })).id;
 
         // 2. Build FormData with the audio file
         const form = new FormData();
@@ -55,10 +62,10 @@ export default function SpeechUploading() {
         form.append('audio', { uri: recordingUri, name: filename, type: mime } as unknown as Blob);
 
         // 3. Upload to /tests/<id>/voice
-        await apiClient.tests.uploadVoice(testSession.id, form);
+        await apiClient.tests.uploadVoice(sessionId, form);
 
         // 4. Call /tests/<id>/complete to trigger inference
-        await apiClient.tests.complete(testSession.id);
+        await apiClient.tests.complete(sessionId);
 
         // Invalidate groups cache so home screen sees the updated group status
         void queryClient.invalidateQueries({ queryKey: ['groups'] });
@@ -71,7 +78,7 @@ export default function SpeechUploading() {
         setStage('error');
       }
     })();
-  }, [completeTest, groupId, recordingUri]);
+  }, [completeTest, groupId, recordingUri, testSessionId]);
 
   const handleDone = () => {
     router.dismissAll();

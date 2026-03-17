@@ -37,10 +37,11 @@ const getRiskColor = (risk: RiskLevel) => {
 
 /** Returns the display score (0–100) for a group, or null if no scores are available. */
 const groupScore = (group: TestGroup): number | null => {
-  if (group.overall_score != null) return Math.round(group.overall_score * 100);
+  if (group.overall_score != null) return Math.round((1 - group.overall_score) * 100);
   const scores = group.tests.map((t) => t.ml_score).filter((s): s is number => s != null);
   if (scores.length === 0) return null;
-  return Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 100);
+  const avgPdProb = scores.reduce((a, b) => a + b, 0) / scores.length;
+  return Math.round((1 - avgPdProb) * 100);
 };
 
 const getDisplayDate = (isoDate: string) =>
@@ -192,9 +193,15 @@ export default function HistoryScreen() {
             const riskColors = risk != null ? getRiskColor(risk) : null;
             const dateLabel = getDisplayDate(group.completed_at ?? group.created_at);
             const completedCount = group.tests.filter((t) => t.status === 'completed').length;
+            const isMLProcessing = group.ml_status === 'processing';
+            const isMLFailed = group.ml_status === 'failed';
             const statusLabel =
               group.status === 'completed'
-                ? `${completedCount}/3 tests`
+                ? isMLProcessing
+                  ? 'ML analyzing...'
+                  : isMLFailed
+                    ? 'ML failed'
+                    : `${completedCount}/3 tests`
                 : `${completedCount}/3 in progress`;
 
             return (
@@ -220,6 +227,23 @@ export default function HistoryScreen() {
                           style={[styles.riskBadge, { backgroundColor: riskColors.background }]}>
                           <AppText style={[styles.riskText, { color: riskColors.text }]}>
                             {risk} Risk
+                          </AppText>
+                        </View>
+                      ) : group.status === 'completed' && isMLProcessing ? (
+                        <View style={[styles.riskBadge, { backgroundColor: Colors.primary[100] }]}>
+                          <ActivityIndicator
+                            size={10}
+                            color={Colors.primary[500]}
+                            style={styles.inProgressSpinner}
+                          />
+                          <AppText style={[styles.riskText, { color: Colors.primary[700] }]}>
+                            Analyzing
+                          </AppText>
+                        </View>
+                      ) : group.status === 'completed' && isMLFailed ? (
+                        <View style={[styles.riskBadge, { backgroundColor: Colors.red[100] }]}>
+                          <AppText style={[styles.riskText, { color: Colors.red[700] }]}>
+                            Failed
                           </AppText>
                         </View>
                       ) : (

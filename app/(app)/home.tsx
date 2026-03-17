@@ -39,9 +39,9 @@ export default function Home() {
 
   const latestRisk =
     latestGroup?.overall_score != null
-      ? latestGroup.overall_score * 100 >= 85
+      ? (1 - latestGroup.overall_score) * 100 >= 85
         ? 'Low'
-        : latestGroup.overall_score * 100 >= 70
+        : (1 - latestGroup.overall_score) * 100 >= 70
           ? 'Medium'
           : 'High'
       : null;

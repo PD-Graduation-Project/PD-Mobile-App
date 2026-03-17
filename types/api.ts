@@ -112,11 +112,15 @@ export interface TestInput {
 
 export type GroupStatus = 'pending' | 'in_progress' | 'completed';
 
+export type MLStatus = 'pending' | 'processing' | 'completed' | 'failed' | null;
+
 export interface TestGroup {
   id: ID;
   user_id: ID;
   status: GroupStatus;
   overall_score: number | null;
+  ml_status: MLStatus;
+  ml_job_id: string | null;
   created_at: ISODateString;
   completed_at: ISODateString | null;
   tests: TestSession[];
@@ -133,6 +137,8 @@ export interface TestSession {
   created_at: ISODateString;
   completed_at: ISODateString | null;
   ml_score: number | null;
+  ml_status: MLStatus;
+  ml_job_id: string | null;
   inputs: TestInput[];
 }
 
@@ -304,7 +310,9 @@ export interface CompleteTestResponse {
   data: {
     message: string;
     status: TestStatus;
+    ml_status: MLStatus;
     ml_score: number | null;
+    ml_job_id: string | null;
     uploaded_count: number;
     expected_count: number;
     missing: MissingTremorInput[];

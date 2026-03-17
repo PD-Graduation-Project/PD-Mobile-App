@@ -64,6 +64,8 @@ let mockTestSessions: TestSession[] = [
     created_at: '2026-02-22T10:00:00.000Z',
     completed_at: '2026-02-22T10:13:00.000Z',
     ml_score: 81.4,
+    ml_status: 'completed',
+    ml_job_id: null,
     inputs: [
       {
         id: 'input_1',
@@ -88,6 +90,8 @@ let mockTestSessions: TestSession[] = [
     created_at: '2026-02-25T15:20:00.000Z',
     completed_at: '2026-02-25T15:25:00.000Z',
     ml_score: 73.1,
+    ml_status: 'completed',
+    ml_job_id: null,
     inputs: [
       {
         id: 'input_2',
@@ -110,6 +114,8 @@ let mockTestSessions: TestSession[] = [
     created_at: '2026-03-01T08:45:00.000Z',
     completed_at: '2026-03-01T08:47:00.000Z',
     ml_score: 67.9,
+    ml_status: 'completed',
+    ml_job_id: null,
     inputs: [
       {
         id: 'input_3',

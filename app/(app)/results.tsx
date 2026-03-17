@@ -11,13 +11,14 @@ import { useActiveGroupStore } from '@/store/activeGroupStore';
 import { Colors } from '@/constants/Colors';
 import { Spacing } from '@/constants/Spacing';
 import { Typography } from '@/constants/Typography';
-import type { TestSession } from '@/types/api';
+import type { TestSession, MLStatus } from '@/types/api';
 
 type RiskLevel = 'Low' | 'Medium' | 'High';
 
-// Backend scores are 0.0–1.0; convert to 0–100 for display
+// Backend scores are PD-probability (0.0–1.0).
+// Convert to a health-oriented score by using (1 - score), then map to 0–100.
 const toPercent = (score: number | null | undefined): number | null =>
-  score != null ? Math.round(score * 100) : null;
+  score != null ? Math.round((1 - score) * 100) : null;
 
 const getRiskFromScore = (score: number): RiskLevel => {
   if (score >= 85) return 'Low';
@@ -213,6 +214,7 @@ export default function ResultsScreen() {
             score={drawingScore}
             scoreLabel="Consistency Score"
             status={drawingTest?.status ?? null}
+            ml_status={drawingTest?.ml_status ?? null}
           />
           <TestScoreCard
             icon={<Mic size={24} color={Colors.primary[500]} />}
@@ -222,6 +224,7 @@ export default function ResultsScreen() {
             score={voiceScore}
             scoreLabel="Clarity Score"
             status={voiceTest?.status ?? null}
+            ml_status={voiceTest?.ml_status ?? null}
           />
           <TestScoreCard
             icon={<Activity size={24} color={Colors.orange[500]} />}
@@ -231,6 +234,7 @@ export default function ResultsScreen() {
             score={tremorScore}
             scoreLabel="Stability Score"
             status={tremorTest?.status ?? null}
+            ml_status={tremorTest?.ml_status ?? null}
           />
         </View>
 
@@ -268,6 +272,7 @@ interface TestScoreCardProps {
   score: number | null;
   scoreLabel: string;
   status: string | null;
+  ml_status: 'pending' | 'processing' | 'completed' | 'failed' | null;
 }
 
 function TestScoreCard({
@@ -278,28 +283,46 @@ function TestScoreCard({
   score,
   scoreLabel,
   status,
+  ml_status,
 }: TestScoreCardProps) {
   const isCompleted = status === 'completed';
   const isInProgress = status === 'in_progress' || status === 'pending';
+  const isMLProcessing = ml_status === 'processing';
+  const isMLFailed = ml_status === 'failed';
+
   const badgeText = isCompleted
-    ? score != null && score >= 70
-      ? 'Normal'
-      : 'Flagged'
+    ? isMLProcessing
+      ? 'Analyzing...'
+      : isMLFailed
+        ? 'Analysis Failed'
+        : score != null && score >= 70
+          ? 'Normal'
+          : 'Flagged'
     : isInProgress
       ? 'In Progress'
       : 'Not Done';
+
   const badgeColor =
-    isCompleted && score != null && score >= 70
-      ? Colors.green[800]
-      : isCompleted
+    isCompleted && isMLProcessing
+      ? Colors.primary[700]
+      : isCompleted && isMLFailed
         ? Colors.red[700]
-        : Colors.neutral[600];
+        : isCompleted && score != null && score >= 70
+          ? Colors.green[800]
+          : isCompleted
+            ? Colors.red[700]
+            : Colors.neutral[600];
+
   const badgeBg =
-    isCompleted && score != null && score >= 70
-      ? Colors.green[100]
-      : isCompleted
+    isCompleted && isMLProcessing
+      ? Colors.primary[100]
+      : isCompleted && isMLFailed
         ? Colors.red[100]
-        : Colors.neutral[100];
+        : isCompleted && score != null && score >= 70
+          ? Colors.green[100]
+          : isCompleted
+            ? Colors.red[100]
+            : Colors.neutral[100];
 
   return (
     <View style={styles.testCard}>
@@ -313,9 +336,9 @@ function TestScoreCard({
           style={[
             styles.testBadge,
             { backgroundColor: badgeBg },
-            isInProgress && styles.inProgressBadge,
+            (isInProgress || isMLProcessing) && styles.inProgressBadge,
           ]}>
-          {isInProgress && (
+          {(isInProgress || isMLProcessing) && (
             <ActivityIndicator
               size={10}
               color={Colors.primary[500]}
@@ -327,10 +350,21 @@ function TestScoreCard({
       </View>
       <View style={styles.progressBarContainer}>
         <View style={styles.progressBar}>
-          <View style={[styles.progressBarFill, { width: `${Math.max(0, score ?? 0)}%` }]} />
+          <View
+            style={[
+              styles.progressBarFill,
+              { width: `${Math.max(0, score ?? 0)}%` },
+              isMLProcessing && styles.processingBarFill,
+              isMLFailed && styles.failedBarFill,
+            ]}
+          />
         </View>
         <AppText style={styles.progressLabel}>
-          {scoreLabel}: {score != null ? `${score}%` : 'N/A'}
+          {isMLProcessing
+            ? 'ML Analysis in progress...'
+            : isMLFailed
+              ? 'ML Analysis failed'
+              : `${scoreLabel}: ${score != null ? `${score}%` : 'N/A'}`}
         </AppText>
       </View>
     </View>
@@ -481,6 +515,12 @@ const styles = StyleSheet.create({
   progressBarFill: {
     height: '100%',
     backgroundColor: Colors.green[500],
+  },
+  processingBarFill: {
+    backgroundColor: Colors.primary[500],
+  },
+  failedBarFill: {
+    backgroundColor: Colors.red[500],
   },
   progressLabel: {
     ...Typography.caption,

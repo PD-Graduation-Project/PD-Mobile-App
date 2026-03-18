@@ -1,6 +1,6 @@
 import { StyleSheet, View, ScrollView } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Activity, ChevronRight, Mic, Pencil } from 'lucide-react-native';
-import { Container } from '../ui/Container';
 import { AppHeader } from '../ui/AppHeader';
 import TestCard from '../ui/TestCard';
 import * as Progress from 'react-native-progress';
@@ -28,6 +28,8 @@ const TestSelectionScreen = ({
   backendStatuses = {},
   onRetry,
 }: TestSelectionProps) => {
+  const insets = useSafeAreaInsets();
+
   // Get state from Zustand store
   const tests = useTestsStore((state) => state.tests);
   const completedCount = useTestsStore((state) => state.getCompletedCount());
@@ -64,7 +66,7 @@ const TestSelectionScreen = ({
   ];
 
   return (
-    <Container>
+    <SafeAreaView style={styles.container} edges={['top']}>
       <AppHeader
         title="Test Selection"
         subtitle="Complete all three tests for comprehensive analysis"
@@ -107,7 +109,7 @@ const TestSelectionScreen = ({
       </ScrollView>
 
       {/* Bottom Action */}
-      <View style={styles.bottomContainer}>
+      <View style={[styles.bottomContainer, { paddingBottom: insets.bottom + Spacing.lg }]}>
         <Button
           variant={allTestsCompleted ? 'success' : 'outline'}
           size="lg"
@@ -118,11 +120,15 @@ const TestSelectionScreen = ({
           <AppText>View Results</AppText>
         </Button>
       </View>
-    </Container>
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: Colors.surface,
+  },
   progressHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -142,7 +148,7 @@ const styles = StyleSheet.create({
   },
   bottomContainer: {
     paddingHorizontal: Spacing['2xl'],
-    paddingVertical: Spacing.lg,
+    paddingTop: Spacing.lg,
     borderTopWidth: 1,
     borderTopColor: Colors.border,
     backgroundColor: Colors.surface,

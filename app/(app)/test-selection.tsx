@@ -44,7 +44,11 @@ export default function TestSelection() {
 
   // ── Fetch backend data ──────────────────────────────────────────────
   // For 'continue' mode: get the latest group from the backend
-  const { data: groupsData, isLoading: groupsLoading } = useGroups({ per_page: 1 });
+  const {
+    data: groupsData,
+    isLoading: groupsLoading,
+    isError: groupsError,
+  } = useGroups({ per_page: 1 });
   const latestGroup = groupsData?.data.groups?.[0] ?? null;
 
   // For both modes: once we have a groupId, fetch its full data (tests etc.)
@@ -91,7 +95,7 @@ export default function TestSelection() {
   useEffect(() => {
     // Don't re-run after initial setup completes
     if (didSetup.current) return;
-    // Wait until the groups query finishes loading
+    // Wait until the groups query finishes loading (or has an error)
     if (groupsLoading) return;
     // Don't run if we're already in the middle of creating a group
     if (isCreating) return;
@@ -160,6 +164,12 @@ export default function TestSelection() {
 
   // ── Navigation handlers ─────────────────────────────────────────────
   const handleStartTest = (testId: string) => {
+    // Prevent starting test while group is being created
+    if (isCreating || !groupId) {
+      // Alert.alert('Please wait', 'Preparing test session...');
+      return;
+    }
+
     const testRoutes: Record<string, string> = {
       'spiral-test': '/tests/spiral-test',
       'speech-test': '/tests/speech-test',

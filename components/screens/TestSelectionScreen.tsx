@@ -89,7 +89,8 @@ const TestSelectionScreen = ({
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}>
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled">
         {testDefinitions.map((testDef) => (
           <TestCard
             key={testDef.id}

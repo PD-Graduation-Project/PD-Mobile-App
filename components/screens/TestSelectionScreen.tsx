@@ -146,6 +146,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: Colors.border,
     backgroundColor: Colors.surface,
+    zIndex: 100,
   },
 });
 

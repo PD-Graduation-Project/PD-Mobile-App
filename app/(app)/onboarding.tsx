@@ -8,7 +8,7 @@ import {
   NativeSyntheticEvent,
   NativeScrollEvent,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import AppText from '@/components/ui/AppText';
 import {
@@ -44,6 +44,7 @@ const getIcon = (name: IconName, size: number, color: string) => {
 };
 
 export default function OnBoarding() {
+  const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const [currentStep, setCurrentStep] = useState(0); // 0-2: welcome slides, 3-30: questions, 31: completion
   const [answers, setAnswers] = useState<QuestionnaireUpdateRequest>({});
@@ -163,7 +164,7 @@ export default function OnBoarding() {
               index,
             })}
           />
-          <View style={styles.footer}>
+          <View style={[styles.footer, { paddingBottom: insets.bottom + Spacing.lg }]}>
             <View style={styles.pagination}>
               {WELCOME_SLIDES.map((_, i) => (
                 <View key={i} style={[styles.dot, currentStep === i && styles.activeDot]} />
@@ -237,7 +238,7 @@ export default function OnBoarding() {
               your risk profile.
             </AppText>
           </View>
-          <View style={styles.footer}>
+          <View style={[styles.footer, { paddingBottom: insets.bottom + Spacing.lg }]}>
             <Button
               onPress={handleComplete}
               style={styles.fullWidthButton}
@@ -266,7 +267,6 @@ const styles = StyleSheet.create({
   skipButton: {
     alignSelf: 'flex-end',
     padding: Spacing.lg,
-    zIndex: 10,
   },
   skipText: {
     ...Typography.buttonSmall,
@@ -313,7 +313,7 @@ const styles = StyleSheet.create({
   },
   footer: {
     padding: Spacing['2xl'],
-    paddingBottom: Spacing['4xl'],
+    paddingBottom: Spacing.lg,
   },
   pagination: {
     flexDirection: 'row',

@@ -111,7 +111,10 @@ export default function DevicesScreen() {
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
       <AppHeader title="My Devices" />
 
-      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled">
         <View style={styles.section}>
           <AppText style={styles.sectionTitle}>Paired Devices</AppText>
 
@@ -305,8 +308,9 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
     borderRadius: BorderRadius.md,
     paddingHorizontal: Spacing.lg,
-    height: ComponentSize.buttonMd,
-    ...Typography.body,
+    paddingVertical: Spacing.md,
+    minHeight: ComponentSize.buttonMd,
+    fontSize: Typography.body.fontSize,
     color: Colors.text.primary,
   },
   pairButton: {

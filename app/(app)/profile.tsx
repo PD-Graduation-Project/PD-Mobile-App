@@ -278,8 +278,9 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
     borderRadius: BorderRadius.md,
     paddingHorizontal: Spacing.lg,
-    height: ComponentSize.buttonMd,
-    ...Typography.body,
+    paddingVertical: Spacing.md,
+    minHeight: ComponentSize.buttonMd,
+    fontSize: Typography.body.fontSize,
     color: Colors.text.primary,
   },
   row: {

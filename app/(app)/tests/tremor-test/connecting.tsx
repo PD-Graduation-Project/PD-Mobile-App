@@ -39,7 +39,9 @@ export default function TremorConnecting() {
 
         setTimeout(async () => {
           try {
-            if (!groupId) throw new Error('No active test group');
+            if (!groupId) throw new Error('No active test group - please return to test selection');
+
+            console.log('[Tremor] Creating test session for group:', groupId);
 
             // Parse the subtest config to build the tremor config object
             let config: TremorConfig = {};
@@ -65,8 +67,16 @@ export default function TremorConnecting() {
                   })
                 ).id;
 
+            console.log(
+              '[Tremor] Test session created:',
+              sessionId,
+              'Now sending start command...'
+            );
+
             // Call start endpoint to notify ESP32 device
             await apiClient.tests.start(sessionId);
+
+            console.log('[Tremor] Start command sent successfully');
 
             router.replace({
               pathname: '/tests/tremor-test/testing',

@@ -164,9 +164,15 @@ export default function TestSelection() {
 
   // ── Navigation handlers ─────────────────────────────────────────────
   const handleStartTest = (testId: string) => {
-    // Prevent starting test while group is being created
-    if (isCreating || !groupId) {
-      // Alert.alert('Please wait', 'Preparing test session...');
+    // If group is being created, show alert and don't navigate
+    if (isCreating) {
+      Alert.alert('Please wait', 'Preparing test session...');
+      return;
+    }
+
+    // If no groupId, create a new group first
+    if (!groupId) {
+      Alert.alert('Error', 'No active test group. Please try again.');
       return;
     }
 

@@ -16,6 +16,7 @@ import type {
   RefreshRequest,
   RefreshResponse,
   ResetTestResponse,
+  StartTestResponse,
   Session,
   SessionsResponse,
   TestGroup,
@@ -154,6 +155,11 @@ export const realApi = {
 
     async reset(testId: number | string): Promise<ResetTestResponse> {
       const res = await api.post<ResetTestResponse>(`/tests/${testId}/reset`);
+      return res.data;
+    },
+
+    async start(testId: number | string): Promise<StartTestResponse> {
+      const res = await api.post<StartTestResponse>(`/tests/${testId}/start`);
       return res.data;
     },
   },

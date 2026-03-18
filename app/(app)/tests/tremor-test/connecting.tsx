@@ -65,6 +65,9 @@ export default function TremorConnecting() {
                   })
                 ).id;
 
+            // Call start endpoint to notify ESP32 device
+            await apiClient.tests.start(sessionId);
+
             router.replace({
               pathname: '/tests/tremor-test/testing',
               params: {

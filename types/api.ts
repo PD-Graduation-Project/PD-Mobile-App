@@ -329,6 +329,13 @@ export interface ResetTestResponse {
   };
 }
 
+export interface StartTestResponse {
+  success: true;
+  data: {
+    message: string;
+  };
+}
+
 // Group endpoint types
 
 export interface GroupListParams {

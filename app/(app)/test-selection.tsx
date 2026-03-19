@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { Alert, BackHandler } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Alert, BackHandler, ActivityIndicator, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import TestSelectionScreen from '@/components/screens/TestSelectionScreen';
 import { useTestsStore } from '@/store/testsStore';
@@ -8,6 +8,8 @@ import { useGroup, useGroups, useResetTest } from '@/hooks/useTests';
 import { apiClient } from '@/services/apiClient';
 import { queryClient } from '@/providers/QueryProvider';
 import type { TestSession, TestStatus } from '@/types/api';
+import AppText from '@/components/ui/AppText';
+import { Colors } from '@/constants/Colors';
 
 // Map backend test_type → local store test id
 const TEST_TYPE_TO_ID: Record<TestSession['test_type'], string> = {
@@ -34,9 +36,14 @@ export default function TestSelection() {
 
   const groupId = useActiveGroupStore((s) => s.groupId);
   const isCreating = useActiveGroupStore((s) => s.isCreating);
+  const groupError = useActiveGroupStore((s) => s.error);
   const setGroupId = useActiveGroupStore((s) => s.setGroupId);
   const setCreating = useActiveGroupStore((s) => s.setCreating);
   const setError = useActiveGroupStore((s) => s.setError);
+  const clearGroup = useActiveGroupStore((s) => s.clearGroup);
+
+  // Local loading state to track if we're waiting for initial setup
+  const [isInitializing, setIsInitializing] = useState(true);
 
   // Track whether the initial setup effect has run so it doesn't re-fire on
   // every React Query refetch of the group data.
@@ -103,6 +110,7 @@ export default function TestSelection() {
     if (effectiveMode === 'new') {
       // User explicitly wants a new group (pressed the + button)
       didSetup.current = true;
+      setIsInitializing(true);
       resetAllTests(); // resets tests + clears groupId internally
       createNewGroup();
       return;
@@ -112,16 +120,25 @@ export default function TestSelection() {
     if (latestGroup && (latestGroup.status === 'pending' || latestGroup.status === 'in_progress')) {
       // Resume existing in-progress group
       didSetup.current = true;
+      setIsInitializing(false);
       setGroupId(latestGroup.id);
       syncBackendTests(latestGroup.tests ?? []);
     } else {
       // No in-progress group exists — create a fresh one
       didSetup.current = true;
+      setIsInitializing(true);
       resetAllTests();
       createNewGroup();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [groupsLoading, latestGroup, effectiveMode, isCreating]);
+
+  // Track when group is ready
+  useEffect(() => {
+    if (groupId && isInitializing) {
+      setIsInitializing(false);
+    }
+  }, [groupId, isInitializing]);
 
   // ── When activeGroup data arrives (or updates), keep local store in sync ──
   useEffect(() => {
@@ -133,16 +150,19 @@ export default function TestSelection() {
   // ── Helpers ─────────────────────────────────────────────────────────
   const createNewGroup = useCallback(() => {
     setCreating(true);
+    setIsInitializing(true);
     apiClient.groups
       .create()
       .then((group) => {
         setGroupId(group.id);
+        setIsInitializing(false);
         // Invalidate groups cache so home screen picks up the new group immediately
         queryClient.invalidateQueries({ queryKey: ['groups'] });
       })
       .catch((err) => {
         const msg = err instanceof Error ? err.message : 'Failed to create test group';
         setError(msg);
+        setIsInitializing(false);
       });
   }, [setCreating, setGroupId, setError]);
 
@@ -163,17 +183,20 @@ export default function TestSelection() {
   );
 
   // ── Navigation handlers ─────────────────────────────────────────────
-  const handleStartTest = (testId: string) => {
-    // If group is being created, show alert and don't navigate
-    if (isCreating) {
-      Alert.alert('Please wait', 'Preparing test session...');
-      return;
-    }
-
+  const handleStartTest = async (testId: string) => {
     // If no groupId, create a new group first
     if (!groupId) {
-      Alert.alert('Error', 'No active test group. Please try again.');
-      return;
+      setIsInitializing(true);
+      try {
+        const group = await apiClient.groups.create();
+        setGroupId(group.id);
+        queryClient.invalidateQueries({ queryKey: ['groups'] });
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Failed to create test group';
+        setError(msg);
+        setIsInitializing(false);
+        return;
+      }
     }
 
     const testRoutes: Record<string, string> = {
@@ -229,6 +252,52 @@ export default function TestSelection() {
       ]
     );
   };
+
+  // Show loading while initializing
+  if (isInitializing || groupsLoading) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          justifyContent: 'center',
+          alignItems: 'center',
+          backgroundColor: Colors.surface,
+        }}>
+        <ActivityIndicator size="large" color={Colors.primary[500]} />
+        <AppText style={{ marginTop: 16, color: Colors.text.secondary }}>
+          {isCreating ? 'Creating test session...' : 'Loading...'}
+        </AppText>
+      </View>
+    );
+  }
+
+  // Show error if group creation failed
+  if (groupError) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          justifyContent: 'center',
+          alignItems: 'center',
+          backgroundColor: Colors.surface,
+          padding: 24,
+        }}>
+        <AppText style={{ color: Colors.red[500], textAlign: 'center', marginBottom: 16 }}>
+          {groupError}
+        </AppText>
+        <AppText
+          style={{ color: Colors.primary[500] }}
+          onPress={() => {
+            clearGroup();
+            didSetup.current = false;
+            setIsInitializing(true);
+            createNewGroup();
+          }}>
+          Tap to retry
+        </AppText>
+      </View>
+    );
+  }
 
   return (
     <TestSelectionScreen

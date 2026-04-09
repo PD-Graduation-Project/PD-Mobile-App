@@ -46,7 +46,11 @@ export default function HomeScreen({
           <AppText style={styles.welcomeText}>Welcome back,</AppText>
           <AppText style={styles.userName}>{userName}</AppText>
         </View>
-        <TouchableOpacity style={styles.settingsButton} onPress={onSettings} activeOpacity={0.7}>
+        <TouchableOpacity
+          style={styles.settingsButton}
+          onPress={onSettings}
+          activeOpacity={0.7}
+          testID="settings-button">
           <Settings size={IconSize.lg} color={Colors.neutral[700]} />
         </TouchableOpacity>
       </View>

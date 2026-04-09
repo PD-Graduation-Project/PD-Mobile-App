@@ -14,6 +14,7 @@
       "output": "static",
       "favicon": "./assets/favicon.png"
     },
+    "jsEngine": "hermes",
     "plugins": [
       "expo-router",
       [
@@ -41,7 +42,8 @@
       "**/*"
     ],
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.anonymous.pddetectionapp"
     },
     "android": {
       "adaptiveIcon": {
@@ -50,7 +52,8 @@
       },
       "permissions": [
         "android.permission.CAMERA",
-        "android.permission.RECORD_AUDIO"
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
       ],
       "package": "com.anonymous.pddetectionapp"
     }

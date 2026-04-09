@@ -37,8 +37,12 @@ const getRiskColor = (risk: RiskLevel) => {
 
 /** Returns the display score (0–100) for a group, or null if no scores are available. */
 const groupScore = (group: TestGroup): number | null => {
-  if (group.overall_score != null) return Math.round((1 - group.overall_score) * 100);
-  const scores = group.tests.map((t) => t.ml_score).filter((s): s is number => s != null);
+  if (group.overall_score != null && !isNaN(group.overall_score)) {
+    return Math.round((1 - group.overall_score) * 100);
+  }
+  const scores = group.tests
+    .map((t) => t.ml_score)
+    .filter((s): s is number => s != null && !isNaN(s));
   if (scores.length === 0) return null;
   const avgPdProb = scores.reduce((a, b) => a + b, 0) / scores.length;
   return Math.round((1 - avgPdProb) * 100);
@@ -88,7 +92,7 @@ export default function HistoryScreen() {
 
   const allGroups: TestGroup[] = useMemo(
     () =>
-      (groupsData?.data.groups ?? [])
+      (groupsData?.data?.groups ?? [])
         .slice()
         .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()),
     [groupsData]

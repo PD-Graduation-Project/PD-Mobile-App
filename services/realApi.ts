@@ -172,12 +172,22 @@ export const realApi = {
 
     async list(params?: GroupListParams): Promise<GroupListResponse> {
       const res = await api.get<GroupListResponse>('/groups', { params });
+
       return res.data;
     },
 
     async get(groupId: number | string): Promise<TestGroup> {
-      const res = await api.get<{ success: true; data: TestGroup }>(`/groups/${groupId}`);
-      return res.data.data;
+      const res = await api.get<{ success?: boolean; data?: TestGroup; error?: string }>(
+        `/groups/${groupId}`
+      );
+
+      const payload = res.data as { data?: TestGroup; error?: string };
+
+      if (!payload?.data) {
+        throw new Error(payload?.error ?? `Invalid group response for group ${groupId}`);
+      }
+
+      return payload.data;
     },
   },
 

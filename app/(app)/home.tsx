@@ -29,19 +29,18 @@ export default function Home() {
 
   // Check if the user has completed all 3 tests locally but the backend
   // hasn't caught up yet (ESP32 delay) — if so, poll until status flips.
-  const allLocalTestsDone = useTestsStore((s) => s.areAllTestsCompleted)();
+  const tests = useTestsStore((s) => s.tests);
+  const allLocalTestsDone = Object.values(tests).every((t) => t.status === 'completed');
 
-  // Fetch the most recent group — source of truth for button state.
-  // Poll every 3 s when we're waiting for the backend to mark the group
-  // as completed (e.g. waiting for the ESP32 tremor upload to finish).
-  const { data: groupsData } = useGroups({ per_page: 1 }, allLocalTestsDone ? 3000 : undefined);
-  const latestGroup = groupsData?.data.groups?.[0] ?? null;
+  // Fetch groups - get enough to check for any completed group
+  const { data: groupsData } = useGroups({ per_page: 50 }, allLocalTestsDone ? 3000 : undefined);
+  const latestGroup = groupsData?.data?.groups?.[0] ?? null;
 
   const latestRisk =
-    latestGroup?.overall_score != null
-      ? (1 - latestGroup.overall_score) * 100 >= 85
+    latestGroup?.overall_score != null && !isNaN(latestGroup.overall_score as number)
+      ? (1 - (latestGroup.overall_score as number)) * 100 >= 85
         ? 'Low'
-        : (1 - latestGroup.overall_score) * 100 >= 70
+        : (1 - (latestGroup.overall_score as number)) * 100 >= 70
           ? 'Medium'
           : 'High'
       : null;
@@ -50,25 +49,29 @@ export default function Home() {
   const backendCompletedCount =
     latestGroup?.tests?.filter((t) => t.status === 'completed').length ?? 0;
 
-  // Group states
-  const hasAnyGroup = latestGroup !== null;
-  const lastGroupCompleted = latestGroup?.status === 'completed';
+  // Group states - check if ANY completed group exists
+  const hasAnyGroup = (groupsData?.data?.total ?? 0) > 0;
+  const hasCompletedGroup =
+    groupsData?.data?.groups?.some((g) => g.status === 'completed') ?? false;
 
   // Continue button label
   const continueLabel = !hasAnyGroup
     ? 'Start First Test'
-    : lastGroupCompleted
+    : hasCompletedGroup
       ? 'View Last Test'
       : backendCompletedCount > 0
         ? 'Continue Tests'
         : 'Start Tests';
 
-  // + button: only shown when there's at least one group, only enabled when completed
-  const showNewGroupButton = hasAnyGroup;
-  const newGroupEnabled = lastGroupCompleted;
+  // + button: only shown when there's at least one completed group
+  const showNewGroupButton = hasCompletedGroup;
+  const newGroupEnabled = true;
 
   const handleContinueOrView = () => {
-    router.push({ pathname: '/test-selection', params: { mode: 'continue' } });
+    router.push({
+      pathname: '/test-selection',
+      params: { mode: 'continue' },
+    });
   };
 
   const handleStartNewGroup = () => {

@@ -1,5 +1,4 @@
 import { create } from 'zustand';
-import { useActiveGroupStore } from './activeGroupStore';
 
 export type TestStatus = 'not-started' | 'in-progress' | 'completed';
 
@@ -186,7 +185,6 @@ export const useTestsStore = create<TestsState>()((set, get) => ({
 
   resetAllTests: () => {
     set({ tests: initialTests });
-    useActiveGroupStore.getState().clearGroup();
   },
 
   addTestResultToHistory: (result) => {

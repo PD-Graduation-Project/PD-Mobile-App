@@ -36,7 +36,7 @@ export default function LoginScreen() {
       setLoading(true);
       setError(null);
       await login(email, password);
-      router.replace('/home');
+      router.replace('/(app)/home');
     } catch (err: any) {
       setError(err.message || 'Failed to sign in. Please try again.');
     } finally {
@@ -54,7 +54,7 @@ export default function LoginScreen() {
             <View style={styles.logoContainer}>
               <Activity size={48} color={Colors.primary[600]} />
             </View>
-            <AppText style={styles.title}>Welcome Back</AppText>
+            <AppText style={styles.title}>Hey There!</AppText>
             <AppText style={styles.subtitle}>Sign in to continue</AppText>
           </View>
 

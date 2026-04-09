@@ -31,11 +31,23 @@ export default function TestSelection() {
   const didSetup = useRef(false);
 
   const { data: groupsData } = useGroups({ per_page: 1 });
-  const latestGroup = groupsData?.data.groups?.[0] ?? null;
+  const latestGroup = groupsData?.data?.groups?.[0] ?? null;
 
   const { data: activeGroup } = useGroup(groupId);
 
   const { mutateAsync: resetTestSession } = useResetTest();
+
+  useEffect(() => {
+    didSetup.current = false;
+  }, [mode]);
+
+  // Handle new mode immediately, don't wait for latestGroup
+  useEffect(() => {
+    if (effectiveMode === 'new') {
+      setGroupId(0);
+      void resetAllTests();
+    }
+  }, [effectiveMode]);
 
   const { sessionIds, backendStatuses } = useMemo(() => {
     const ids: Record<string, number | null> = {
@@ -74,8 +86,6 @@ export default function TestSelection() {
 
     if (effectiveMode === 'new') {
       didSetup.current = true;
-      resetAllTests();
-      createGroup();
       return;
     }
 
@@ -85,8 +95,8 @@ export default function TestSelection() {
       syncBackendTests(latestGroup.tests ?? []);
     } else {
       didSetup.current = true;
-      resetAllTests();
-      createGroup();
+      setGroupId(0);
+      void resetAllTests();
     }
   }, [latestGroup, effectiveMode]);
 

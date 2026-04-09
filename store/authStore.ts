@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 import type { AuthUser } from '@/types/api';
-import { realApi } from '@/services/realApi';
 import {
   clearTokens,
   getAccessToken,
@@ -9,8 +8,6 @@ import {
   setRefreshToken,
 } from '@/services/tokenStorage';
 import { queryClient } from '@/providers/QueryProvider';
-import { useTestsStore } from '@/store/testsStore';
-import { useActiveGroupStore } from '@/store/activeGroupStore';
 
 interface AuthState {
   user: AuthUser | null;
@@ -24,6 +21,16 @@ interface AuthState {
   register: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   hydrate: () => Promise<void>;
+}
+
+async function resetSessionState(): Promise<void> {
+  const [{ useTestsStore }, { useActiveGroupStore }] = await Promise.all([
+    import('@/store/testsStore'),
+    import('@/store/activeGroupStore'),
+  ]);
+
+  useTestsStore.getState().resetAllTests();
+  useActiveGroupStore.getState().clearGroup();
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
@@ -45,6 +52,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   login: async (email, password) => {
     set({ isLoading: true });
     try {
+      const { realApi } = await import('@/services/realApi');
       const response = await realApi.auth.login({ email, password });
       await Promise.all([
         setAccessToken(response.access_token),
@@ -52,8 +60,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       ]);
       // Wipe any stale cache from a previous session / user
       queryClient.clear();
-      useTestsStore.getState().resetAllTests();
-      useActiveGroupStore.getState().clearGroup();
+      await resetSessionState();
       set({
         user: response.user,
         isAuthenticated: true,
@@ -66,6 +73,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   register: async (email, password) => {
     set({ isLoading: true });
     try {
+      const { realApi } = await import('@/services/realApi');
       const response = await realApi.auth.register({ email, password });
       await Promise.all([
         setAccessToken(response.access_token),
@@ -73,8 +81,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       ]);
       // Wipe any stale cache from a previous session / user
       queryClient.clear();
-      useTestsStore.getState().resetAllTests();
-      useActiveGroupStore.getState().clearGroup();
+      await resetSessionState();
       set({
         user: response.user,
         isAuthenticated: true,
@@ -87,6 +94,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   logout: async () => {
     set({ isLoading: true });
     try {
+      const { realApi } = await import('@/services/realApi');
       const refreshToken = await getRefreshToken();
       if (refreshToken) {
         await realApi.auth.logout({ refresh_token: refreshToken });
@@ -97,8 +105,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       // Wipe React Query cache so the next user never sees stale data
       queryClient.clear();
       // Reset local Zustand stores
-      useTestsStore.getState().resetAllTests();
-      useActiveGroupStore.getState().clearGroup();
+      await resetSessionState();
       set({
         user: null,
         isAuthenticated: false,
@@ -111,6 +118,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     set({ isLoading: true });
 
     try {
+      const { realApi } = await import('@/services/realApi');
       const accessToken = await getAccessToken();
 
       if (!accessToken) {

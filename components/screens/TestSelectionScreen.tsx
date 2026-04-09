@@ -32,13 +32,11 @@ const TestSelectionScreen = ({
 
   // Get state from Zustand store
   const tests = useTestsStore((state) => state.tests);
-  const completedCount = useTestsStore((state) => state.getCompletedCount());
-  const totalCount = useTestsStore((state) => state.getTotalCount());
-  const progress = useTestsStore((state) => state.getProgress());
-  const allTestsCompleted = useTestsStore((state) => state.areAllTestsCompleted());
-  const anyTestStarted = useTestsStore((state) =>
-    Object.values(state.tests).some((t) => t.status !== 'not-started')
-  );
+  const completedCount = Object.values(tests).filter((t) => t.status === 'completed').length;
+  const totalCount = Object.keys(tests).length;
+  const progress = totalCount > 0 ? completedCount / totalCount : 0;
+  const allTestsCompleted = completedCount === totalCount;
+  const anyTestStarted = Object.values(tests).some((t) => t.status !== 'not-started');
 
   // Test definitions
   const testDefinitions = [

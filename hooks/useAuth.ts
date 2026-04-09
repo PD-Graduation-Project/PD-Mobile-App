@@ -22,12 +22,13 @@ export function useAuth() {
 export function useHydration() {
   const hydrate = useAuthStore((state) => state.hydrate);
   const isHydrated = useAuthStore((state) => state.isHydrated);
+  const isLoading = useAuthStore((state) => state.isLoading);
 
   useEffect(() => {
-    if (!isHydrated) {
+    if (!isHydrated && !isLoading) {
       void hydrate();
     }
-  }, [isHydrated, hydrate]);
+  }, [isHydrated, isLoading, hydrate]);
 
   return { isHydrated };
 }

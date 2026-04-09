@@ -2,10 +2,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/services/apiClient';
 import type { PairDeviceRequest } from '@/types/api';
 
-export function useDevices() {
+export function useDevices(refetchInterval?: number) {
   return useQuery({
     queryKey: ['devices'] as const,
     queryFn: () => apiClient.devices.list(),
+    refetchInterval,
+    refetchOnMount: true,
   });
 }
 

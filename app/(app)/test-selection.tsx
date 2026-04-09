@@ -41,14 +41,6 @@ export default function TestSelection() {
     didSetup.current = false;
   }, [mode]);
 
-  // Handle new mode immediately, don't wait for latestGroup
-  useEffect(() => {
-    if (effectiveMode === 'new') {
-      setGroupId(0);
-      void resetAllTests();
-    }
-  }, [effectiveMode]);
-
   const { sessionIds, backendStatuses } = useMemo(() => {
     const ids: Record<string, number | null> = {
       'spiral-test': null,
@@ -83,20 +75,18 @@ export default function TestSelection() {
 
   useEffect(() => {
     if (didSetup.current) return;
+    didSetup.current = true;
 
     if (effectiveMode === 'new') {
-      didSetup.current = true;
+      setGroupId(0);
+      void resetAllTests();
       return;
     }
 
+    // continue mode - load existing group if in progress
     if (latestGroup && (latestGroup.status === 'pending' || latestGroup.status === 'in_progress')) {
-      didSetup.current = true;
       setGroupId(latestGroup.id);
       syncBackendTests(latestGroup.tests ?? []);
-    } else {
-      didSetup.current = true;
-      setGroupId(0);
-      void resetAllTests();
     }
   }, [latestGroup, effectiveMode]);
 

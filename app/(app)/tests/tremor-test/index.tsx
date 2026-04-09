@@ -1,12 +1,13 @@
 import { ScrollView, View, StyleSheet } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Activity, Smartphone } from 'lucide-react-native';
+import { Activity, Smartphone, Wifi, WifiOff } from 'lucide-react-native';
 import AppText from '@/components/ui/AppText';
 import { AppHeader } from '@/components/ui/AppHeader';
 import Button from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { useEffect } from 'react';
 import { useTestsStore } from '@/store/testsStore';
+import { useDevices } from '@/hooks/useDevices';
 import { Colors } from '@/constants/Colors';
 
 export default function TremorInstructions() {
@@ -16,9 +17,10 @@ export default function TremorInstructions() {
   const testSessionId = Array.isArray(rawTestSessionId) ? rawTestSessionId[0] : rawTestSessionId;
 
   const startTest = useTestsStore((state) => state.startTest);
+  const { data: devices, isLoading: devicesLoading } = useDevices(5000); // Poll every 5 seconds
+  const connectedDevice = devices?.find((d) => d.is_connected);
 
   useEffect(() => {
-    // Mark test as in-progress when entering instructions
     startTest('tremor-test');
   }, [startTest]);
 
@@ -34,7 +36,6 @@ export default function TremorInstructions() {
   };
 
   const handleBack = () => {
-    // When going back, reset the test status to not-started
     const resetTest = useTestsStore.getState().resetTest;
     resetTest('tremor-test');
     router.back();
@@ -45,6 +46,45 @@ export default function TremorInstructions() {
       <AppHeader title="Tremor Measurement" subtitle="Step 1 of 5" onBack={handleBack} />
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+        <View
+          style={[
+            styles.deviceStatusCard,
+            devicesLoading
+              ? styles.deviceStatusLoading
+              : connectedDevice
+                ? styles.deviceStatusConnected
+                : styles.deviceStatusDisconnected,
+          ]}>
+          {devicesLoading ? (
+            <>
+              <View style={styles.loadingSpinner} />
+              <AppText style={styles.deviceStatusTitleLoading}>
+                Checking device connection...
+              </AppText>
+            </>
+          ) : connectedDevice ? (
+            <>
+              <Wifi size={18} color={Colors.green[700]} />
+              <View style={styles.deviceStatusTextContainer}>
+                <AppText style={styles.deviceStatusTitleConnected}>
+                  Connected: {connectedDevice.name}
+                </AppText>
+                <AppText style={styles.deviceStatusSubtitleConnected}>Ready to start test</AppText>
+              </View>
+            </>
+          ) : (
+            <>
+              <WifiOff size={18} color={Colors.red[600]} />
+              <View style={styles.deviceStatusTextContainer}>
+                <AppText style={styles.deviceStatusTitleDisconnected}>No Device Connected</AppText>
+                <AppText style={styles.deviceStatusSubtitleDisconnected}>
+                  Connect an ESP32 device in Settings
+                </AppText>
+              </View>
+            </>
+          )}
+        </View>
+
         <View style={styles.needsCard}>
           <AppText style={styles.needsTitle}>What you&apos;ll need:</AppText>
           <View style={styles.listItem}>
@@ -134,6 +174,65 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 24,
     paddingVertical: 24,
+  },
+  deviceStatusCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 20,
+  },
+  deviceStatusLoading: {
+    backgroundColor: Colors.neutral[100],
+    borderWidth: 1.5,
+    borderColor: Colors.neutral[300],
+  },
+  deviceStatusConnected: {
+    backgroundColor: Colors.green[50],
+    borderWidth: 1.5,
+    borderColor: Colors.green[200],
+  },
+  deviceStatusDisconnected: {
+    backgroundColor: Colors.red[50],
+    borderWidth: 1.5,
+    borderColor: Colors.red[200],
+  },
+  loadingSpinner: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    borderWidth: 2,
+    borderColor: Colors.neutral[400],
+    borderTopColor: Colors.primary[500],
+  },
+  deviceStatusTitleLoading: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: Colors.text.secondary,
+  },
+  deviceStatusTextContainer: {
+    flex: 1,
+  },
+  deviceStatusTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+    marginBottom: 2,
+  },
+  deviceStatusTitleConnected: {
+    color: Colors.green[800],
+  },
+  deviceStatusTitleDisconnected: {
+    color: Colors.red[700],
+  },
+  deviceStatusSubtitle: {
+    fontSize: 13,
+  },
+  deviceStatusSubtitleConnected: {
+    color: Colors.green[600],
+  },
+  deviceStatusSubtitleDisconnected: {
+    color: Colors.red[600],
   },
   needsCard: {
     backgroundColor: Colors.orange[50],

@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { View, Animated, StyleSheet, Alert } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Activity } from 'lucide-react-native';
+import { Activity, Wifi, WifiOff } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AppText from '@/components/ui/AppText';
 import { Colors } from '@/constants/Colors';
 import { apiClient } from '@/services/apiClient';
 import { useActiveGroupStore } from '@/store/activeGroupStore';
+import { useDevices } from '@/hooks/useDevices';
 import type { TremorConfig } from '@/types/api';
 
 export default function TremorConnecting() {
@@ -18,9 +19,21 @@ export default function TremorConnecting() {
   const testSessionId = Array.isArray(rawTestSessionId) ? rawTestSessionId[0] : rawTestSessionId;
 
   const groupId = useActiveGroupStore((state) => state.groupId);
+  const { data: devices, isLoading: devicesLoading } = useDevices(3000); // Poll every 3 seconds
+
+  const connectedDevice = devices?.find((d) => d.is_connected);
 
   const [progress, setProgress] = useState(0);
+  const [deviceStatus, setDeviceStatus] = useState<'checking' | 'connected' | 'disconnected'>(
+    'checking'
+  );
   const progressAnim = useState(new Animated.Value(0))[0];
+
+  useEffect(() => {
+    if (devices !== undefined) {
+      setDeviceStatus(connectedDevice ? 'connected' : 'disconnected');
+    }
+  }, [devices, connectedDevice]);
 
   useEffect(() => {
     let currentProgress = 0;
@@ -41,13 +54,10 @@ export default function TremorConnecting() {
           try {
             if (!groupId) throw new Error('No active test group - please return to test selection');
 
-            console.log('[Tremor] Creating test session for group:', groupId);
-
             // Parse the subtest config to build the tremor config object
             let config: TremorConfig = {};
             try {
               const parsed = JSON.parse(subtestConfig ?? '{}') as Record<string, boolean>;
-              // Keys arrive as numbers from the config screen; convert to string keys
               config = Object.fromEntries(
                 Object.entries(parsed).map(([k, v]) => [String(k), v])
               ) as TremorConfig;
@@ -67,16 +77,8 @@ export default function TremorConnecting() {
                   })
                 ).id;
 
-            console.log(
-              '[Tremor] Test session created:',
-              sessionId,
-              'Now sending start command...'
-            );
-
             // Call start endpoint to notify ESP32 device
             await apiClient.tests.start(sessionId);
-
-            console.log('[Tremor] Start command sent successfully');
 
             router.replace({
               pathname: '/tests/tremor-test/testing',
@@ -85,7 +87,32 @@ export default function TremorConnecting() {
                 testId: String(sessionId),
               },
             });
-          } catch (err) {
+          } catch (err: any) {
+            // Handle 503 Service Unavailable - no device connected
+            if (err?.response?.status === 503 || err?.status === 503) {
+              Alert.alert(
+                'No Device Connected',
+                'Please connect an ESP32 device in Settings before starting the tremor test.',
+                [
+                  {
+                    text: 'Go to Settings',
+                    onPress: () => {
+                      router.dismissAll();
+                      router.replace('/(app)/settings');
+                    },
+                  },
+                  {
+                    text: 'Cancel',
+                    style: 'cancel',
+                    onPress: () => {
+                      router.dismissAll();
+                      router.replace('/(app)/test-selection');
+                    },
+                  },
+                ]
+              );
+              return;
+            }
             const msg = err instanceof Error ? err.message : 'Failed to start tremor test';
             Alert.alert('Error', msg, [
               {
@@ -102,7 +129,30 @@ export default function TremorConnecting() {
     }, 300);
 
     return () => clearInterval(interval);
-  }, [groupId, progressAnim, subtestConfig, testSessionId]);
+  }, [groupId, progressAnim, subtestConfig, testSessionId, connectedDevice]);
+
+  const getDeviceStatusIcon = () => {
+    if (devicesLoading) {
+      return <View style={styles.loadingSpinner} />;
+    }
+    switch (deviceStatus) {
+      case 'connected':
+        return <Wifi size={16} color={Colors.green[600]} />;
+      case 'disconnected':
+        return <WifiOff size={16} color={Colors.red[500]} />;
+      default:
+        return null;
+    }
+  };
+
+  const getDeviceStatusText = () => {
+    if (devicesLoading) return 'Checking device connection...';
+    if (deviceStatus === 'checking') return 'Checking device connection...';
+    if (deviceStatus === 'connected' && connectedDevice) {
+      return `Connected to ${connectedDevice.name}`;
+    }
+    return 'No ESP32 device connected';
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -111,6 +161,23 @@ export default function TremorConnecting() {
       </View>
       <AppText style={styles.title}>Initializing Sensors...</AppText>
       <AppText style={styles.description}>Connecting to motion sensors</AppText>
+
+      <View
+        style={[
+          styles.deviceStatusCard,
+          deviceStatus === 'disconnected' && styles.deviceStatusCardError,
+          devicesLoading && { backgroundColor: Colors.neutral[100] },
+        ]}>
+        {getDeviceStatusIcon()}
+        <AppText
+          style={[
+            styles.deviceStatusText,
+            deviceStatus === 'disconnected' && styles.deviceStatusTextError,
+          ]}>
+          {getDeviceStatusText()}
+        </AppText>
+      </View>
+
       <View style={styles.progressContainer}>
         <View style={styles.progressBar}>
           <Animated.View
@@ -182,5 +249,33 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: Colors.text.secondary,
     textAlign: 'center',
+  },
+  deviceStatusCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: Colors.neutral[100],
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    marginBottom: 24,
+  },
+  deviceStatusCardError: {
+    backgroundColor: Colors.red[50],
+  },
+  deviceStatusText: {
+    fontSize: 14,
+    color: Colors.text.secondary,
+  },
+  deviceStatusTextError: {
+    color: Colors.red[600],
+  },
+  loadingSpinner: {
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: Colors.neutral[400],
+    borderTopColor: Colors.primary[500],
   },
 });

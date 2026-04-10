@@ -1,14 +1,16 @@
-import { ScrollView, View, StyleSheet } from 'react-native';
+import { ScrollView, View, StyleSheet, TextInput, Modal, Alert } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Activity, Smartphone, Wifi, WifiOff } from 'lucide-react-native';
+import { Activity, Smartphone, Wifi, WifiOff, Bluetooth, X } from 'lucide-react-native';
 import AppText from '@/components/ui/AppText';
 import { AppHeader } from '@/components/ui/AppHeader';
 import Button from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTestsStore } from '@/store/testsStore';
-import { useDevices } from '@/hooks/useDevices';
+import { useDevices, usePairDevice } from '@/hooks/useDevices';
 import { Colors } from '@/constants/Colors';
+import { Spacing, BorderRadius, ComponentSize } from '@/constants/Spacing';
+import { Typography } from '@/constants/Typography';
 
 export default function TremorInstructions() {
   const { testSessionId: rawTestSessionId } = useLocalSearchParams<{
@@ -16,9 +18,15 @@ export default function TremorInstructions() {
   }>();
   const testSessionId = Array.isArray(rawTestSessionId) ? rawTestSessionId[0] : rawTestSessionId;
 
+  const [showPairModal, setShowPairModal] = useState(false);
+  const [pairDeviceId, setPairDeviceId] = useState('');
+  const [pairDeviceName, setPairDeviceName] = useState('');
+
   const startTest = useTestsStore((state) => state.startTest);
-  const { data: devices, isLoading: devicesLoading } = useDevices(5000); // Poll every 5 seconds
+  const { data: devices, isLoading: devicesLoading } = useDevices(5000);
+  const pairDevice = usePairDevice();
   const connectedDevice = devices?.find((d) => d.is_connected);
+  const hasPairedDevice = devices && devices.length > 0;
 
   useEffect(() => {
     startTest('tremor-test');
@@ -33,6 +41,31 @@ export default function TremorInstructions() {
       return;
     }
     router.push('/tests/tremor-test/config');
+  };
+
+  const handlePair = async () => {
+    const trimmedId = pairDeviceId.trim();
+    if (!trimmedId) {
+      Alert.alert('Error', 'Device ID is required');
+      return;
+    }
+
+    try {
+      await pairDevice.mutateAsync({
+        device_id: `ESP32-${trimmedId}`,
+        name: pairDeviceName.trim() || undefined,
+      });
+      setShowPairModal(false);
+      setPairDeviceId('');
+      setPairDeviceName('');
+      Alert.alert('Success', 'Device paired successfully');
+    } catch {
+      Alert.alert('Error', 'Failed to pair device');
+    }
+  };
+
+  const handleGoToDevices = () => {
+    router.push('/devices');
   };
 
   const handleBack = () => {
@@ -78,12 +111,29 @@ export default function TremorInstructions() {
               <View style={styles.deviceStatusTextContainer}>
                 <AppText style={styles.deviceStatusTitleDisconnected}>No Device Connected</AppText>
                 <AppText style={styles.deviceStatusSubtitleDisconnected}>
-                  Connect an ESP32 device in Settings
+                  {hasPairedDevice
+                    ? 'Device not connected. Check power.'
+                    : 'Pair a device to continue'}
                 </AppText>
               </View>
             </>
           )}
         </View>
+
+        {!connectedDevice && (
+          <View style={styles.deviceActionCard}>
+            {hasPairedDevice ? (
+              <Button variant="outline" size="sm" onPress={handleGoToDevices}>
+                <AppText>Go to Devices Settings</AppText>
+              </Button>
+            ) : (
+              <Button variant="primary" size="sm" onPress={() => setShowPairModal(true)}>
+                <Bluetooth size={16} color={Colors.surface} style={styles.buttonIconSmall} />
+                <AppText>Pair Device</AppText>
+              </Button>
+            )}
+          </View>
+        )}
 
         <View style={styles.needsCard}>
           <AppText style={styles.needsTitle}>What you&apos;ll need:</AppText>
@@ -156,11 +206,59 @@ export default function TremorInstructions() {
       </ScrollView>
 
       <View style={styles.footer}>
-        <Button variant="primary" onPress={handleStart}>
+        <Button variant="primary" onPress={handleStart} disabled={!connectedDevice}>
           <Activity size={20} color={Colors.surface} style={styles.buttonIcon} />
           <AppText style={styles.buttonText}>Start Sensor Test</AppText>
         </Button>
       </View>
+
+      <Modal visible={showPairModal} animationType="slide" transparent>
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeader}>
+              <AppText style={styles.modalTitle}>Pair Device</AppText>
+              <Button variant="ghost" size="sm" onPress={() => setShowPairModal(false)}>
+                <X size={20} color={Colors.text.secondary} />
+              </Button>
+            </View>
+
+            <AppText style={styles.modalSubtitle}>
+              Enter the ID from your ESP32 device label
+            </AppText>
+
+            <View style={styles.inputGroup}>
+              <AppText style={styles.label}>Device ID (numbers/letters after ESP32-)</AppText>
+              <View style={styles.idInputContainer}>
+                <AppText style={styles.idPrefix}>ESP32-</AppText>
+                <TextInput
+                  style={styles.idInput}
+                  value={pairDeviceId}
+                  onChangeText={setPairDeviceId}
+                  placeholder="A1B2C3"
+                  placeholderTextColor={Colors.neutral[400]}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+              </View>
+            </View>
+
+            <View style={styles.inputGroup}>
+              <AppText style={styles.label}>Device Name (Optional)</AppText>
+              <TextInput
+                style={styles.input}
+                value={pairDeviceName}
+                onChangeText={setPairDeviceName}
+                placeholder="e.g. Living Room ESP"
+                placeholderTextColor={Colors.neutral[400]}
+              />
+            </View>
+
+            <Button onPress={handlePair} loading={pairDevice.isPending} style={styles.pairButton}>
+              <AppText>Pair Device</AppText>
+            </Button>
+          </View>
+        </View>
+      </Modal>
     </Container>
   );
 }
@@ -349,5 +447,89 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     flexShrink: 0,
+  },
+  deviceActionCard: {
+    marginBottom: 20,
+  },
+  buttonIconSmall: {
+    marginRight: 6,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'flex-end',
+  },
+  modalContent: {
+    backgroundColor: Colors.surface,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    padding: Spacing['2xl'],
+    paddingBottom: Spacing['4xl'],
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: Spacing.sm,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: Colors.text.primary,
+  },
+  modalSubtitle: {
+    fontSize: 14,
+    color: Colors.text.secondary,
+    marginBottom: Spacing.xl,
+  },
+  inputGroup: {
+    marginBottom: Spacing.lg,
+  },
+  label: {
+    fontSize: 14,
+    fontWeight: '500',
+    marginBottom: Spacing.sm,
+    color: Colors.text.secondary,
+  },
+  input: {
+    backgroundColor: Colors.background,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: BorderRadius.md,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.md,
+    minHeight: ComponentSize.buttonMd,
+    fontSize: Typography.body.fontSize,
+    color: Colors.text.primary,
+  },
+  idInputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.background,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: BorderRadius.md,
+    minHeight: ComponentSize.buttonMd,
+  },
+  idPrefix: {
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.md,
+    fontSize: Typography.body.fontSize,
+    color: Colors.text.tertiary,
+    backgroundColor: Colors.neutral[100],
+    borderRightWidth: 1,
+    borderRightColor: Colors.border,
+    borderTopLeftRadius: BorderRadius.md,
+    borderBottomLeftRadius: BorderRadius.md,
+  },
+  idInput: {
+    flex: 1,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.md,
+    fontSize: Typography.body.fontSize,
+    color: Colors.text.primary,
+  },
+  pairButton: {
+    marginTop: Spacing.sm,
   },
 });

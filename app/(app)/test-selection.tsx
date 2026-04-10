@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, BackHandler } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import TestSelectionScreen from '@/components/screens/TestSelectionScreen';
@@ -29,6 +29,7 @@ export default function TestSelection() {
   const setGroupId = useActiveGroupStore((s) => s.setGroupId);
 
   const didSetup = useRef(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   const { data: groupsData } = useGroups({ per_page: 1 });
   const latestGroup = groupsData?.data?.groups?.[0] ?? null;
@@ -123,6 +124,27 @@ export default function TestSelection() {
     [completeTest, startTest]
   );
 
+  const handleRefresh = useCallback(async () => {
+    setIsRefreshing(true);
+    try {
+      await queryClient.invalidateQueries({ queryKey: ['groups'] });
+      if (groupId) {
+        await queryClient.invalidateQueries({ queryKey: ['groups', groupId] });
+      }
+      await queryClient.refetchQueries({ queryKey: ['groups'] });
+      if (groupId) {
+        const group = await queryClient.fetchQuery({ queryKey: ['groups', groupId] });
+        if (group?.tests) {
+          syncBackendTests(group.tests);
+        }
+      }
+    } catch (err) {
+      console.error('Failed to refresh:', err);
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, [groupId, syncBackendTests]);
+
   const handleStartTest = async (testId: string) => {
     if (!groupId) {
       const group = await apiClient.groups.create();
@@ -188,6 +210,8 @@ export default function TestSelection() {
       onViewResults={() => router.push('./results')}
       backendStatuses={backendStatuses}
       onRetry={handleRetry}
+      onRefresh={handleRefresh}
+      isRefreshing={isRefreshing}
     />
   );
 }

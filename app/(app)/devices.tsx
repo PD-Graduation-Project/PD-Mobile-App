@@ -20,14 +20,15 @@ export default function DevicesScreen() {
   const [deviceName, setDeviceName] = useState('');
 
   const handlePair = async () => {
-    if (!deviceId.trim()) {
+    const trimmedId = deviceId.trim();
+    if (!trimmedId) {
       Alert.alert('Error', 'Device ID is required');
       return;
     }
 
     try {
       const data: PairDeviceRequest = {
-        device_id: deviceId.trim(),
+        device_id: `ESP32-${trimmedId}`,
         name: deviceName.trim() || undefined,
       };
 
@@ -143,16 +144,19 @@ export default function DevicesScreen() {
           <AppText style={styles.sectionTitle}>Pair New Device</AppText>
           <View style={styles.pairCard}>
             <View style={styles.inputGroup}>
-              <AppText style={styles.label}>Device ID *</AppText>
-              <TextInput
-                style={styles.input}
-                value={deviceId}
-                onChangeText={setDeviceId}
-                placeholder="Enter ESP32 device ID"
-                placeholderTextColor={Colors.neutral[400]}
-                autoCapitalize="none"
-                autoCorrect={false}
-              />
+              <AppText style={styles.label}>Device ID (numbers/letters after ESP32-) *</AppText>
+              <View style={styles.idInputContainer}>
+                <AppText style={styles.idPrefix}>ESP32-</AppText>
+                <TextInput
+                  style={styles.idInput}
+                  value={deviceId}
+                  onChangeText={setDeviceId}
+                  placeholder="A1B2C3"
+                  placeholderTextColor={Colors.neutral[400]}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+              </View>
             </View>
 
             <View style={styles.inputGroup}>
@@ -310,6 +314,33 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.md,
     minHeight: ComponentSize.buttonMd,
+    fontSize: Typography.body.fontSize,
+    color: Colors.text.primary,
+  },
+  idInputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.background,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: BorderRadius.md,
+    minHeight: ComponentSize.buttonMd,
+  },
+  idPrefix: {
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.md,
+    fontSize: Typography.body.fontSize,
+    color: Colors.text.tertiary,
+    backgroundColor: Colors.neutral[100],
+    borderRightWidth: 1,
+    borderRightColor: Colors.border,
+    borderTopLeftRadius: BorderRadius.md,
+    borderBottomLeftRadius: BorderRadius.md,
+  },
+  idInput: {
+    flex: 1,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.md,
     fontSize: Typography.body.fontSize,
     color: Colors.text.primary,
   },

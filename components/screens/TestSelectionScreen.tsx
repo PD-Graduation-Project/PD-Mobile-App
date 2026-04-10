@@ -1,4 +1,4 @@
-import { StyleSheet, View, ScrollView } from 'react-native';
+import { StyleSheet, View, ScrollView, RefreshControl } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Activity, ChevronRight, Mic, Pencil } from 'lucide-react-native';
 import { AppHeader } from '../ui/AppHeader';
@@ -19,6 +19,8 @@ interface TestSelectionProps {
   onViewResults: () => void;
   backendStatuses?: Record<string, BackendTestStatus | null>;
   onRetry?: (testId: string) => void;
+  onRefresh?: () => void;
+  isRefreshing?: boolean;
 }
 
 const TestSelectionScreen = ({
@@ -27,6 +29,8 @@ const TestSelectionScreen = ({
   onViewResults,
   backendStatuses = {},
   onRetry,
+  onRefresh,
+  isRefreshing = false,
 }: TestSelectionProps) => {
   const insets = useSafeAreaInsets();
 
@@ -90,7 +94,15 @@ const TestSelectionScreen = ({
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled">
+        keyboardShouldPersistTaps="handled"
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={onRefresh}
+            tintColor={Colors.primary[500]}
+            colors={[Colors.primary[500]]}
+          />
+        }>
         {testDefinitions.map((testDef) => (
           <TestCard
             key={testDef.id}

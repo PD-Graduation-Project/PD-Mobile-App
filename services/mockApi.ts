@@ -371,6 +371,18 @@ export const mockApi = {
       });
     },
 
+    async reset(
+      testId: string,
+      config?: { subtest?: Record<number, boolean> }
+    ): Promise<ResetTestResponse> {
+      const test = ensureTestExists(testId);
+      test.status = 'pending';
+      if (config?.subtest) {
+        test.config = { subtest: config.subtest };
+      }
+      return withDelay({ success: true, data: { message: 'Test reset successfully' } });
+    },
+
     async delete(testId: string): Promise<void> {
       mockTestSessions = mockTestSessions.filter((item) => item.id !== testId);
       await withDelay(undefined);

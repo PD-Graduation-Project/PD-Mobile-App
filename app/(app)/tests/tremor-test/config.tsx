@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { ScrollView, View, TouchableOpacity, StyleSheet, Switch } from 'react-native';
+import { ScrollView, View, TouchableOpacity, StyleSheet, Switch, Alert } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import AppText from '@/components/ui/AppText';
 import { AppHeader } from '@/components/ui/AppHeader';
@@ -7,6 +7,7 @@ import Button from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { Colors } from '@/constants/Colors';
 import { TREMOR_SUBTESTS } from '@/constants/tremorSubtests';
+import { apiClient } from '@/services/apiClient';
 import { Settings2, ChevronRight } from 'lucide-react-native';
 
 export default function TremorConfig() {
@@ -30,8 +31,19 @@ export default function TremorConfig() {
     setEnabledSubtests(Object.fromEntries(TREMOR_SUBTESTS.map((s) => [s.key, !allEnabled])));
   }, [enabledCount]);
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
     const config = JSON.stringify(enabledSubtests);
+
+    if (testSessionId) {
+      try {
+        await apiClient.tests.reset(Number(testSessionId), { subtest: enabledSubtests });
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Failed to update test config';
+        Alert.alert('Error', msg);
+        return;
+      }
+    }
+
     router.push({
       pathname: '/tests/tremor-test/connecting',
       params: {

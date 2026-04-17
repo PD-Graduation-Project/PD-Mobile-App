@@ -153,8 +153,11 @@ export const realApi = {
       return res.data;
     },
 
-    async reset(testId: number | string): Promise<ResetTestResponse> {
-      const res = await api.post<ResetTestResponse>(`/tests/${testId}/reset`);
+    async reset(
+      testId: number | string,
+      config?: { subtest?: Record<number, boolean> }
+    ): Promise<ResetTestResponse> {
+      const res = await api.post<ResetTestResponse>(`/tests/${testId}/reset`, config);
       return res.data;
     },
 

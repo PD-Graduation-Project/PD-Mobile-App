@@ -133,7 +133,7 @@ export default function TestSelection() {
       }
       await queryClient.refetchQueries({ queryKey: ['groups'] });
       if (groupId) {
-        const group = await queryClient.fetchQuery({ queryKey: ['groups', groupId] });
+        const group = (await queryClient.fetchQuery({ queryKey: ['groups', groupId] })) as any;
         if (group?.tests) {
           syncBackendTests(group.tests);
         }
@@ -189,7 +189,7 @@ export default function TestSelection() {
           style: 'destructive',
           onPress: async () => {
             try {
-              await resetTestSession(sessionId);
+              await resetTestSession({ testId: sessionId });
               resetTest(testId);
               await queryClient.invalidateQueries({ queryKey: ['groups', groupId] });
               await queryClient.invalidateQueries({ queryKey: ['groups'] });

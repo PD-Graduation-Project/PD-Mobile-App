@@ -116,7 +116,10 @@ export function useResetTest() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (testId: number | string) => apiClient.tests.reset(testId),
+    mutationFn: (data: {
+      testId: number | string;
+      config?: { subtest?: Record<number, boolean> };
+    }) => apiClient.tests.reset(data.testId, data.config),
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['tests'] }),

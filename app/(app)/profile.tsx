@@ -7,12 +7,12 @@ import {
   ActivityIndicator,
   ScrollView,
   Switch,
-  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AppText from '@/components/ui/AppText';
 import { AppHeader } from '@/components/ui/AppHeader';
 import Button from '@/components/ui/Button';
+import AlertModal from '@/components/ui/AlertModal';
 import { Colors } from '@/constants/Colors';
 import { Typography } from '@/constants/Typography';
 import { Spacing, BorderRadius, ComponentSize } from '@/constants/Spacing';
@@ -29,6 +29,8 @@ export default function ProfileScreen() {
   const [gender, setGender] = useState<Gender | null>(null);
   const [pdFamily, setPdFamily] = useState<boolean>(false);
   const [pdFirstDegree, setPdFirstDegree] = useState<boolean>(false);
+  const [successModalVisible, setSuccessModalVisible] = useState(false);
+  const [errorModalVisible, setErrorModalVisible] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -53,9 +55,9 @@ export default function ProfileScreen() {
       };
 
       await updateUser.mutateAsync(data);
-      Alert.alert('Success', 'Profile updated successfully.');
+      setSuccessModalVisible(true);
     } catch {
-      Alert.alert('Error', 'Failed to update profile. Please try again.');
+      setErrorModalVisible(true);
     }
   };
 
@@ -194,6 +196,22 @@ export default function ProfileScreen() {
           <AppText>Save Changes</AppText>
         </Button>
       </ScrollView>
+
+      <AlertModal
+        visible={successModalVisible}
+        title="Success"
+        message="Profile updated successfully."
+        actions={[{ label: 'OK', onPress: () => setSuccessModalVisible(false) }]}
+        onDismiss={() => setSuccessModalVisible(false)}
+      />
+
+      <AlertModal
+        visible={errorModalVisible}
+        title="Error"
+        message="Failed to update profile. Please try again."
+        actions={[{ label: 'OK', onPress: () => setErrorModalVisible(false) }]}
+        onDismiss={() => setErrorModalVisible(false)}
+      />
     </SafeAreaView>
   );
 }

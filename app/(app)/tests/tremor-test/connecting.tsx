@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Activity, Wifi, WifiOff } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AppText from '@/components/ui/AppText';
+import AlertModal from '@/components/ui/AlertModal';
 import { Colors } from '@/constants/Colors';
 import { apiClient } from '@/services/apiClient';
 import { useActiveGroupStore } from '@/store/activeGroupStore';
@@ -27,6 +28,7 @@ export default function TremorConnecting() {
   const [deviceStatus, setDeviceStatus] = useState<'checking' | 'connected' | 'disconnected'>(
     'checking'
   );
+  const [showNoDeviceModal, setShowNoDeviceModal] = useState(false);
   const progressAnim = useState(new Animated.Value(0))[0];
 
   useEffect(() => {
@@ -88,29 +90,8 @@ export default function TremorConnecting() {
               },
             });
           } catch (err: any) {
-            // Handle 503 Service Unavailable - no device connected
             if (err?.response?.status === 503 || err?.status === 503) {
-              Alert.alert(
-                'No Device Connected',
-                'Please connect an ESP32 device in Settings before starting the tremor test.',
-                [
-                  {
-                    text: 'Go to Settings',
-                    onPress: () => {
-                      router.dismissAll();
-                      router.replace('/(app)/settings');
-                    },
-                  },
-                  {
-                    text: 'Cancel',
-                    style: 'cancel',
-                    onPress: () => {
-                      router.dismissAll();
-                      router.replace('/(app)/test-selection');
-                    },
-                  },
-                ]
-              );
+              setShowNoDeviceModal(true);
               return;
             }
             const msg = err instanceof Error ? err.message : 'Failed to start tremor test';
@@ -194,6 +175,25 @@ export default function TremorConnecting() {
         </View>
         <AppText style={styles.progressText}>{progress}%</AppText>
       </View>
+
+      <AlertModal
+        visible={showNoDeviceModal}
+        title="No Device Connected"
+        message="Please connect an ESP32 device in Settings before starting the tremor test."
+        actions={[
+          {
+            label: 'Go Back',
+            onPress: () => router.back(),
+            variant: 'outline',
+          },
+          {
+            label: 'Go to Settings',
+            onPress: () => router.push('/(app)/settings'),
+            variant: 'primary',
+          },
+        ]}
+        onDismiss={() => setShowNoDeviceModal(false)}
+      />
     </SafeAreaView>
   );
 }

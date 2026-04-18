@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ScrollView, View, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { ScrollView, View, TouchableOpacity, StyleSheet } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useAudioPlayer, useAudioPlayerStatus, setAudioModeAsync } from 'expo-audio';
 import { CheckCircle, Pause, Play, RotateCcw } from 'lucide-react-native';
 import AppText from '@/components/ui/AppText';
 import { AppHeader } from '@/components/ui/AppHeader';
 import Button from '@/components/ui/Button';
+import AlertModal from '@/components/ui/AlertModal';
 import { Container } from '@/components/ui/Container';
 import { Colors } from '@/constants/Colors';
 
@@ -43,6 +44,13 @@ export default function SpeechPlayback() {
   }, [rawWaveform]);
 
   const [audioReady, setAudioReady] = useState(false);
+  const [modalConfig, setModalConfig] = useState<{
+    visible: boolean;
+    title: string;
+    message: string;
+    actions: { label: string; onPress: () => void; variant?: 'primary' | 'outline' | 'danger' }[];
+    onDismiss?: () => void;
+  } | null>(null);
 
   useEffect(() => {
     setAudioModeAsync({
@@ -62,7 +70,12 @@ export default function SpeechPlayback() {
 
   const handlePlayPause = useCallback(() => {
     if (!recordingUri) {
-      Alert.alert('Playback Error', 'Recording not found. Please record again.');
+      setModalConfig({
+        visible: true,
+        title: 'Playback Error',
+        message: 'Recording not found. Please record again.',
+        actions: [{ label: 'OK', onPress: () => setModalConfig(null) }],
+      });
       return;
     }
 
@@ -78,7 +91,12 @@ export default function SpeechPlayback() {
 
   const handleUpload = () => {
     if (!recordingUri) {
-      Alert.alert('Missing Recording', 'No recording available to upload.');
+      setModalConfig({
+        visible: true,
+        title: 'Missing Recording',
+        message: 'No recording available to upload.',
+        actions: [{ label: 'OK', onPress: () => setModalConfig(null) }],
+      });
       return;
     }
 
@@ -97,9 +115,20 @@ export default function SpeechPlayback() {
 
   useEffect(() => {
     if (!recordingUri) {
-      Alert.alert('Playback Error', 'Recording not found. Please record again.', [
-        { text: 'OK', onPress: () => router.replace('/tests/speech-test/recording') },
-      ]);
+      setModalConfig({
+        visible: true,
+        title: 'Playback Error',
+        message: 'Recording not found. Please record again.',
+        actions: [
+          {
+            label: 'OK',
+            onPress: () => {
+              setModalConfig(null);
+              router.replace('/tests/speech-test/recording');
+            },
+          },
+        ],
+      });
     }
   }, [recordingUri]);
 
@@ -186,6 +215,15 @@ export default function SpeechPlayback() {
           <AppText style={styles.secondaryButtonText}>Record Again</AppText>
         </TouchableOpacity>
       </View>
+      {modalConfig && (
+        <AlertModal
+          visible={modalConfig.visible}
+          title={modalConfig.title}
+          message={modalConfig.message}
+          actions={modalConfig.actions}
+          onDismiss={() => modalConfig?.onDismiss?.()}
+        />
+      )}
     </Container>
   );
 }

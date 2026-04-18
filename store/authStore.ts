@@ -65,6 +65,15 @@ export const useAuthStore = create<AuthState>((set) => ({
         user: response.user,
         isAuthenticated: true,
       });
+    } catch (err: any) {
+      const status = err?.response?.status || err?.status;
+      if (status === 401) {
+        throw new Error('Invalid email or password. Please try again.');
+      }
+      if (err?.message?.includes('Network request failed')) {
+        throw new Error('Unable to connect. Please check your internet connection.');
+      }
+      throw new Error('Unable to sign in. Please try again.');
     } finally {
       set({ isLoading: false });
     }
@@ -86,6 +95,25 @@ export const useAuthStore = create<AuthState>((set) => ({
         user: response.user,
         isAuthenticated: true,
       });
+    } catch (err: any) {
+      const status = err?.response?.status || err?.status;
+      if (status === 401) {
+        throw new Error('Invalid email or password. Please try again.');
+      }
+      if (status === 409) {
+        throw new Error('An account with this email already exists.');
+      }
+      if (status === 400) {
+        const detail = err?.response?.data?.detail;
+        if (typeof detail === 'string') {
+          throw new Error(detail);
+        }
+        throw new Error('Invalid email or password format.');
+      }
+      if (err?.message?.includes('Network request failed')) {
+        throw new Error('Unable to connect. Please check your internet connection.');
+      }
+      throw new Error('Unable to sign up. Please try again.');
     } finally {
       set({ isLoading: false });
     }

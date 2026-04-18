@@ -1,9 +1,11 @@
-import { View, ScrollView, StyleSheet, TouchableOpacity, Alert } from 'react-native';
+import { useState } from 'react';
+import { View, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { User, Shield, Bell, Key, LogOut, Info, Cpu, ClipboardList } from 'lucide-react-native';
 import AppText from '@/components/ui/AppText';
 import { AppHeader } from '@/components/ui/AppHeader';
 import { Container } from '@/components/ui/Container';
+import AlertModal from '@/components/ui/AlertModal';
 import { useTestsStore } from '@/store/testsStore';
 import { Colors } from '@/constants/Colors';
 
@@ -13,42 +15,69 @@ export default function SettingsScreen() {
   const { resetAllTests, clearTestHistory } = useTestsStore();
   const { logout } = useAuth();
 
+  const [modalConfig, setModalConfig] = useState<{
+    visible: boolean;
+    title: string;
+    message: string;
+    actions: { label: string; onPress: () => void; variant?: 'primary' | 'outline' | 'danger' }[];
+    onDismiss?: () => void;
+  } | null>(null);
+
   const handleBack = () => {
     router.back();
   };
 
   const handleLogout = () => {
-    Alert.alert('Log Out', 'Are you sure you want to log out?', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Log Out',
-        style: 'destructive',
-        onPress: async () => {
-          await logout();
-          router.replace('/login');
+    setModalConfig({
+      visible: true,
+      title: 'Log Out',
+      message: 'Are you sure you want to log out?',
+      actions: [
+        {
+          label: 'Cancel',
+          onPress: () => setModalConfig(null),
+          variant: 'outline',
         },
-      },
-    ]);
+        {
+          label: 'Log Out',
+          onPress: async () => {
+            setModalConfig(null);
+            await logout();
+            router.replace('/login');
+          },
+          variant: 'danger',
+        },
+      ],
+    });
   };
 
   const handleClearData = () => {
-    Alert.alert(
-      'Clear All Data',
-      'Are you sure you want to clear all test data and history? This cannot be undone.',
-      [
-        { text: 'Cancel', style: 'cancel' },
+    setModalConfig({
+      visible: true,
+      title: 'Clear All Data',
+      message: 'Are you sure you want to clear all test data and history? This cannot be undone.',
+      actions: [
         {
-          text: 'Clear',
-          style: 'destructive',
+          label: 'Cancel',
+          onPress: () => setModalConfig(null),
+          variant: 'outline',
+        },
+        {
+          label: 'Clear',
           onPress: () => {
-            // Clear all test data from store
             resetAllTests();
             clearTestHistory();
-            Alert.alert('Data Cleared', 'All test data and history have been cleared.');
+            setModalConfig({
+              visible: true,
+              title: 'Data Cleared',
+              message: 'All test data and history have been cleared.',
+              actions: [{ label: 'OK', onPress: () => setModalConfig(null) }],
+            });
           },
+          variant: 'danger',
         },
-      ]
-    );
+      ],
+    });
   };
 
   const menuItems = [
@@ -75,24 +104,36 @@ export default function SettingsScreen() {
       title: 'Notifications',
       icon: Bell,
       action: () =>
-        Alert.alert('Notifications', 'Notification settings will be available in a future update'),
+        setModalConfig({
+          visible: true,
+          title: 'Notifications',
+          message: 'Notification settings will be available in a future update.',
+          actions: [{ label: 'OK', onPress: () => setModalConfig(null) }],
+        }),
     },
     {
       id: 'privacy',
       title: 'Privacy & Security',
       icon: Shield,
       action: () =>
-        Alert.alert('Privacy', 'Privacy settings will be available when connected to the server'),
+        setModalConfig({
+          visible: true,
+          title: 'Privacy',
+          message: 'Privacy settings will be available when connected to the server.',
+          actions: [{ label: 'OK', onPress: () => setModalConfig(null) }],
+        }),
     },
     {
       id: 'about',
       title: 'About',
       icon: Info,
       action: () =>
-        Alert.alert(
-          'About',
-          "PD Detection App\nVersion 1.0\nFor early detection of Parkinson's Disease"
-        ),
+        setModalConfig({
+          visible: true,
+          title: 'About',
+          message: 'PD Detection App\nVersion 1.0\nFor early detection of Parkinson\'s Disease',
+          actions: [{ label: 'OK', onPress: () => setModalConfig(null) }],
+        }),
     },
     {
       id: 'clear-data',
@@ -136,6 +177,15 @@ export default function SettingsScreen() {
           ))}
         </View>
       </ScrollView>
+      {modalConfig && (
+        <AlertModal
+          visible={modalConfig.visible}
+          title={modalConfig.title}
+          message={modalConfig.message}
+          actions={modalConfig.actions}
+          onDismiss={() => modalConfig?.onDismiss?.()}
+        />
+      )}
     </Container>
   );
 }

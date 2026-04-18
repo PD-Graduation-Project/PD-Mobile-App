@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, BackHandler } from 'react-native';
+import { BackHandler } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import TestSelectionScreen from '@/components/screens/TestSelectionScreen';
+import AlertModal from '@/components/ui/AlertModal';
 import { useTestsStore } from '@/store/testsStore';
 import { useActiveGroupStore } from '@/store/activeGroupStore';
 import { useGroup, useGroups, useResetTest } from '@/hooks/useTests';
@@ -30,6 +31,13 @@ export default function TestSelection() {
 
   const didSetup = useRef(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [modalConfig, setModalConfig] = useState<{
+    visible: boolean;
+    title: string;
+    message: string;
+    actions: { label: string; onPress: () => void; variant?: 'primary' | 'outline' | 'danger' }[];
+    onDismiss?: () => void;
+  } | null>(null);
 
   const { data: groupsData } = useGroups({ per_page: 1 });
   const latestGroup = groupsData?.data?.groups?.[0] ?? null;
@@ -171,7 +179,12 @@ export default function TestSelection() {
   const handleRetry = async (testId: string) => {
     const sessionId = sessionIds[testId];
     if (!sessionId) {
-      Alert.alert('Error', 'No test session found to reset');
+      setModalConfig({
+        visible: true,
+        title: 'Error',
+        message: 'No test session found to reset',
+        actions: [{ label: 'OK', onPress: () => setModalConfig(null) }],
+      });
       return;
     }
 
@@ -179,15 +192,20 @@ export default function TestSelection() {
       testId === 'spiral-test' ? 'Spiral Drawing' : testId === 'speech-test' ? 'Voice' : 'Tremor';
     const isRedo = backendStatuses[testId] === 'completed';
 
-    Alert.alert(
-      isRedo ? 'Redo Test?' : 'Retry Test?',
-      `This will reset your ${testName} test and allow you to try again.`,
-      [
-        { text: 'Cancel', style: 'cancel' },
+    setModalConfig({
+      visible: true,
+      title: isRedo ? 'Redo Test?' : 'Retry Test?',
+      message: `This will reset your ${testName} test and allow you to try again.`,
+      actions: [
         {
-          text: isRedo ? 'Redo' : 'Retry',
-          style: 'destructive',
+          label: 'Cancel',
+          onPress: () => setModalConfig(null),
+          variant: 'outline',
+        },
+        {
+          label: isRedo ? 'Redo' : 'Retry',
           onPress: async () => {
+            setModalConfig(null);
             try {
               await resetTestSession({ testId: sessionId });
               resetTest(testId);
@@ -195,23 +213,40 @@ export default function TestSelection() {
               await queryClient.invalidateQueries({ queryKey: ['groups'] });
             } catch (err) {
               const msg = err instanceof Error ? err.message : 'Failed to reset test';
-              Alert.alert('Error', msg);
+              setModalConfig({
+                visible: true,
+                title: 'Error',
+                message: msg,
+                actions: [{ label: 'OK', onPress: () => setModalConfig(null) }],
+              });
             }
           },
+          variant: 'danger',
         },
-      ]
-    );
+      ],
+    });
   };
 
   return (
-    <TestSelectionScreen
-      onBack={() => router.replace('/(app)/home')}
-      onStartTest={handleStartTest}
-      onViewResults={() => router.push('./results')}
-      backendStatuses={backendStatuses}
-      onRetry={handleRetry}
-      onRefresh={handleRefresh}
-      isRefreshing={isRefreshing}
-    />
+    <>
+      <TestSelectionScreen
+        onBack={() => router.replace('/(app)/home')}
+        onStartTest={handleStartTest}
+        onViewResults={() => router.push('./results')}
+        backendStatuses={backendStatuses}
+        onRetry={handleRetry}
+        onRefresh={handleRefresh}
+        isRefreshing={isRefreshing}
+      />
+      {modalConfig && (
+        <AlertModal
+          visible={modalConfig.visible}
+          title={modalConfig.title}
+          message={modalConfig.message}
+          actions={modalConfig.actions}
+          onDismiss={() => modalConfig?.onDismiss?.()}
+        />
+      )}
+    </>
   );
 }

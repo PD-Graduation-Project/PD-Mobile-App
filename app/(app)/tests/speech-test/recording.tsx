@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { View, TouchableOpacity, StyleSheet, Animated, Alert } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, Animated } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import AppText from '@/components/ui/AppText';
+import AlertModal from '@/components/ui/AlertModal';
 import {
   useAudioRecorder,
   useAudioRecorderState,
@@ -45,6 +46,13 @@ export default function SpeechRecording() {
   const completeTest = useTestsStore((state) => state.completeTest);
   const hasCompleted = useRef(false);
   const meteringRef = useRef<number[]>(new Array(NUM_BARS).fill(0));
+  const [modalConfig, setModalConfig] = useState<{
+    visible: boolean;
+    title: string;
+    message: string;
+    actions: { label: string; onPress: () => void; variant?: 'primary' | 'outline' | 'danger' }[];
+    onDismiss?: () => void;
+  } | null>(null);
 
   const recorder = useAudioRecorder(RECORDING_OPTIONS);
   const recorderState = useAudioRecorderState(recorder, 100);
@@ -112,7 +120,12 @@ export default function SpeechRecording() {
           },
         });
       } catch {
-        Alert.alert('Recording Error', 'Failed to save your recording. Please try again.');
+        setModalConfig({
+          visible: true,
+          title: 'Recording Error',
+          message: 'Failed to save your recording. Please try again.',
+          actions: [{ label: 'OK', onPress: () => setModalConfig(null) }],
+        });
       } finally {
         isStoppingRef.current = false;
       }
@@ -124,11 +137,20 @@ export default function SpeechRecording() {
     try {
       const permissionStatus = await AudioModule.requestRecordingPermissionsAsync();
       if (!permissionStatus.granted) {
-        Alert.alert(
-          'Microphone Permission Needed',
-          'Microphone access is required to record your voice.',
-          [{ text: 'OK', onPress: () => router.back() }]
-        );
+        setModalConfig({
+          visible: true,
+          title: 'Microphone Permission Needed',
+          message: 'Microphone access is required to record your voice.',
+          actions: [
+            {
+              label: 'OK',
+              onPress: () => {
+                setModalConfig(null);
+                router.back();
+              },
+            },
+          ],
+        });
         return;
       }
 
@@ -146,7 +168,12 @@ export default function SpeechRecording() {
       await recorder.prepareToRecordAsync();
       recorder.record();
     } catch {
-      Alert.alert('Recording Error', 'Unable to start recording. Please try again.');
+      setModalConfig({
+        visible: true,
+        title: 'Recording Error',
+        message: 'Unable to start recording. Please try again.',
+        actions: [{ label: 'OK', onPress: () => setModalConfig(null) }],
+      });
     }
   }, [recorder]);
 
@@ -258,6 +285,15 @@ export default function SpeechRecording() {
           </Button>
         )}
       </View>
+      {modalConfig && (
+        <AlertModal
+          visible={modalConfig.visible}
+          title={modalConfig.title}
+          message={modalConfig.message}
+          actions={modalConfig.actions}
+          onDismiss={() => modalConfig?.onDismiss?.()}
+        />
+      )}
     </SafeAreaView>
   );
 }

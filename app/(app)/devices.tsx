@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, TextInput, ActivityIndicator, ScrollView, Alert } from 'react-native';
+import { View, StyleSheet, TextInput, ActivityIndicator, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AppText from '@/components/ui/AppText';
 import { AppHeader } from '@/components/ui/AppHeader';
 import Button from '@/components/ui/Button';
+import AlertModal from '@/components/ui/AlertModal';
 import { Colors } from '@/constants/Colors';
 import { Typography } from '@/constants/Typography';
 import { Spacing, BorderRadius, ComponentSize } from '@/constants/Spacing';
@@ -18,11 +19,23 @@ export default function DevicesScreen() {
 
   const [deviceId, setDeviceId] = useState('');
   const [deviceName, setDeviceName] = useState('');
+  const [modalConfig, setModalConfig] = useState<{
+    visible: boolean;
+    title: string;
+    message: string;
+    actions: { label: string; onPress: () => void; variant?: 'primary' | 'outline' | 'danger' }[];
+    onDismiss?: () => void;
+  } | null>(null);
 
   const handlePair = async () => {
     const trimmedId = deviceId.trim();
     if (!trimmedId) {
-      Alert.alert('Error', 'Device ID is required');
+      setModalConfig({
+        visible: true,
+        title: 'Error',
+        message: 'Device ID is required',
+        actions: [{ label: 'OK', onPress: () => setModalConfig(null) }],
+      });
       return;
     }
 
@@ -33,33 +46,54 @@ export default function DevicesScreen() {
       };
 
       await pairDevice.mutateAsync(data);
-      Alert.alert('Success', 'Device paired successfully');
+      setModalConfig({
+        visible: true,
+        title: 'Success',
+        message: 'Device paired successfully',
+        actions: [{ label: 'OK', onPress: () => setModalConfig(null) }],
+      });
       setDeviceId('');
       setDeviceName('');
     } catch {
-      Alert.alert('Error', 'Failed to pair device');
+      setModalConfig({
+        visible: true,
+        title: 'Error',
+        message: 'Failed to pair device',
+        actions: [{ label: 'OK', onPress: () => setModalConfig(null) }],
+      });
     }
   };
 
   const confirmUnpair = (device: ESP32Device) => {
-    Alert.alert(
-      'Unpair Device',
-      `Are you sure you want to unpair ${device.name || device.device_id}?`,
-      [
-        { text: 'Cancel', style: 'cancel' },
+    setModalConfig({
+      visible: true,
+      title: 'Unpair Device',
+      message: `Are you sure you want to unpair ${device.name || device.device_id}?`,
+      actions: [
         {
-          text: 'Unpair',
-          style: 'destructive',
+          label: 'Cancel',
+          onPress: () => setModalConfig(null),
+          variant: 'outline',
+        },
+        {
+          label: 'Unpair',
           onPress: async () => {
+            setModalConfig(null);
             try {
               await unpairDevice.mutateAsync(device.device_id);
             } catch {
-              Alert.alert('Error', 'Failed to unpair device');
+              setModalConfig({
+                visible: true,
+                title: 'Error',
+                message: 'Failed to unpair device',
+                actions: [{ label: 'OK', onPress: () => setModalConfig(null) }],
+              });
             }
           },
+          variant: 'danger',
         },
-      ]
-    );
+      ],
+    });
   };
 
   const renderDevice = (device: ESP32Device) => {
@@ -101,8 +135,9 @@ export default function DevicesScreen() {
           icon={Trash2}
           iconPosition="left"
           loading={unpairDevice.isPending && unpairDevice.variables === device.device_id}
-          style={styles.unpairButton}>
-          <AppText>Unpair</AppText>
+          style={styles.unpairButton}
+          textStyle={styles.unpairButtonText}>
+          Unpair
         </Button>
       </View>
     );
@@ -170,12 +205,22 @@ export default function DevicesScreen() {
               />
             </View>
 
-            <Button onPress={handlePair} loading={pairDevice.isPending} style={styles.pairButton}>
-              <AppText>Pair Device</AppText>
+            <Button onPress={handlePair} loading={pairDevice.isPending} style={styles.pairButton} textStyle={styles.pairButtonText}>
+              Pair Device
             </Button>
           </View>
         </View>
       </ScrollView>
+
+      {modalConfig && (
+        <AlertModal
+          visible={modalConfig.visible}
+          title={modalConfig.title}
+          message={modalConfig.message}
+          actions={modalConfig.actions}
+          onDismiss={() => modalConfig?.onDismiss?.()}
+        />
+      )}
     </SafeAreaView>
   );
 }
@@ -346,5 +391,12 @@ const styles = StyleSheet.create({
   },
   pairButton: {
     marginTop: Spacing.sm,
+    color: Colors.text.inverse,
+  },
+  pairButtonText: {
+    color: Colors.text.inverse,
+  },
+  unpairButtonText: {
+    color: Colors.text.inverse,
   },
 });

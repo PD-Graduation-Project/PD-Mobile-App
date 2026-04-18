@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.red[500],
   },
   textPrimary: {
-    color: Colors.white,
+    color: Colors.text.inverse,
     fontWeight: '600',
     fontSize: 15,
   },
@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   textDanger: {
-    color: Colors.white,
+    color: Colors.text.inverse,
     fontWeight: '600',
     fontSize: 15,
   },

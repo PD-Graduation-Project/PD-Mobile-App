@@ -373,12 +373,12 @@ export const mockApi = {
 
     async reset(
       testId: string,
-      config?: { subtest?: Record<number, boolean> }
+      config?: Record<number, boolean>
     ): Promise<ResetTestResponse> {
       const test = ensureTestExists(testId);
       test.status = 'pending';
-      if (config?.subtest) {
-        test.config = { subtest: config.subtest };
+      if (config) {
+        test.config = config;
       }
       return withDelay({ success: true, data: { message: 'Test reset successfully' } });
     },

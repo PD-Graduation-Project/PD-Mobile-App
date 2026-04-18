@@ -105,8 +105,9 @@ export default function LoginScreen() {
               onPress={handleLogin}
               loading={loading}
               disabled={loading}
-              style={styles.loginButton}>
-              <AppText>Sign In</AppText>
+              style={styles.loginButton}
+              textStyle={styles.loginButtonText}>
+              Sign In
             </Button>
 
             <View style={styles.footer}>
@@ -207,6 +208,9 @@ const styles = StyleSheet.create({
   loginButton: {
     marginTop: Spacing.sm,
     marginBottom: Spacing.xl,
+  },
+  loginButtonText: {
+    color: Colors.text.inverse,
   },
   footer: {
     flexDirection: 'row',

@@ -155,7 +155,7 @@ export const realApi = {
 
     async reset(
       testId: number | string,
-      config?: { subtest?: Record<number, boolean> }
+      config?: Record<number, boolean>
     ): Promise<ResetTestResponse> {
       const res = await api.post<ResetTestResponse>(`/tests/${testId}/reset`, config);
       return res.data;

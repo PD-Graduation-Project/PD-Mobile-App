@@ -67,7 +67,7 @@ export default function OnBoarding() {
   }, []);
 
   const skipWelcome = useCallback(() => {
-    setCurrentStep(3);
+    router.replace('/home');
   }, []);
 
   const handleMomentumScrollEnd = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {

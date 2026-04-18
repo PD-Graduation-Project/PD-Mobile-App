@@ -244,7 +244,7 @@ export default function TestSelection() {
           title={modalConfig.title}
           message={modalConfig.message}
           actions={modalConfig.actions}
-          onDismiss={() => modalConfig?.onDismiss?.()}
+          onDismiss={() => setModalConfig(null)}
         />
       )}
     </>

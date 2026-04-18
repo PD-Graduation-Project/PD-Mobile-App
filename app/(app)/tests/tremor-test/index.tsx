@@ -1,9 +1,10 @@
-import { ScrollView, View, StyleSheet, TextInput, Modal, Alert } from 'react-native';
+import { ScrollView, View, StyleSheet, TextInput, Modal } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Activity, Smartphone, Wifi, WifiOff, Bluetooth, X } from 'lucide-react-native';
 import AppText from '@/components/ui/AppText';
 import { AppHeader } from '@/components/ui/AppHeader';
 import Button from '@/components/ui/Button';
+import AlertModal from '@/components/ui/AlertModal';
 import { Container } from '@/components/ui/Container';
 import { useEffect, useState } from 'react';
 import { useTestsStore } from '@/store/testsStore';
@@ -43,10 +44,22 @@ export default function TremorInstructions() {
     router.push('/tests/tremor-test/config');
   };
 
+  const [messageModal, setMessageModal] = useState<{
+    visible: boolean;
+    title: string;
+    message: string;
+    type: 'success' | 'error';
+  } | null>(null);
+
   const handlePair = async () => {
     const trimmedId = pairDeviceId.trim();
     if (!trimmedId) {
-      Alert.alert('Error', 'Device ID is required');
+      setMessageModal({
+        visible: true,
+        title: 'Error',
+        message: 'Device ID is required',
+        type: 'error',
+      });
       return;
     }
 
@@ -58,9 +71,28 @@ export default function TremorInstructions() {
       setShowPairModal(false);
       setPairDeviceId('');
       setPairDeviceName('');
-      Alert.alert('Success', 'Device paired successfully');
-    } catch {
-      Alert.alert('Error', 'Failed to pair device');
+      setMessageModal({
+        visible: true,
+        title: 'Success',
+        message: 'Device paired successfully',
+        type: 'success',
+      });
+    } catch (err: any) {
+      const status = err?.response?.status || err?.status;
+      let errorMessage = 'Failed to pair device. Please try again.';
+
+      if (status === 409) {
+        errorMessage = 'This device is already paired with your account.';
+      } else if (err?.message?.includes('Network request failed')) {
+        errorMessage = 'Unable to connect. Please check your internet connection.';
+      }
+
+      setMessageModal({
+        visible: true,
+        title: 'Error',
+        message: errorMessage,
+        type: 'error',
+      });
     }
   };
 
@@ -211,6 +243,20 @@ export default function TremorInstructions() {
           <AppText style={styles.buttonText}>Start Sensor Test</AppText>
         </Button>
       </View>
+
+      <AlertModal
+        visible={messageModal?.visible ?? false}
+        title={messageModal?.title ?? ''}
+        message={messageModal?.message ?? ''}
+        actions={[
+          {
+            label: 'OK',
+            onPress: () => setMessageModal(null),
+            variant: messageModal?.type === 'error' ? 'primary' : 'primary',
+          },
+        ]}
+        onDismiss={() => setMessageModal(null)}
+      />
 
       <Modal visible={showPairModal} animationType="slide" transparent>
         <View style={styles.modalOverlay}>

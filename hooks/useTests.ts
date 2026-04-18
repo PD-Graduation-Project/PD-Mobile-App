@@ -118,7 +118,7 @@ export function useResetTest() {
   return useMutation({
     mutationFn: (data: {
       testId: number | string;
-      config?: { subtest?: Record<number, boolean> };
+      config?: Record<number, boolean>;
     }) => apiClient.tests.reset(data.testId, data.config),
     onSuccess: async () => {
       await Promise.all([

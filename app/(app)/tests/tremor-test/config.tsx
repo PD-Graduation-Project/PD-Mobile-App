@@ -1,5 +1,5 @@
-import { useState, useCallback } from 'react';
-import { ScrollView, View, TouchableOpacity, StyleSheet, Switch, Alert } from 'react-native';
+import { useState, useCallback, useEffect } from 'react';
+import { ScrollView, View, TouchableOpacity, StyleSheet, Switch, Alert, ActivityIndicator } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import AppText from '@/components/ui/AppText';
 import { AppHeader } from '@/components/ui/AppHeader';
@@ -16,9 +16,45 @@ export default function TremorConfig() {
   }>();
   const testSessionId = Array.isArray(rawTestSessionId) ? rawTestSessionId[0] : rawTestSessionId;
 
-  const [enabledSubtests, setEnabledSubtests] = useState<Record<number, boolean>>(() =>
-    Object.fromEntries(TREMOR_SUBTESTS.map((s) => [s.key, s.defaultEnabled]))
-  );
+  const [enabledSubtests, setEnabledSubtests] = useState<Record<number, boolean>>({});
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const loadExistingConfig = async () => {
+      if (!testSessionId) {
+        setEnabledSubtests(
+          Object.fromEntries(TREMOR_SUBTESTS.map((s) => [s.key, s.defaultEnabled]))
+        );
+        setIsLoading(false);
+        return;
+      }
+
+      try {
+        const test = await apiClient.tests.get(Number(testSessionId));
+        const existingConfig = test.config as Record<number, boolean> | undefined;
+        
+        if (existingConfig) {
+          const configMap: Record<number, boolean> = {};
+          for (let i = 0; i < TREMOR_SUBTESTS.length; i++) {
+            configMap[i] = existingConfig[i] ?? TREMOR_SUBTESTS[i].defaultEnabled;
+          }
+          setEnabledSubtests(configMap);
+        } else {
+          setEnabledSubtests(
+            Object.fromEntries(TREMOR_SUBTESTS.map((s) => [s.key, s.defaultEnabled]))
+          );
+        }
+      } catch {
+        setEnabledSubtests(
+          Object.fromEntries(TREMOR_SUBTESTS.map((s) => [s.key, s.defaultEnabled]))
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadExistingConfig();
+  }, [testSessionId]);
 
   const enabledCount = Object.values(enabledSubtests).filter(Boolean).length;
 
@@ -31,12 +67,23 @@ export default function TremorConfig() {
     setEnabledSubtests(Object.fromEntries(TREMOR_SUBTESTS.map((s) => [s.key, !allEnabled])));
   }, [enabledCount]);
 
+  if (isLoading || Object.keys(enabledSubtests).length === 0) {
+    return (
+      <Container>
+        <AppHeader title="Configure Subtests" subtitle="Step 2 of 5" />
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={Colors.primary[500]} />
+        </View>
+      </Container>
+    );
+  }
+
   const handleContinue = async () => {
     const config = JSON.stringify(enabledSubtests);
 
     if (testSessionId) {
       try {
-        await apiClient.tests.reset(Number(testSessionId), { subtest: enabledSubtests });
+        await apiClient.tests.reset(Number(testSessionId), enabledSubtests);
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'Failed to update test config';
         Alert.alert('Error', msg);
@@ -136,6 +183,11 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 24,
     paddingVertical: 24,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   summaryCard: {
     flexDirection: 'row',

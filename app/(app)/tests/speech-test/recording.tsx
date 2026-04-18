@@ -291,7 +291,7 @@ export default function SpeechRecording() {
           title={modalConfig.title}
           message={modalConfig.message}
           actions={modalConfig.actions}
-          onDismiss={() => modalConfig?.onDismiss?.()}
+          onDismiss={() => setModalConfig(null)}
         />
       )}
     </SafeAreaView>

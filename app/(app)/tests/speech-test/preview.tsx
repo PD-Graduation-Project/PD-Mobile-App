@@ -221,7 +221,7 @@ export default function SpeechPlayback() {
           title={modalConfig.title}
           message={modalConfig.message}
           actions={modalConfig.actions}
-          onDismiss={() => modalConfig?.onDismiss?.()}
+          onDismiss={() => setModalConfig(null)}
         />
       )}
     </Container>

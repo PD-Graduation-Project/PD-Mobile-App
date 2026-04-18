@@ -126,8 +126,9 @@ const TestSelectionScreen = ({
           onPress={onViewResults}
           icon={ChevronRight}
           iconPosition="right"
-          disabled={!anyTestStarted}>
-          <AppText>View Results</AppText>
+          disabled={!anyTestStarted}
+          textStyle={styles.viewResultsText}>
+          View Results
         </Button>
       </View>
     </SafeAreaView>
@@ -163,6 +164,9 @@ const styles = StyleSheet.create({
     borderTopColor: Colors.border,
     backgroundColor: Colors.surface,
     zIndex: 100,
+  },
+  viewResultsText: {
+    color: Colors.white,
   },
 });
 

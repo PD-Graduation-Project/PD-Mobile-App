@@ -138,8 +138,9 @@ export default function RegisterScreen() {
               onPress={handleRegister}
               loading={loading}
               disabled={loading}
-              style={styles.registerButton}>
-              <AppText>Create Account</AppText>
+              style={styles.registerButton}
+              textStyle={styles.registerButtonText}>
+              Create Account
             </Button>
 
             <View style={styles.footer}>
@@ -240,6 +241,9 @@ const styles = StyleSheet.create({
   registerButton: {
     marginTop: Spacing.sm,
     marginBottom: Spacing.xl,
+  },
+  registerButtonText: {
+    color: Colors.text.inverse,
   },
   footer: {
     flexDirection: 'row',

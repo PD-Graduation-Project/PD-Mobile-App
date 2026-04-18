@@ -54,11 +54,20 @@ export default function DevicesScreen() {
       });
       setDeviceId('');
       setDeviceName('');
-    } catch {
+    } catch (err: any) {
+      const status = err?.response?.status || err?.status;
+      let errorMessage = 'Failed to pair device. Please try again.';
+
+      if (status === 409) {
+        errorMessage = 'This device is already paired with your account.';
+      } else if (err?.message?.includes('Network request failed')) {
+        errorMessage = 'Unable to connect. Please check your internet connection.';
+      }
+
       setModalConfig({
         visible: true,
         title: 'Error',
-        message: 'Failed to pair device',
+        message: errorMessage,
         actions: [{ label: 'OK', onPress: () => setModalConfig(null) }],
       });
     }
@@ -81,11 +90,15 @@ export default function DevicesScreen() {
             setModalConfig(null);
             try {
               await unpairDevice.mutateAsync(device.device_id);
-            } catch {
+            } catch (err: any) {
+              const errorMessage = err?.message?.includes('Network request failed')
+                ? 'Unable to connect. Please check your internet connection.'
+                : 'Failed to unpair device. Please try again.';
+
               setModalConfig({
                 visible: true,
                 title: 'Error',
-                message: 'Failed to unpair device',
+                message: errorMessage,
                 actions: [{ label: 'OK', onPress: () => setModalConfig(null) }],
               });
             }
@@ -218,7 +231,7 @@ export default function DevicesScreen() {
           title={modalConfig.title}
           message={modalConfig.message}
           actions={modalConfig.actions}
-          onDismiss={() => modalConfig?.onDismiss?.()}
+          onDismiss={() => setModalConfig(null)}
         />
       )}
     </SafeAreaView>

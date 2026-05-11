@@ -6,9 +6,10 @@ import {
   KeyboardAvoidingView,
   Platform,
   TouchableOpacity,
+  Image,
 } from 'react-native';
 import { router } from 'expo-router';
-import { Activity, Eye, EyeOff } from 'lucide-react-native';
+import { Eye, EyeOff } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AppText from '@/components/ui/AppText';
 import { Colors } from '@/constants/Colors';
@@ -23,7 +24,6 @@ export default function LoginScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
   const { login } = useAuth();
 
   const handleLogin = async () => {
@@ -31,7 +31,6 @@ export default function LoginScreen() {
       setError('Please fill in all fields');
       return;
     }
-
     try {
       setLoading(true);
       setError(null);
@@ -51,16 +50,12 @@ export default function LoginScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.content}>
           <View style={styles.header}>
-            <View style={styles.logoContainer}>
-              <Activity size={48} color={Colors.primary[600]} />
-            </View>
+            <Image source={require('../../assets/logo-inapp.png')} style={styles.logoImage} resizeMode="contain" />
             <AppText style={styles.title}>Hey There!</AppText>
             <AppText style={styles.subtitle}>Sign in to continue</AppText>
           </View>
-
           <View style={styles.form}>
             {error && <AppText style={styles.errorText}>{error}</AppText>}
-
             <View style={styles.inputGroup}>
               <AppText style={styles.label}>Email</AppText>
               <TextInput
@@ -74,7 +69,6 @@ export default function LoginScreen() {
                 autoCorrect={false}
               />
             </View>
-
             <View style={styles.inputGroup}>
               <AppText style={styles.label}>Password</AppText>
               <View style={styles.passwordContainer}>
@@ -100,7 +94,6 @@ export default function LoginScreen() {
                 </TouchableOpacity>
               </View>
             </View>
-
             <Button
               onPress={handleLogin}
               loading={loading}
@@ -109,7 +102,6 @@ export default function LoginScreen() {
               textStyle={styles.loginButtonText}>
               Sign In
             </Button>
-
             <View style={styles.footer}>
               <AppText style={styles.footerText}>Don't have an account? </AppText>
               <TouchableOpacity onPress={() => router.push('/register')}>
@@ -138,19 +130,16 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: 'center',
-    marginBottom: Spacing['3xl'],
+    marginBottom: Spacing['xl'],
   },
-  logoContainer: {
-    width: 80,
-    height: 80,
-    borderRadius: 20,
-    backgroundColor: Colors.primary[50],
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: Spacing.lg,
+  logoImage: {
+    width: 200,
+    height: 78,
+    marginBottom: Spacing['6xl'], // tighter gap to heading (was 6xl)
   },
   title: {
-    ...Typography.h1,
+    ...Typography.h2,
+    fontWeight: '700',
     color: Colors.text.primary,
     marginBottom: Spacing.xs,
     textAlign: 'center',

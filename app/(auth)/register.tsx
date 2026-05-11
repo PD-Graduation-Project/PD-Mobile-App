@@ -6,9 +6,10 @@ import {
   KeyboardAvoidingView,
   Platform,
   TouchableOpacity,
+  Image,
 } from 'react-native';
 import { router } from 'expo-router';
-import { Activity, Eye, EyeOff } from 'lucide-react-native';
+import { Eye, EyeOff } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AppText from '@/components/ui/AppText';
 import { Colors } from '@/constants/Colors';
@@ -58,9 +59,7 @@ export default function RegisterScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.content}>
           <View style={styles.header}>
-            <View style={styles.logoContainer}>
-              <Activity size={48} color={Colors.primary[600]} />
-            </View>
+            <Image source={require('../../assets/logo-inapp.png')} style={styles.logoImage} resizeMode="contain" />
             <AppText style={styles.title}>Create Account</AppText>
             <AppText style={styles.subtitle}>Start your health journey</AppText>
           </View>
@@ -168,22 +167,20 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: Spacing.xl,
     justifyContent: 'center',
+    paddingHorizontal: Spacing.xl,
   },
   header: {
     alignItems: 'center',
-    marginBottom: Spacing['3xl'],
+    marginBottom: Spacing['xl'],
   },
-  logoContainer: {
-    width: 80,
-    height: 80,
-    borderRadius: 20,
-    backgroundColor: Colors.primary[50],
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: Spacing.lg,
+  logoImage: {
+    width: 200,
+    height: 78,
+    marginBottom: Spacing['6xl'],
   },
   title: {
-    ...Typography.h1,
+    ...Typography.h2,
+    fontWeight: '700',
     color: Colors.text.primary,
     marginBottom: Spacing.xs,
     textAlign: 'center',

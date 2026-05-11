@@ -1,6 +1,6 @@
-import { Activity, ChevronRight, Clock, Plus, Settings, AlertTriangle } from 'lucide-react-native';
+import { ChevronRight, Clock, Plus, Settings, AlertTriangle } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, TouchableOpacity, View, Image } from 'react-native';
 import { Container } from '@/components/ui/Container';
 import AppText from '@/components/ui/AppText';
 import { Colors } from '@/constants/Colors';
@@ -67,9 +67,7 @@ export default function HomeScreen({
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}>
           <View style={styles.heroHeader}>
-            <View style={styles.iconContainer}>
-              <Activity size={IconSize['3xl']} color={Colors.text.inverse} />
-            </View>
+            <Image source={require('../../assets/logo-inapp.png')} style={styles.heroLogoImage} resizeMode="contain" tintColor={Colors.text.inverse} />
             <View style={styles.heroTextContainer}>
               <AppText style={styles.heroTitle}>Parkinson&apos;s Detection</AppText>
               <AppText style={styles.heroSubtitle}>3 tests to help assess risk</AppText>
@@ -232,13 +230,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: Spacing.lg,
   },
-  iconContainer: {
-    width: ComponentSize.iconContainerLg,
-    height: ComponentSize.iconContainerLg,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    borderRadius: BorderRadius.lg,
-    justifyContent: 'center',
-    alignItems: 'center',
+  heroLogoImage: {
+    width: 120,
+    height: 46,
     marginRight: Spacing.lg,
   },
   heroTextContainer: {

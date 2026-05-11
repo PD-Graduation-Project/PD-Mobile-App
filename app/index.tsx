@@ -1,14 +1,17 @@
 import { useEffect } from 'react';
-import { View } from 'react-native';
 import { router } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { useAuth, useHydration } from '@/hooks/useAuth';
 
-export default function SplashScreen() {
+SplashScreen.preventAutoHideAsync();
+
+export default function AppLoader() {
   const { isHydrated } = useHydration();
   const { isAuthenticated } = useAuth();
 
   useEffect(() => {
     if (isHydrated) {
+      SplashScreen.hideAsync();
       if (isAuthenticated) {
         router.replace('/(app)/home');
       } else {
@@ -17,5 +20,5 @@ export default function SplashScreen() {
     }
   }, [isHydrated, isAuthenticated]);
 
-  return <View style={{ flex: 1 }} />;
+  return null;
 }

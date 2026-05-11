@@ -1,9 +1,35 @@
+import { useMemo } from 'react';
 import { Link, Stack } from 'expo-router';
 import { View, StyleSheet } from 'react-native';
 import AppText from '@/components/ui/AppText';
-import { Colors } from '@/constants/Colors';
+import { useThemeColors } from '@/constants/Colors';
 
 export default function NotFoundScreen() {
+  const Colors = useThemeColors();
+
+  const styles = useMemo(() => StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: Colors.surface,
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: 24,
+    },
+    title: {
+      fontSize: 20,
+      fontWeight: '700',
+      color: Colors.text.primary,
+    },
+    link: {
+      marginTop: 16,
+      paddingTop: 16,
+    },
+    linkText: {
+      fontSize: 16,
+      color: Colors.primary[600],
+    },
+  }), [Colors]);
+
   return (
     <View style={styles.container}>
       <Stack.Screen options={{ title: 'Oops!' }} />
@@ -14,26 +40,3 @@ export default function NotFoundScreen() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.surface,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 24,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: Colors.text.primary,
-  },
-  link: {
-    marginTop: 16,
-    paddingTop: 16,
-  },
-  linkText: {
-    fontSize: 16,
-    color: Colors.primary[600],
-  },
-});

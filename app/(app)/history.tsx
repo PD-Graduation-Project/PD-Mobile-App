@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
+  useColorScheme,
 } from 'react-native';
 
 import { router } from 'expo-router';
@@ -16,9 +17,9 @@ import Button from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { useGroups } from '@/hooks/useTests';
 import { useUser } from '@/hooks/useUser';
-import { Colors } from '@/constants/Colors';
+import { useThemeColors } from '@/constants/Colors';
+import { getTypography } from '@/constants/Typography';
 import { Spacing } from '@/constants/Spacing';
-import { Typography } from '@/constants/Typography';
 import type { TestGroup } from '@/types/api';
 
 type RiskLevel = 'Low' | 'Medium' | 'High';
@@ -29,13 +30,13 @@ const getRiskFromScore = (score: number): RiskLevel => {
   return 'High';
 };
 
-const getRiskColor = (risk: RiskLevel) => {
-  if (risk === 'Low') return Colors.risk.low;
-  if (risk === 'Medium') return Colors.risk.medium;
-  return Colors.risk.high;
-};
+const getDisplayDate = (isoDate: string) =>
+  new Date(isoDate).toLocaleDateString('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  });
 
-/** Returns the display score (0–100) for a group, or null if no scores are available. */
 const groupScore = (group: TestGroup): number | null => {
   if (group.overall_score != null && !isNaN(group.overall_score)) {
     return Math.round((1 - group.overall_score) * 100);
@@ -48,15 +49,7 @@ const groupScore = (group: TestGroup): number | null => {
   return Math.round((1 - avgPdProb) * 100);
 };
 
-const getDisplayDate = (isoDate: string) =>
-  new Date(isoDate).toLocaleDateString('en-US', {
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-  });
-
 const calculateTrend = (groups: TestGroup[]) => {
-  // Only consider groups that have at least one score
   const scored = groups
     .map((g) => ({ score: groupScore(g), date: g.completed_at ?? g.created_at }))
     .filter((g): g is { score: number; date: string } => g.score != null)
@@ -86,9 +79,21 @@ const calculateTrend = (groups: TestGroup[]) => {
 };
 
 export default function HistoryScreen() {
-  // Fetch all groups, most-recent first
   const { data: groupsData, isLoading, isRefetching, error, refetch } = useGroups({ per_page: 50 });
   useUser();
+  const Colors = useThemeColors();
+  const Typography = getTypography(Colors);
+  const scheme = useColorScheme();
+  const trendColors = useMemo(() => scheme === 'dark'
+    ? { card: '#1C3461', text: '#93C5FD', title: '#FFFFFF' }
+    : { card: Colors.primary[600], text: Colors.primary[100], title: Colors.surface },
+  [scheme, Colors]);
+
+  const getRiskColor = (risk: RiskLevel) => {
+    if (risk === 'Low') return Colors.risk.low;
+    if (risk === 'Medium') return Colors.risk.medium;
+    return Colors.risk.high;
+  };
 
   const allGroups: TestGroup[] = useMemo(
     () =>
@@ -101,6 +106,144 @@ export default function HistoryScreen() {
   const trend = useMemo(() => calculateTrend(allGroups), [allGroups]);
 
   const handleBack = () => router.back();
+
+  const styles = useMemo(() => StyleSheet.create({
+    stateContainer: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      paddingHorizontal: Spacing['2xl'],
+    },
+    stateContainerWithPadding: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: Spacing['2xl'],
+    },
+    stateText: {
+      ...Typography.body,
+      marginTop: Spacing.lg,
+      color: Colors.text.secondary,
+    },
+    errorTitle: {
+      ...Typography.h3,
+      marginTop: Spacing.lg,
+      textAlign: 'center',
+    },
+    errorSubtitle: {
+      ...Typography.body,
+      marginTop: Spacing.sm,
+      textAlign: 'center',
+    },
+    retryButton: {
+      marginTop: Spacing['2xl'],
+    },
+    content: {
+      flex: 1,
+      paddingHorizontal: Spacing['2xl'],
+      paddingVertical: Spacing.lg,
+    },
+    trendCard: {
+      backgroundColor: trendColors.card,
+      borderRadius: 16,
+      padding: Spacing['2xl'],
+      marginBottom: Spacing['2xl'],
+    },
+    trendCardContent: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: Spacing.md,
+    },
+    trendTextContainer: {
+      flex: 1,
+    },
+    trendSubtitle: {
+      ...Typography.bodySmall,
+      color: trendColors.text,
+      marginBottom: Spacing.xs,
+    },
+    trendTitle: {
+      ...Typography.h2,
+      color: trendColors.title,
+    },
+    trendIconContainer: {
+      width: 56,
+      height: 56,
+      borderRadius: 28,
+      backgroundColor: 'rgba(255, 255, 255, 0.2)',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    trendDescription: {
+      ...Typography.bodySmall,
+      color: trendColors.text,
+    },
+    historyListContainer: {
+      marginBottom: Spacing['2xl'],
+    },
+    historyTitle: {
+      ...Typography.h4,
+      marginBottom: Spacing.md,
+    },
+    testItem: {
+      backgroundColor: Colors.surface,
+      borderWidth: 2,
+      borderColor: Colors.border,
+      borderRadius: 16,
+      marginBottom: Spacing.md,
+    },
+    testItemContent: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      padding: Spacing.lg,
+    },
+    testIconContainer: {
+      width: 48,
+      height: 48,
+      backgroundColor: Colors.primary[100],
+      borderRadius: 24,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: Spacing.md,
+    },
+    testInfoContainer: {
+      flex: 1,
+    },
+    testDate: {
+      ...Typography.label,
+      marginBottom: Spacing.xs,
+    },
+    testDetailsRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.sm,
+    },
+    riskBadge: {
+      paddingHorizontal: Spacing.sm,
+      paddingVertical: Spacing.xs,
+      borderRadius: 12,
+    },
+    inProgressBadge: {
+      backgroundColor: Colors.neutral[100],
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+    },
+    inProgressSpinner: {
+      width: 10,
+      height: 10,
+    },
+    riskText: {
+      ...Typography.caption,
+      fontWeight: '600',
+      flexShrink: 0,
+    },
+    scoreText: {
+      ...Typography.bodySmall,
+      flexShrink: 0,
+    },
+  }), [Colors, Typography, trendColors]);
 
   if (isLoading) {
     return (
@@ -277,141 +420,3 @@ export default function HistoryScreen() {
     </Container>
   );
 }
-
-const styles = StyleSheet.create({
-  stateContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: Spacing['2xl'],
-  },
-  stateContainerWithPadding: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: Spacing['2xl'],
-  },
-  stateText: {
-    ...Typography.body,
-    marginTop: Spacing.lg,
-    color: Colors.text.secondary,
-  },
-  errorTitle: {
-    ...Typography.h3,
-    marginTop: Spacing.lg,
-    textAlign: 'center',
-  },
-  errorSubtitle: {
-    ...Typography.body,
-    marginTop: Spacing.sm,
-    textAlign: 'center',
-  },
-  retryButton: {
-    marginTop: Spacing['2xl'],
-  },
-  content: {
-    flex: 1,
-    paddingHorizontal: Spacing['2xl'],
-    paddingVertical: Spacing.lg,
-  },
-  trendCard: {
-    backgroundColor: Colors.primary[600],
-    borderRadius: 16,
-    padding: Spacing['2xl'],
-    marginBottom: Spacing['2xl'],
-  },
-  trendCardContent: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: Spacing.md,
-  },
-  trendTextContainer: {
-    flex: 1,
-  },
-  trendSubtitle: {
-    ...Typography.bodySmall,
-    color: Colors.primary[100],
-    marginBottom: Spacing.xs,
-  },
-  trendTitle: {
-    ...Typography.h2,
-    color: Colors.surface,
-  },
-  trendIconContainer: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  trendDescription: {
-    ...Typography.bodySmall,
-    color: Colors.primary[100],
-  },
-  historyListContainer: {
-    marginBottom: Spacing['2xl'],
-  },
-  historyTitle: {
-    ...Typography.h4,
-    marginBottom: Spacing.md,
-  },
-  testItem: {
-    backgroundColor: Colors.surface,
-    borderWidth: 2,
-    borderColor: Colors.border,
-    borderRadius: 16,
-    marginBottom: Spacing.md,
-  },
-  testItemContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: Spacing.lg,
-  },
-  testIconContainer: {
-    width: 48,
-    height: 48,
-    backgroundColor: Colors.primary[100],
-    borderRadius: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: Spacing.md,
-  },
-  testInfoContainer: {
-    flex: 1,
-  },
-  testDate: {
-    ...Typography.label,
-    marginBottom: Spacing.xs,
-  },
-  testDetailsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-  },
-  riskBadge: {
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: Spacing.xs,
-    borderRadius: 12,
-  },
-  inProgressBadge: {
-    backgroundColor: Colors.neutral[100],
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  inProgressSpinner: {
-    width: 10,
-    height: 10,
-  },
-  riskText: {
-    ...Typography.caption,
-    fontWeight: '600',
-    flexShrink: 0,
-  },
-  scoreText: {
-    ...Typography.bodySmall,
-    flexShrink: 0,
-  },
-});

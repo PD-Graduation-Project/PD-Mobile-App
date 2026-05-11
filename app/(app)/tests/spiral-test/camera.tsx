@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useMemo } from 'react';
 import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { CameraView, useCameraPermissions } from 'expo-camera';
@@ -7,9 +7,10 @@ import { useSpiralTestStore } from '@/store/spiralTestStore';
 import AppText from '@/components/ui/AppText';
 import Button from '@/components/ui/Button';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors } from '@/constants/Colors';
+import { useThemeColors } from '@/constants/Colors';
 
 export default function SpiralCamera() {
+  const Colors = useThemeColors();
   const { testSessionId: rawTestSessionId } = useLocalSearchParams<{
     testSessionId?: string | string[];
   }>();
@@ -39,6 +40,92 @@ export default function SpiralCamera() {
       }
     }
   };
+
+  const styles = useMemo(() => StyleSheet.create({
+    centerContainer: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      paddingHorizontal: 24,
+      backgroundColor: Colors.surface,
+    },
+    permissionText: {
+      fontSize: 16,
+      color: Colors.text.secondary,
+      textAlign: 'center',
+      marginBottom: 24,
+    },
+    cameraContainer: {
+      flex: 1,
+      backgroundColor: Colors.neutral[900],
+    },
+    camera: {
+      flex: 1,
+    },
+    overlay: {
+      ...StyleSheet.absoluteFillObject,
+    },
+    cameraHeader: {
+      paddingHorizontal: 24,
+      paddingVertical: 16,
+      backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    },
+    backButton: {
+      width: 40,
+      height: 40,
+      marginLeft: -8,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    cameraGuide: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    guidanceFrame: {
+      width: 280,
+      height: 280,
+      borderWidth: 4,
+      borderColor: 'rgba(255, 255, 255, 0.5)',
+      borderRadius: 16,
+      borderStyle: 'dashed',
+    },
+    guidanceTextContainer: {
+      position: 'absolute',
+      bottom: 32,
+      paddingHorizontal: 16,
+      paddingVertical: 8,
+      backgroundColor: 'rgba(0, 0, 0, 0.5)',
+      borderRadius: 20,
+    },
+    guidanceText: {
+      color: Colors.surface,
+      fontSize: 14,
+    },
+    cameraFooter: {
+      paddingVertical: 32,
+      alignItems: 'center',
+      backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    },
+    captureButton: {
+      width: 80,
+      height: 80,
+      borderRadius: 40,
+      backgroundColor: Colors.surface,
+      borderWidth: 4,
+      borderColor: 'rgba(255, 255, 255, 0.5)',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    captureButtonInner: {
+      width: 64,
+      height: 64,
+      borderRadius: 32,
+      backgroundColor: Colors.surface,
+      borderWidth: 2,
+      borderColor: Colors.neutral[800],
+    },
+  }), [Colors]);
 
   if (!permission) {
     return (
@@ -85,89 +172,3 @@ export default function SpiralCamera() {
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  centerContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 24,
-    backgroundColor: Colors.surface,
-  },
-  permissionText: {
-    fontSize: 16,
-    color: Colors.text.secondary,
-    textAlign: 'center',
-    marginBottom: 24,
-  },
-  cameraContainer: {
-    flex: 1,
-    backgroundColor: Colors.neutral[900],
-  },
-  camera: {
-    flex: 1,
-  },
-  overlay: {
-    ...StyleSheet.absoluteFillObject,
-  },
-  cameraHeader: {
-    paddingHorizontal: 24,
-    paddingVertical: 16,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    marginLeft: -8,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cameraGuide: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  guidanceFrame: {
-    width: 280,
-    height: 280,
-    borderWidth: 4,
-    borderColor: 'rgba(255, 255, 255, 0.5)',
-    borderRadius: 16,
-    borderStyle: 'dashed',
-  },
-  guidanceTextContainer: {
-    position: 'absolute',
-    bottom: 32,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    borderRadius: 20,
-  },
-  guidanceText: {
-    color: Colors.surface,
-    fontSize: 14,
-  },
-  cameraFooter: {
-    paddingVertical: 32,
-    alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-  },
-  captureButton: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: Colors.surface,
-    borderWidth: 4,
-    borderColor: 'rgba(255, 255, 255, 0.5)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  captureButtonInner: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: Colors.surface,
-    borderWidth: 2,
-    borderColor: Colors.neutral[800],
-  },
-});

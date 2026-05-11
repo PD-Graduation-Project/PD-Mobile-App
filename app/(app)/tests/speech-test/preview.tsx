@@ -8,9 +8,10 @@ import { AppHeader } from '@/components/ui/AppHeader';
 import Button from '@/components/ui/Button';
 import AlertModal from '@/components/ui/AlertModal';
 import { Container } from '@/components/ui/Container';
-import { Colors } from '@/constants/Colors';
+import { useThemeColors } from '@/constants/Colors';
 
 export default function SpeechPlayback() {
+  const Colors = useThemeColors();
   const {
     recordingUri: rawRecordingUri,
     duration: rawDuration,
@@ -135,6 +136,144 @@ export default function SpeechPlayback() {
   const activeBarIndex =
     waveformData.length > 0 ? Math.floor(playbackProgress * (waveformData.length - 1)) : -1;
 
+  const styles = useMemo(() => StyleSheet.create({
+    content: {
+      flex: 1,
+      paddingHorizontal: 24,
+      paddingVertical: 24,
+    },
+    previewContainer: {
+      backgroundColor: Colors.neutral[100],
+      borderRadius: 16,
+      padding: 32,
+      alignItems: 'center',
+      justifyContent: 'center',
+      minHeight: 200,
+      marginBottom: 24,
+    },
+    previewText: {
+      fontSize: 14,
+      color: Colors.text.secondary,
+      marginTop: 8,
+      marginBottom: 8,
+    },
+    durationText: {
+      fontSize: 16,
+      fontWeight: '600',
+      color: Colors.text.primary,
+    },
+    playbackCard: {
+      backgroundColor: Colors.primary[50],
+      borderWidth: 2,
+      borderColor: Colors.primary[200],
+      borderRadius: 16,
+      padding: 24,
+      marginBottom: 24,
+    },
+    playbackTitle: {
+      fontSize: 16,
+      fontWeight: '600',
+      color: Colors.text.primary,
+      marginBottom: 16,
+      textAlign: 'center',
+    },
+    waveformContainer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 2,
+      height: 64,
+      marginBottom: 16,
+    },
+    waveformBar: {
+      flex: 1,
+      borderRadius: 2,
+      minHeight: 4,
+      maxHeight: '100%',
+    },
+    waveformBarPlaceholder: {
+      backgroundColor: Colors.primary[300],
+      height: '40%',
+    },
+    playbackProgressText: {
+      textAlign: 'center',
+      fontSize: 14,
+      color: Colors.text.secondary,
+      marginBottom: 12,
+    },
+    playButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    playButtonText: {
+      color: Colors.surface,
+      fontSize: 16,
+      fontWeight: '600',
+      flexShrink: 0,
+    },
+    buttonIcon: {
+      marginRight: 8,
+    },
+    checklistCard: {
+      backgroundColor: Colors.green[50],
+      borderWidth: 2,
+      borderColor: Colors.green[200],
+      borderRadius: 16,
+      padding: 16,
+      marginBottom: 16,
+    },
+    checklistTitle: {
+      fontSize: 16,
+      fontWeight: '600',
+      color: Colors.green[800],
+      marginBottom: 12,
+    },
+    checklistItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: 6,
+    },
+    checklistText: {
+      fontSize: 14,
+      color: Colors.green[900],
+      marginLeft: 8,
+    },
+    footer: {
+      paddingHorizontal: 24,
+      paddingVertical: 16,
+      borderTopWidth: 1,
+      borderTopColor: Colors.border,
+    },
+    uploadButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: 12,
+    },
+    buttonText: {
+      color: Colors.surface,
+      fontSize: 16,
+      fontWeight: '600',
+      flexShrink: 0,
+    },
+    secondaryButton: {
+      height: 48,
+      borderWidth: 2,
+      borderColor: Colors.border,
+      borderRadius: 16,
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexDirection: 'row',
+    },
+    secondaryButtonText: {
+      color: Colors.neutral[700],
+      fontSize: 16,
+      fontWeight: '600',
+      flexShrink: 0,
+    },
+  }), [Colors]);
+
   return (
     <Container>
       <AppHeader title="Review Recording" subtitle="Step 3 of 4" />
@@ -227,141 +366,3 @@ export default function SpeechPlayback() {
     </Container>
   );
 }
-
-const styles = StyleSheet.create({
-  content: {
-    flex: 1,
-    paddingHorizontal: 24,
-    paddingVertical: 24,
-  },
-  previewContainer: {
-    backgroundColor: Colors.neutral[100],
-    borderRadius: 16,
-    padding: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 200,
-    marginBottom: 24,
-  },
-  previewText: {
-    fontSize: 14,
-    color: Colors.text.secondary,
-    marginTop: 8,
-    marginBottom: 8,
-  },
-  durationText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: Colors.text.primary,
-  },
-  playbackCard: {
-    backgroundColor: Colors.primary[50],
-    borderWidth: 2,
-    borderColor: Colors.primary[200],
-    borderRadius: 16,
-    padding: 24,
-    marginBottom: 24,
-  },
-  playbackTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: Colors.text.primary,
-    marginBottom: 16,
-    textAlign: 'center',
-  },
-  waveformContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 2,
-    height: 64,
-    marginBottom: 16,
-  },
-  waveformBar: {
-    flex: 1,
-    borderRadius: 2,
-    minHeight: 4,
-    maxHeight: '100%',
-  },
-  waveformBarPlaceholder: {
-    backgroundColor: Colors.primary[300],
-    height: '40%',
-  },
-  playbackProgressText: {
-    textAlign: 'center',
-    fontSize: 14,
-    color: Colors.text.secondary,
-    marginBottom: 12,
-  },
-  playButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  playButtonText: {
-    color: Colors.surface,
-    fontSize: 16,
-    fontWeight: '600',
-    flexShrink: 0,
-  },
-  buttonIcon: {
-    marginRight: 8,
-  },
-  checklistCard: {
-    backgroundColor: Colors.green[50],
-    borderWidth: 2,
-    borderColor: Colors.green[200],
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 16,
-  },
-  checklistTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: Colors.green[800],
-    marginBottom: 12,
-  },
-  checklistItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 6,
-  },
-  checklistText: {
-    fontSize: 14,
-    color: Colors.green[900],
-    marginLeft: 8,
-  },
-  footer: {
-    paddingHorizontal: 24,
-    paddingVertical: 16,
-    borderTopWidth: 1,
-    borderTopColor: Colors.border,
-  },
-  uploadButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 12,
-  },
-  buttonText: {
-    color: Colors.surface,
-    fontSize: 16,
-    fontWeight: '600',
-    flexShrink: 0,
-  },
-  secondaryButton: {
-    height: 48,
-    borderWidth: 2,
-    borderColor: Colors.border,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  secondaryButtonText: {
-    color: Colors.neutral[700],
-    fontSize: 16,
-    fontWeight: '600',
-    flexShrink: 0,
-  },
-});

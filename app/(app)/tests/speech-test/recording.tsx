@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { View, TouchableOpacity, StyleSheet, Animated } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import AppText from '@/components/ui/AppText';
@@ -15,11 +15,10 @@ import { Mic, Square, ArrowLeft } from 'lucide-react-native';
 import Button from '@/components/ui/Button';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTestsStore } from '@/store/testsStore';
-import { Colors } from '@/constants/Colors';
+import { useThemeColors } from '@/constants/Colors';
 
 const NUM_BARS = 30;
 
-/** Normalize dB metering (-160..0) to 0..1 for visualization */
 function normalizeMetering(dB: number): number {
   const clamped = Math.max(-60, Math.min(0, dB));
   return (clamped + 60) / 60;
@@ -31,6 +30,7 @@ const RECORDING_OPTIONS: RecordingOptions = {
 };
 
 export default function SpeechRecording() {
+  const Colors = useThemeColors();
   const { testSessionId: rawTestSessionId } = useLocalSearchParams<{
     testSessionId?: string | string[];
   }>();
@@ -236,6 +236,117 @@ export default function SpeechRecording() {
     outputRange: [0.5, 1],
   });
 
+  const styles = useMemo(() => StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: Colors.primary[500],
+    },
+    header: {
+      paddingHorizontal: 24,
+      paddingVertical: 16,
+      backgroundColor: 'rgba(0, 0, 0, 0.2)',
+    },
+    backButton: {
+      width: 40,
+      height: 40,
+      marginLeft: -8,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    content: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: 24,
+    },
+    microphoneContainer: {
+      width: 120,
+      height: 120,
+      backgroundColor: 'rgba(255, 255, 255, 0.2)',
+      borderRadius: 60,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: 32,
+    },
+    timerContainer: {
+      alignItems: 'center',
+      marginBottom: 32,
+    },
+    timerText: {
+      fontSize: 48,
+      fontWeight: '300',
+      color: Colors.surface,
+      marginBottom: 4,
+    },
+    timerLabel: {
+      fontSize: 16,
+      color: Colors.primary[200],
+    },
+    waveformContainer: {
+      width: '100%',
+      maxWidth: 300,
+      height: 96,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 4,
+      marginBottom: 32,
+    },
+    waveformBar: {
+      flex: 1,
+      backgroundColor: 'rgba(255, 255, 255, 0.7)',
+      borderRadius: 2,
+      minHeight: 8,
+      maxHeight: '100%',
+    },
+    recordingIndicator: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+    },
+    recordingDot: {
+      width: 12,
+      height: 12,
+      backgroundColor: Colors.red[500],
+      borderRadius: 6,
+    },
+    recordingText: {
+      fontSize: 16,
+      color: Colors.surface,
+    },
+    footer: {
+      paddingHorizontal: 24,
+      paddingVertical: 24,
+    },
+    startButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: Colors.surface,
+    },
+    startButtonText: {
+      color: Colors.text.primary,
+      fontSize: 16,
+      fontWeight: '600',
+      flexShrink: 0,
+    },
+    stopButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: Colors.red[500],
+    },
+    stopButtonText: {
+      color: Colors.surface,
+      fontSize: 16,
+      fontWeight: '600',
+      flexShrink: 0,
+    },
+    buttonIcon: {
+      marginRight: 8,
+    },
+  }), [Colors]);
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
@@ -297,114 +408,3 @@ export default function SpeechRecording() {
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.primary[500],
-  },
-  header: {
-    paddingHorizontal: 24,
-    paddingVertical: 16,
-    backgroundColor: 'rgba(0, 0, 0, 0.2)',
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    marginLeft: -8,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  content: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 24,
-  },
-  microphoneContainer: {
-    width: 120,
-    height: 120,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    borderRadius: 60,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 32,
-  },
-  timerContainer: {
-    alignItems: 'center',
-    marginBottom: 32,
-  },
-  timerText: {
-    fontSize: 48,
-    fontWeight: '300',
-    color: Colors.surface,
-    marginBottom: 4,
-  },
-  timerLabel: {
-    fontSize: 16,
-    color: Colors.primary[200],
-  },
-  waveformContainer: {
-    width: '100%',
-    maxWidth: 300,
-    height: 96,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    marginBottom: 32,
-  },
-  waveformBar: {
-    flex: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.7)',
-    borderRadius: 2,
-    minHeight: 8,
-    maxHeight: '100%',
-  },
-  recordingIndicator: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  recordingDot: {
-    width: 12,
-    height: 12,
-    backgroundColor: Colors.red[500],
-    borderRadius: 6,
-  },
-  recordingText: {
-    fontSize: 16,
-    color: Colors.surface,
-  },
-  footer: {
-    paddingHorizontal: 24,
-    paddingVertical: 24,
-  },
-  startButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.surface,
-  },
-  startButtonText: {
-    color: Colors.text.primary,
-    fontSize: 16,
-    fontWeight: '600',
-    flexShrink: 0,
-  },
-  stopButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.red[500],
-  },
-  stopButtonText: {
-    color: Colors.surface,
-    fontSize: 16,
-    fontWeight: '600',
-    flexShrink: 0,
-  },
-  buttonIcon: {
-    marginRight: 8,
-  },
-});

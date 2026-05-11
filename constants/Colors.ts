@@ -1,5 +1,7 @@
-export const Colors = {
-  // Primary brand
+import { useColorScheme } from 'react-native';
+import { createContext, useContext, createElement, ReactNode } from 'react';
+
+export const lightColors = {
   primary: {
     50: '#EFF6FF',
     100: '#DBEAFE',
@@ -12,8 +14,6 @@ export const Colors = {
     800: '#1E40AF',
     900: '#1E3A8A',
   },
-
-  // Purple (spiral test accent)
   purple: {
     50: '#FAF5FF',
     100: '#F3E8FF',
@@ -26,8 +26,6 @@ export const Colors = {
     800: '#6B21A8',
     900: '#581C87',
   },
-
-  // Orange (tremor test accent)
   orange: {
     50: '#FFF7ED',
     100: '#FFEDD5',
@@ -40,8 +38,6 @@ export const Colors = {
     800: '#9A3412',
     900: '#7C2D12',
   },
-
-  // Green (success states)
   green: {
     50: '#F0FDF4',
     100: '#DCFCE7',
@@ -54,8 +50,6 @@ export const Colors = {
     800: '#166534',
     900: '#14532D',
   },
-
-  // Red (danger/error states)
   red: {
     50: '#FEF2F2',
     100: '#FEE2E2',
@@ -68,8 +62,6 @@ export const Colors = {
     800: '#991B1B',
     900: '#7F1D1D',
   },
-
-  // Yellow/Amber (warning states)
   yellow: {
     50: '#FFFBEB',
     100: '#FEF3C7',
@@ -82,8 +74,6 @@ export const Colors = {
     800: '#92400E',
     900: '#78350F',
   },
-
-  // Neutral (text, borders, backgrounds)
   neutral: {
     50: '#F9FAFB',
     100: '#F3F4F6',
@@ -96,13 +86,10 @@ export const Colors = {
     800: '#1F2937',
     900: '#111827',
   },
-
-  // Semantic aliases
   background: '#F8FAFC',
   surface: '#FFFFFF',
   border: '#E5E7EB',
   borderLight: '#F3F4F6',
-
   text: {
     primary: '#1E3A8A',
     secondary: '#6B7280',
@@ -112,18 +99,140 @@ export const Colors = {
     success: '#065F46',
     warning: '#92400E',
   },
-
-  // Test-specific colors
   test: {
     spiral: '#9333EA',
     speech: '#3B82F6',
     tremor: '#F97316',
   },
-
-  // Risk level colors
   risk: {
     low: { background: '#D1FAE5', text: '#065F46' },
     medium: { background: '#FEF3C7', text: '#92400E' },
     high: { background: '#FECACA', text: '#B91C1C' },
   },
 } as const;
+
+export const darkColors = {
+  primary: {
+    50: '#1C3461',
+    100: '#1E3A5F',
+    200: '#1D4E8A',
+    300: '#2563EB',
+    400: '#3B82F6',
+    500: '#60A5FA',
+    600: '#93C5FD',
+    700: '#BFDBFE',
+    800: '#DBEAFE',
+    900: '#EFF6FF',
+  },
+  purple: {
+    50: '#2E1065',
+    100: '#3B0764',
+    200: '#581C87',
+    300: '#7C3AED',
+    400: '#9333EA',
+    500: '#A855F7',
+    600: '#C084FC',
+    700: '#D8B4FE',
+    800: '#E9D5FF',
+    900: '#FAF5FF',
+  },
+  orange: {
+    50: '#431407',
+    100: '#5C1A0A',
+    200: '#7C2D12',
+    300: '#C2410C',
+    400: '#EA580C',
+    500: '#F97316',
+    600: '#FB923C',
+    700: '#FDBA74',
+    800: '#FED7AA',
+    900: '#FFF7ED',
+  },
+  green: {
+    50: '#052E16',
+    100: '#064E3B',
+    200: '#065F46',
+    300: '#15803D',
+    400: '#16A34A',
+    500: '#22C55E',
+    600: '#4ADE80',
+    700: '#86EFAC',
+    800: '#BBF7D0',
+    900: '#F0FDF4',
+  },
+  red: {
+    50: '#450A0A',
+    100: '#7F1D1D',
+    200: '#991B1B',
+    300: '#B91C1C',
+    400: '#DC2626',
+    500: '#EF4444',
+    600: '#F87171',
+    700: '#FCA5A5',
+    800: '#FECACA',
+    900: '#FEF2F2',
+  },
+  yellow: {
+    50: '#3D2900',
+    100: '#78350F',
+    200: '#92400E',
+    300: '#B45309',
+    400: '#D97706',
+    500: '#F59E0B',
+    600: '#FBBF24',
+    700: '#FCD34D',
+    800: '#FDE68A',
+    900: '#FFFBEB',
+  },
+  neutral: {
+    50: '#1E2024',
+    100: '#2C2E30',
+    200: '#2A2C2E',
+    300: '#353739',
+    400: '#5C5E60',
+    500: '#8A8C8E',
+    600: '#B0B2B4',
+    700: '#D6D7D8',
+    800: '#E8E9EA',
+    900: '#F5F5F5',
+  },
+  background: '#151718',
+  surface: '#1A1C1E',
+  border: '#2A2C2E',
+  borderLight: '#222426',
+  text: {
+    primary: '#FFFFFF',
+    secondary: '#C8C9CA',
+    tertiary: '#5C5E60',
+    inverse: '#FFFFFF',
+    danger: '#FCA5A5',
+    success: '#86EFAC',
+    warning: '#FCD34D',
+  },
+  test: {
+    spiral: '#A855F7',
+    speech: '#60A5FA',
+    tremor: '#FB923C',
+  },
+  risk: {
+    low: { background: '#064E3B', text: '#86EFAC' },
+    medium: { background: '#78350F', text: '#FCD34D' },
+    high: { background: '#7F1D1D', text: '#FCA5A5' },
+  },
+} as const;
+
+export type ThemeColors = typeof lightColors;
+
+const ThemeContext = createContext<ThemeColors>(lightColors);
+
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const scheme = useColorScheme();
+  const colors = scheme === 'dark' ? darkColors : lightColors;
+  return createElement(ThemeContext.Provider, { value: colors }, children);
+}
+
+export function useThemeColors() {
+  return useContext(ThemeContext);
+}
+
+export const Colors = lightColors;

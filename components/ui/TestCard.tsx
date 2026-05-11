@@ -1,12 +1,13 @@
+import { useMemo } from 'react';
 import { StyleSheet, TextStyle, View, ViewStyle, TouchableOpacity } from 'react-native';
 import { LucideIcon } from 'lucide-react-native';
 import Badge, { BadgeVariant } from './Badge';
 import CheckIcon from './CheckIcon';
 import Button from './Button';
 import AppText from '@/components/ui/AppText';
-import { Colors } from '@/constants/Colors';
+import { useThemeColors } from '@/constants/Colors';
+import { getTypography } from '@/constants/Typography';
 import { BorderRadius, ComponentSize, Spacing } from '@/constants/Spacing';
-import { Typography } from '@/constants/Typography';
 
 export type TestStatus = 'not-started' | 'in-progress' | 'completed';
 
@@ -33,6 +34,8 @@ export default function TestCard({
   onPress,
   onRetry,
 }: TestCardProps) {
+  const Colors = useThemeColors();
+  const Typography = getTypography(Colors);
   const Icon = icon;
   const isCompleted = status === 'completed';
   const isFailed = backendStatus === 'failed';
@@ -119,6 +122,68 @@ export default function TestCard({
     }
   };
 
+  const styles = useMemo(() => StyleSheet.create({
+    testCard: {
+      backgroundColor: Colors.surface,
+      borderWidth: 2,
+      borderColor: Colors.border,
+      borderRadius: BorderRadius.lg,
+      padding: Spacing.xl,
+      marginBottom: Spacing.lg,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.05,
+      shadowRadius: 2,
+      elevation: 2,
+    },
+    testCardHeader: {
+      flexDirection: 'row',
+      marginBottom: Spacing.lg,
+    },
+    iconContainer: {
+      width: ComponentSize.avatarMd,
+      height: ComponentSize.avatarMd,
+      borderRadius: BorderRadius.lg,
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginRight: Spacing.lg,
+    },
+    testInfo: {
+      flex: 1,
+    },
+    titleRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: Spacing.xs,
+    },
+    testTitle: {
+      ...Typography.h4,
+      flex: 1,
+      marginRight: Spacing.sm,
+    },
+    testDescription: {
+      ...Typography.bodySmall,
+      color: Colors.neutral[600],
+      lineHeight: 20,
+      marginBottom: Spacing.md,
+    },
+    buttonRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.md,
+    },
+    redoButton: {
+      paddingVertical: Spacing.sm,
+      paddingHorizontal: Spacing.md,
+    },
+    redoText: {
+      ...Typography.bodySmall,
+      color: Colors.neutral[500],
+      fontWeight: '600',
+    },
+  }), [Colors, Typography]);
+
   return (
     <View style={styles.testCard}>
       <View style={styles.testCardHeader}>
@@ -156,65 +221,3 @@ export default function TestCard({
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  testCard: {
-    backgroundColor: Colors.surface,
-    borderWidth: 2,
-    borderColor: Colors.border,
-    borderRadius: BorderRadius.lg,
-    padding: Spacing.xl,
-    marginBottom: Spacing.lg,
-    shadowColor: Colors.neutral[900],
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-  testCardHeader: {
-    flexDirection: 'row',
-    marginBottom: Spacing.lg,
-  },
-  iconContainer: {
-    width: ComponentSize.avatarMd,
-    height: ComponentSize.avatarMd,
-    borderRadius: BorderRadius.lg,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: Spacing.lg,
-  },
-  testInfo: {
-    flex: 1,
-  },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: Spacing.xs,
-  },
-  testTitle: {
-    ...Typography.h4,
-    flex: 1,
-    marginRight: Spacing.sm,
-  },
-  testDescription: {
-    ...Typography.bodySmall,
-    color: Colors.neutral[600],
-    lineHeight: 20,
-    marginBottom: Spacing.md,
-  },
-  buttonRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.md,
-  },
-  redoButton: {
-    paddingVertical: Spacing.sm,
-    paddingHorizontal: Spacing.md,
-  },
-  redoText: {
-    ...Typography.bodySmall,
-    color: Colors.neutral[500],
-    fontWeight: '600',
-  },
-});

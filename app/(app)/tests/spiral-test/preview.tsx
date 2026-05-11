@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { ScrollView, View, TouchableOpacity, StyleSheet } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { CheckCircle, RotateCcw } from 'lucide-react-native';
@@ -6,9 +7,10 @@ import { AppHeader } from '@/components/ui/AppHeader';
 import Button from '@/components/ui/Button';
 import { useSpiralTestStore } from '@/store/spiralTestStore';
 import { Container } from '@/components/ui/Container';
-import { Colors } from '@/constants/Colors';
+import { useThemeColors } from '@/constants/Colors';
 
 export default function SpiralPreview() {
+  const Colors = useThemeColors();
   const { testSessionId: rawTestSessionId } = useLocalSearchParams<{
     testSessionId?: string | string[];
   }>();
@@ -30,6 +32,89 @@ export default function SpiralPreview() {
   const handleRetake = () => {
     router.back();
   };
+
+  const styles = useMemo(() => StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: Colors.surface,
+    },
+    content: {
+      flex: 1,
+      paddingHorizontal: 24,
+      paddingVertical: 24,
+    },
+    previewContainer: {
+      backgroundColor: Colors.neutral[100],
+      borderRadius: 16,
+      padding: 32,
+      alignItems: 'center',
+      justifyContent: 'center',
+      minHeight: 300,
+      marginBottom: 24,
+    },
+    previewText: {
+      fontSize: 14,
+      color: Colors.text.secondary,
+      marginTop: 8,
+      width: '100%',
+      textAlign: 'center',
+    },
+    checklistCard: {
+      backgroundColor: Colors.primary[50],
+      borderWidth: 2,
+      borderColor: Colors.primary[200],
+      borderRadius: 16,
+      padding: 16,
+      marginBottom: 16,
+    },
+    checklistTitle: {
+      fontSize: 16,
+      fontWeight: '600',
+      color: Colors.text.primary,
+      marginBottom: 12,
+    },
+    checklistItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: 6,
+    },
+    checklistText: {
+      fontSize: 14,
+      color: Colors.primary[800],
+      marginLeft: 8,
+    },
+    footer: {
+      paddingHorizontal: 24,
+      paddingVertical: 16,
+      borderTopWidth: 1,
+      borderTopColor: Colors.border,
+    },
+    uploadButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: 12,
+    },
+    buttonText: {
+      color: Colors.surface,
+      fontSize: 16,
+      fontWeight: '600',
+    },
+    secondaryButton: {
+      height: 48,
+      borderWidth: 2,
+      borderColor: Colors.border,
+      borderRadius: 16,
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexDirection: 'row',
+    },
+    secondaryButtonText: {
+      color: Colors.neutral[700],
+      fontSize: 16,
+      fontWeight: '600',
+    },
+  }), [Colors]);
 
   return (
     <Container>
@@ -70,86 +155,3 @@ export default function SpiralPreview() {
     </Container>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.surface,
-  },
-  content: {
-    flex: 1,
-    paddingHorizontal: 24,
-    paddingVertical: 24,
-  },
-  previewContainer: {
-    backgroundColor: Colors.neutral[100],
-    borderRadius: 16,
-    padding: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 300,
-    marginBottom: 24,
-  },
-  previewText: {
-    fontSize: 14,
-    color: Colors.text.secondary,
-    marginTop: 8,
-    width: '100%',
-    textAlign: 'center',
-  },
-  checklistCard: {
-    backgroundColor: Colors.primary[50],
-    borderWidth: 2,
-    borderColor: Colors.primary[200],
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 16,
-  },
-  checklistTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: Colors.text.primary,
-    marginBottom: 12,
-  },
-  checklistItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 6,
-  },
-  checklistText: {
-    fontSize: 14,
-    color: Colors.primary[800],
-    marginLeft: 8,
-  },
-  footer: {
-    paddingHorizontal: 24,
-    paddingVertical: 16,
-    borderTopWidth: 1,
-    borderTopColor: Colors.border,
-  },
-  uploadButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 12,
-  },
-  buttonText: {
-    color: Colors.surface,
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  secondaryButton: {
-    height: 48,
-    borderWidth: 2,
-    borderColor: Colors.border,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  secondaryButtonText: {
-    color: Colors.neutral[700],
-    fontSize: 16,
-    fontWeight: '600',
-  },
-});

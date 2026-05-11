@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useMemo } from 'react';
 import {
   View,
   StyleSheet,
@@ -20,8 +20,8 @@ import {
   ChevronRight,
 } from 'lucide-react-native';
 
-import { Colors } from '@/constants/Colors';
-import { Typography } from '@/constants/Typography';
+import { useThemeColors } from '@/constants/Colors';
+import { getTypography } from '@/constants/Typography';
 import { Spacing, BorderRadius } from '@/constants/Spacing';
 import Button from '@/components/ui/Button';
 import { useUpdateQuestionnaire } from '@/hooks/useQuestionnaire';
@@ -46,13 +46,185 @@ const getIcon = (name: IconName, size: number, color: string) => {
 export default function OnBoarding() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const [currentStep, setCurrentStep] = useState(0); // 0-2: welcome slides, 3-30: questions, 31: completion
+  const [currentStep, setCurrentStep] = useState(0);
   const [answers, setAnswers] = useState<QuestionnaireUpdateRequest>({});
   const slideRef = useRef<FlatList>(null);
-  // Track slide index separately so updating it doesn't re-render the FlatList
   const slideIndexRef = useRef(0);
-
+  const Colors = useThemeColors();
+  const Typography = getTypography(Colors);
   const submitMutation = useUpdateQuestionnaire();
+
+  const styles = useMemo(() => StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: Colors.background,
+    },
+    sectionContainer: {
+      flex: 1,
+    },
+    flatList: {
+      flex: 1,
+    },
+    skipButton: {
+      alignSelf: 'flex-end',
+      padding: Spacing.lg,
+    },
+    skipText: {
+      ...Typography.buttonSmall,
+      color: Colors.text.secondary,
+    },
+    slideContainer: {
+      height: '100%',
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: Spacing['3xl'],
+    },
+    iconContainer: {
+      width: 120,
+      height: 120,
+      borderRadius: 60,
+      backgroundColor: Colors.primary[50],
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: Spacing['3xl'],
+    },
+    title: {
+      ...Typography.h1,
+      textAlign: 'center',
+      marginBottom: Spacing.lg,
+    },
+    description: {
+      ...Typography.body,
+      textAlign: 'center',
+      marginBottom: Spacing['3xl'],
+    },
+    bulletsContainer: {
+      width: '100%',
+      alignItems: 'flex-start',
+    },
+    bulletItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: Spacing.lg,
+    },
+    bulletText: {
+      ...Typography.body,
+      marginLeft: Spacing.md,
+      color: Colors.text.primary,
+    },
+    footer: {
+      padding: Spacing['2xl'],
+      paddingBottom: Spacing.lg,
+    },
+    pagination: {
+      flexDirection: 'row',
+      justifyContent: 'center',
+      marginBottom: Spacing.xl,
+    },
+    dot: {
+      width: 8,
+      height: 8,
+      borderRadius: 4,
+      backgroundColor: Colors.neutral[300],
+      marginHorizontal: 4,
+    },
+    activeDot: {
+      backgroundColor: Colors.primary[500],
+      width: 24,
+    },
+    nextButton: {
+      width: '100%',
+    },
+    questionHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      padding: Spacing.lg,
+      paddingTop: Spacing.sm,
+    },
+    backButton: {
+      padding: Spacing.sm,
+      marginRight: Spacing.md,
+    },
+    progressContainer: {
+      flex: 1,
+    },
+    progressText: {
+      ...Typography.label,
+      marginBottom: Spacing.xs,
+    },
+    progressBarBg: {
+      height: 6,
+      backgroundColor: Colors.neutral[200],
+      borderRadius: BorderRadius.full,
+      overflow: 'hidden',
+    },
+    progressBarFill: {
+      height: '100%',
+      backgroundColor: Colors.primary[500],
+      borderRadius: BorderRadius.full,
+    },
+    questionCard: {
+      backgroundColor: Colors.surface,
+      margin: Spacing['2xl'],
+      padding: Spacing['3xl'],
+      borderRadius: BorderRadius.xl,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.05,
+      shadowRadius: 12,
+      elevation: 2,
+      minHeight: 200,
+      justifyContent: 'center',
+    },
+    questionText: {
+      ...Typography.h2,
+      textAlign: 'center',
+      lineHeight: 34,
+    },
+    answerButtons: {
+      paddingHorizontal: Spacing['2xl'],
+      gap: Spacing.lg,
+    },
+    answerButton: {
+      height: 64,
+      borderRadius: BorderRadius.lg,
+      borderWidth: 2,
+      borderColor: Colors.neutral[200],
+      backgroundColor: Colors.surface,
+    },
+    answerButtonText: {
+      ...Typography.h3,
+      color: Colors.text.primary,
+    },
+    completionContainer: {
+      flex: 1,
+      justifyContent: 'space-between',
+    },
+    completionContent: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: Spacing['3xl'],
+    },
+    completionIcon: {
+      marginBottom: Spacing['2xl'],
+      backgroundColor: Colors.green[50],
+      padding: Spacing['2xl'],
+      borderRadius: BorderRadius.full,
+    },
+    completionTitle: {
+      ...Typography.h1,
+      color: Colors.text.primary,
+      marginBottom: Spacing.md,
+    },
+    completionText: {
+      ...Typography.body,
+      textAlign: 'center',
+    },
+    fullWidthButton: {
+      width: '100%',
+    },
+  }), [Colors, Typography]);
 
   const handleNextSlide = useCallback(() => {
     const current = slideIndexRef.current;
@@ -98,7 +270,7 @@ export default function OnBoarding() {
         </View>
       </View>
     ),
-    [width]
+    [width, Colors, styles]
   );
 
   const handleAnswer = useCallback(
@@ -121,8 +293,6 @@ export default function OnBoarding() {
     setCurrentStep((prev) => prev - 1);
   }, []);
 
-  // Completion
-  // Completion
   const handleComplete = async () => {
     try {
       if (Object.keys(answers).length === 28) {
@@ -141,7 +311,6 @@ export default function OnBoarding() {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Welcome Slides */}
       {currentStep < 3 && (
         <View style={styles.sectionContainer}>
           <TouchableOpacity style={styles.skipButton} onPress={skipWelcome}>
@@ -181,7 +350,6 @@ export default function OnBoarding() {
         </View>
       )}
 
-      {/* Questionnaire */}
       {currentStep >= 3 && currentStep <= 30 && question && (
         <View style={styles.sectionContainer}>
           <View style={styles.questionHeader}>
@@ -225,7 +393,6 @@ export default function OnBoarding() {
         </View>
       )}
 
-      {/* Completion */}
       {currentStep === 31 && (
         <View style={styles.completionContainer}>
           <View style={styles.completionContent}>
@@ -251,180 +418,3 @@ export default function OnBoarding() {
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.background,
-  },
-  sectionContainer: {
-    flex: 1,
-  },
-  flatList: {
-    flex: 1,
-  },
-  // Welcome Slides
-  skipButton: {
-    alignSelf: 'flex-end',
-    padding: Spacing.lg,
-  },
-  skipText: {
-    ...Typography.buttonSmall,
-    color: Colors.text.secondary,
-  },
-  slideContainer: {
-    height: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: Spacing['3xl'],
-  },
-  iconContainer: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: Colors.primary[50],
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: Spacing['3xl'],
-  },
-  title: {
-    ...Typography.h1,
-    textAlign: 'center',
-    marginBottom: Spacing.lg,
-  },
-  description: {
-    ...Typography.body,
-    textAlign: 'center',
-    marginBottom: Spacing['3xl'],
-  },
-  bulletsContainer: {
-    width: '100%',
-    alignItems: 'flex-start',
-  },
-  bulletItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: Spacing.lg,
-  },
-  bulletText: {
-    ...Typography.body,
-    marginLeft: Spacing.md,
-    color: Colors.text.primary,
-  },
-  footer: {
-    padding: Spacing['2xl'],
-    paddingBottom: Spacing.lg,
-  },
-  pagination: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    marginBottom: Spacing.xl,
-  },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: Colors.neutral[300],
-    marginHorizontal: 4,
-  },
-  activeDot: {
-    backgroundColor: Colors.primary[500],
-    width: 24,
-  },
-  nextButton: {
-    width: '100%',
-  },
-
-  // Questionnaire
-  questionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: Spacing.lg,
-    paddingTop: Spacing.sm,
-  },
-  backButton: {
-    padding: Spacing.sm,
-    marginRight: Spacing.md,
-  },
-  progressContainer: {
-    flex: 1,
-  },
-  progressText: {
-    ...Typography.label,
-    marginBottom: Spacing.xs,
-  },
-  progressBarBg: {
-    height: 6,
-    backgroundColor: Colors.neutral[200],
-    borderRadius: BorderRadius.full,
-    overflow: 'hidden',
-  },
-  progressBarFill: {
-    height: '100%',
-    backgroundColor: Colors.primary[500],
-    borderRadius: BorderRadius.full,
-  },
-  questionCard: {
-    backgroundColor: Colors.surface,
-    margin: Spacing['2xl'],
-    padding: Spacing['3xl'],
-    borderRadius: BorderRadius.xl,
-    shadowColor: Colors.neutral[900],
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 12,
-    elevation: 2,
-    minHeight: 200,
-    justifyContent: 'center',
-  },
-  questionText: {
-    ...Typography.h2,
-    textAlign: 'center',
-    lineHeight: 34,
-  },
-  answerButtons: {
-    paddingHorizontal: Spacing['2xl'],
-    gap: Spacing.lg,
-  },
-  answerButton: {
-    height: 64,
-    borderRadius: BorderRadius.lg,
-    borderWidth: 2,
-    borderColor: Colors.neutral[200],
-    backgroundColor: Colors.surface,
-  },
-  answerButtonText: {
-    ...Typography.h3,
-    color: Colors.text.primary,
-  },
-
-  // Completion
-  completionContainer: {
-    flex: 1,
-    justifyContent: 'space-between',
-  },
-  completionContent: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: Spacing['3xl'],
-  },
-  completionIcon: {
-    marginBottom: Spacing['2xl'],
-    backgroundColor: Colors.green[50],
-    padding: Spacing['2xl'],
-    borderRadius: BorderRadius.full,
-  },
-  completionTitle: {
-    ...Typography.h1,
-    color: Colors.text.primary,
-    marginBottom: Spacing.md,
-  },
-  completionText: {
-    ...Typography.body,
-    textAlign: 'center',
-  },
-  fullWidthButton: {
-    width: '100%',
-  },
-});

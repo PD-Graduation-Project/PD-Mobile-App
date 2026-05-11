@@ -1,16 +1,17 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 import { ScrollView, View, TouchableOpacity, StyleSheet, Switch, Alert, ActivityIndicator } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import AppText from '@/components/ui/AppText';
 import { AppHeader } from '@/components/ui/AppHeader';
 import Button from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
-import { Colors } from '@/constants/Colors';
+import { useThemeColors } from '@/constants/Colors';
 import { TREMOR_SUBTESTS } from '@/constants/tremorSubtests';
 import { apiClient } from '@/services/apiClient';
 import { Settings2, ChevronRight } from 'lucide-react-native';
 
 export default function TremorConfig() {
+  const Colors = useThemeColors();
   const { testSessionId: rawTestSessionId } = useLocalSearchParams<{
     testSessionId?: string | string[];
   }>();
@@ -32,7 +33,7 @@ export default function TremorConfig() {
       try {
         const test = await apiClient.tests.get(Number(testSessionId));
         const existingConfig = test.config as Record<number, boolean> | undefined;
-        
+
         if (existingConfig) {
           const configMap: Record<number, boolean> = {};
           for (let i = 0; i < TREMOR_SUBTESTS.length; i++) {
@@ -66,6 +67,129 @@ export default function TremorConfig() {
     const allEnabled = enabledCount === TREMOR_SUBTESTS.length;
     setEnabledSubtests(Object.fromEntries(TREMOR_SUBTESTS.map((s) => [s.key, !allEnabled])));
   }, [enabledCount]);
+
+  const styles = useMemo(() => StyleSheet.create({
+    content: {
+      flex: 1,
+      paddingHorizontal: 24,
+      paddingVertical: 24,
+    },
+    loadingContainer: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    summaryCard: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      backgroundColor: Colors.orange[50],
+      borderWidth: 2,
+      borderColor: Colors.orange[200],
+      borderRadius: 16,
+      padding: 16,
+      marginBottom: 20,
+      gap: 12,
+    },
+    summaryTextContainer: {
+      flex: 1,
+    },
+    summaryTitle: {
+      fontSize: 16,
+      fontWeight: '600',
+      color: Colors.orange[800],
+      marginBottom: 4,
+    },
+    summaryDescription: {
+      fontSize: 13,
+      color: Colors.orange[700],
+      lineHeight: 18,
+    },
+    toggleAllRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 12,
+    },
+    toggleAllText: {
+      fontSize: 14,
+      fontWeight: '600',
+      color: Colors.text.secondary,
+    },
+    toggleAllButton: {
+      paddingHorizontal: 16,
+      paddingVertical: 6,
+      backgroundColor: Colors.orange[100],
+      borderRadius: 8,
+    },
+    toggleAllButtonText: {
+      fontSize: 13,
+      fontWeight: '600',
+      color: Colors.orange[700],
+    },
+    subtestRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: Colors.neutral[50],
+      borderWidth: 1.5,
+      borderColor: Colors.neutral[200],
+      borderRadius: 12,
+      padding: 14,
+      marginBottom: 8,
+      gap: 12,
+    },
+    subtestRowEnabled: {
+      backgroundColor: Colors.surface,
+      borderColor: Colors.orange[200],
+    },
+    subtestIconContainer: {
+      width: 40,
+      height: 40,
+      borderRadius: 10,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    subtestIconEnabled: {
+      backgroundColor: Colors.orange[100],
+    },
+    subtestIconDisabled: {
+      backgroundColor: Colors.neutral[100],
+    },
+    subtestInfo: {
+      flex: 1,
+    },
+    subtestName: {
+      fontSize: 14,
+      fontWeight: '600',
+      color: Colors.text.primary,
+      marginBottom: 2,
+    },
+    subtestNameDisabled: {
+      color: Colors.text.tertiary,
+    },
+    subtestDescription: {
+      fontSize: 12,
+      color: Colors.text.secondary,
+      lineHeight: 16,
+    },
+    footer: {
+      paddingHorizontal: 24,
+      paddingVertical: 16,
+      borderTopWidth: 1,
+      borderTopColor: Colors.border,
+    },
+    continueButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 8,
+    },
+    continueButtonText: {
+      color: Colors.surface,
+      fontSize: 16,
+      fontWeight: '600',
+      flexShrink: 0,
+    },
+  }), [Colors]);
 
   if (isLoading || Object.keys(enabledSubtests).length === 0) {
     return (
@@ -177,126 +301,3 @@ export default function TremorConfig() {
     </Container>
   );
 }
-
-const styles = StyleSheet.create({
-  content: {
-    flex: 1,
-    paddingHorizontal: 24,
-    paddingVertical: 24,
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  summaryCard: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    backgroundColor: Colors.orange[50],
-    borderWidth: 2,
-    borderColor: Colors.orange[200],
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 20,
-    gap: 12,
-  },
-  summaryTextContainer: {
-    flex: 1,
-  },
-  summaryTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: Colors.orange[800],
-    marginBottom: 4,
-  },
-  summaryDescription: {
-    fontSize: 13,
-    color: Colors.orange[700],
-    lineHeight: 18,
-  },
-  toggleAllRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  toggleAllText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: Colors.text.secondary,
-  },
-  toggleAllButton: {
-    paddingHorizontal: 16,
-    paddingVertical: 6,
-    backgroundColor: Colors.orange[100],
-    borderRadius: 8,
-  },
-  toggleAllButtonText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: Colors.orange[700],
-  },
-  subtestRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.neutral[50],
-    borderWidth: 1.5,
-    borderColor: Colors.neutral[200],
-    borderRadius: 12,
-    padding: 14,
-    marginBottom: 8,
-    gap: 12,
-  },
-  subtestRowEnabled: {
-    backgroundColor: Colors.surface,
-    borderColor: Colors.orange[200],
-  },
-  subtestIconContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  subtestIconEnabled: {
-    backgroundColor: Colors.orange[100],
-  },
-  subtestIconDisabled: {
-    backgroundColor: Colors.neutral[100],
-  },
-  subtestInfo: {
-    flex: 1,
-  },
-  subtestName: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: Colors.text.primary,
-    marginBottom: 2,
-  },
-  subtestNameDisabled: {
-    color: Colors.text.tertiary,
-  },
-  subtestDescription: {
-    fontSize: 12,
-    color: Colors.text.secondary,
-    lineHeight: 16,
-  },
-  footer: {
-    paddingHorizontal: 24,
-    paddingVertical: 16,
-    borderTopWidth: 1,
-    borderTopColor: Colors.border,
-  },
-  continueButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  continueButtonText: {
-    color: Colors.surface,
-    fontSize: 16,
-    fontWeight: '600',
-    flexShrink: 0,
-  },
-});

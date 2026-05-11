@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { View, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { User, Shield, Bell, Key, LogOut, Info, Cpu, ClipboardList } from 'lucide-react-native';
@@ -7,11 +7,12 @@ import { AppHeader } from '@/components/ui/AppHeader';
 import { Container } from '@/components/ui/Container';
 import AlertModal from '@/components/ui/AlertModal';
 import { useTestsStore } from '@/store/testsStore';
-import { Colors } from '@/constants/Colors';
+import { useThemeColors } from '@/constants/Colors';
 
 import { useAuth } from '@/hooks/useAuth';
 
 export default function SettingsScreen() {
+  const Colors = useThemeColors();
   const { resetAllTests, clearTestHistory } = useTestsStore();
   const { logout } = useAuth();
 
@@ -79,6 +80,50 @@ export default function SettingsScreen() {
       ],
     });
   };
+
+  const styles = useMemo(() => StyleSheet.create({
+    content: {
+      flex: 1,
+      paddingHorizontal: 24,
+      paddingVertical: 16,
+    },
+    menuContainer: {
+      gap: 8,
+    },
+    menuItem: {
+      backgroundColor: Colors.surface,
+      borderWidth: 1,
+      borderColor: Colors.border,
+      borderRadius: 12,
+      paddingVertical: 16,
+      paddingHorizontal: 16,
+    },
+    dangerItem: {
+      borderColor: Colors.red[200],
+      backgroundColor: Colors.red[50],
+    },
+    menuItemContent: {
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    menuIconContainer: {
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      backgroundColor: Colors.primary[50],
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: 16,
+    },
+    menuItemText: {
+      fontSize: 16,
+      color: Colors.text.primary,
+      flex: 1,
+    },
+    dangerText: {
+      color: Colors.text.danger,
+    },
+  }), [Colors]);
 
   const menuItems = [
     {
@@ -189,47 +234,3 @@ export default function SettingsScreen() {
     </Container>
   );
 }
-
-const styles = StyleSheet.create({
-  content: {
-    flex: 1,
-    paddingHorizontal: 24,
-    paddingVertical: 16,
-  },
-  menuContainer: {
-    gap: 8,
-  },
-  menuItem: {
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 12,
-    paddingVertical: 16,
-    paddingHorizontal: 16,
-  },
-  dangerItem: {
-    borderColor: Colors.red[200],
-    backgroundColor: Colors.red[50],
-  },
-  menuItemContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  menuIconContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: Colors.primary[50],
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 16,
-  },
-  menuItemText: {
-    fontSize: 16,
-    color: Colors.text.primary,
-    flex: 1,
-  },
-  dangerText: {
-    color: Colors.text.danger,
-  },
-});

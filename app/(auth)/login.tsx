@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   StyleSheet,
@@ -12,8 +12,8 @@ import { router } from 'expo-router';
 import { Eye, EyeOff } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AppText from '@/components/ui/AppText';
-import { Colors } from '@/constants/Colors';
-import { Typography } from '@/constants/Typography';
+import { useThemeColors } from '@/constants/Colors';
+import { getTypography } from '@/constants/Typography';
 import { Spacing } from '@/constants/Spacing';
 import Button from '@/components/ui/Button';
 import { useAuth } from '@/hooks/useAuth';
@@ -25,6 +25,111 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { login } = useAuth();
+  const Colors = useThemeColors();
+  const Typography = getTypography(Colors);
+  const styles = useMemo(() => StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: Colors.background,
+    },
+    keyboardAvoidingView: {
+      flex: 1,
+    },
+    content: {
+      flex: 1,
+      padding: Spacing.xl,
+      justifyContent: 'center',
+    },
+    header: {
+      alignItems: 'center',
+      marginBottom: Spacing['xl'],
+    },
+    logoImage: {
+      width: 200,
+      height: 78,
+      marginBottom: Spacing['6xl'],
+    },
+    title: {
+      ...Typography.h2,
+      fontWeight: '700',
+      color: Colors.text.primary,
+      marginBottom: Spacing.xs,
+      textAlign: 'center',
+      width: '100%',
+    },
+    subtitle: {
+      ...Typography.body,
+      color: Colors.text.secondary,
+      textAlign: 'center',
+      width: '100%',
+    },
+    form: {
+      width: '100%',
+    },
+    errorText: {
+      ...Typography.caption,
+      color: Colors.red[500],
+      marginBottom: Spacing.md,
+      textAlign: 'center',
+    },
+    inputGroup: {
+      marginBottom: Spacing.lg,
+    },
+    label: {
+      ...Typography.label,
+      color: Colors.text.primary,
+      marginBottom: Spacing.xs,
+    },
+    input: {
+      backgroundColor: Colors.neutral[50],
+      borderWidth: 1,
+      borderColor: Colors.neutral[200],
+      borderRadius: 12,
+      padding: Spacing.md,
+      ...Typography.body,
+      color: Colors.text.primary,
+    },
+    passwordContainer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: Colors.neutral[50],
+      borderWidth: 1,
+      borderColor: Colors.neutral[200],
+      borderRadius: 12,
+    },
+    passwordInput: {
+      flex: 1,
+      padding: Spacing.md,
+      ...Typography.body,
+      color: Colors.text.primary,
+    },
+    eyeIcon: {
+      padding: Spacing.md,
+    },
+    loginButton: {
+      marginTop: Spacing.sm,
+      marginBottom: Spacing.xl,
+    },
+    loginButtonText: {
+      color: Colors.text.inverse,
+    },
+    footer: {
+      flexDirection: 'row',
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    footerText: {
+      ...Typography.body,
+      color: Colors.text.secondary,
+      flexShrink: 0,
+    },
+    signUpLink: {
+      ...Typography.body,
+      fontWeight: '600',
+      color: Colors.primary[600],
+      flexShrink: 0,
+    },
+  }), [Colors, Typography]);
 
   const handleLogin = async () => {
     if (!email || !password) {
@@ -114,107 +219,3 @@ export default function LoginScreen() {
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.background,
-  },
-  keyboardAvoidingView: {
-    flex: 1,
-  },
-  content: {
-    flex: 1,
-    padding: Spacing.xl,
-    justifyContent: 'center',
-  },
-  header: {
-    alignItems: 'center',
-    marginBottom: Spacing['xl'],
-  },
-  logoImage: {
-    width: 200,
-    height: 78,
-    marginBottom: Spacing['6xl'], // tighter gap to heading (was 6xl)
-  },
-  title: {
-    ...Typography.h2,
-    fontWeight: '700',
-    color: Colors.text.primary,
-    marginBottom: Spacing.xs,
-    textAlign: 'center',
-    width: '100%',
-  },
-  subtitle: {
-    ...Typography.body,
-    color: Colors.text.secondary,
-    textAlign: 'center',
-    width: '100%',
-  },
-  form: {
-    width: '100%',
-  },
-  errorText: {
-    ...Typography.caption,
-    color: Colors.red[500],
-    marginBottom: Spacing.md,
-    textAlign: 'center',
-  },
-  inputGroup: {
-    marginBottom: Spacing.lg,
-  },
-  label: {
-    ...Typography.label,
-    color: Colors.text.primary,
-    marginBottom: Spacing.xs,
-  },
-  input: {
-    backgroundColor: Colors.neutral[50],
-    borderWidth: 1,
-    borderColor: Colors.neutral[200],
-    borderRadius: 12,
-    padding: Spacing.md,
-    ...Typography.body,
-    color: Colors.text.primary,
-  },
-  passwordContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.neutral[50],
-    borderWidth: 1,
-    borderColor: Colors.neutral[200],
-    borderRadius: 12,
-  },
-  passwordInput: {
-    flex: 1,
-    padding: Spacing.md,
-    ...Typography.body,
-    color: Colors.text.primary,
-  },
-  eyeIcon: {
-    padding: Spacing.md,
-  },
-  loginButton: {
-    marginTop: Spacing.sm,
-    marginBottom: Spacing.xl,
-  },
-  loginButtonText: {
-    color: Colors.text.inverse,
-  },
-  footer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  footerText: {
-    ...Typography.body,
-    color: Colors.text.secondary,
-    flexShrink: 0,
-  },
-  signUpLink: {
-    ...Typography.body,
-    fontWeight: '600',
-    color: Colors.primary[600],
-    flexShrink: 0,
-  },
-});

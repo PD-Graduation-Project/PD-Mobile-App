@@ -1,7 +1,8 @@
 import { Stack } from 'expo-router';
-import { Colors } from '@/constants/Colors';
+import { useThemeColors } from '@/constants/Colors';
 
 export default function AuthLayout() {
+  const Colors = useThemeColors();
   return (
     <Stack
       screenOptions={{

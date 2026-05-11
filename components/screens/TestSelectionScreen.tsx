@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { StyleSheet, View, ScrollView, RefreshControl } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Activity, ChevronRight, Mic, Pencil } from 'lucide-react-native';
@@ -8,9 +9,9 @@ import Badge from '../ui/Badge';
 import Button from '../ui/Button';
 import AppText from '@/components/ui/AppText';
 import { useTestsStore } from '@/store/testsStore';
-import { Colors } from '@/constants/Colors';
+import { useThemeColors } from '@/constants/Colors';
+import { getTypography } from '@/constants/Typography';
 import { Spacing } from '@/constants/Spacing';
-import { Typography } from '@/constants/Typography';
 import type { TestStatus as BackendTestStatus } from '@/types/api';
 
 interface TestSelectionProps {
@@ -32,9 +33,10 @@ const TestSelectionScreen = ({
   onRefresh,
   isRefreshing = false,
 }: TestSelectionProps) => {
+  const Colors = useThemeColors();
+  const Typography = getTypography(Colors);
   const insets = useSafeAreaInsets();
 
-  // Get state from Zustand store
   const tests = useTestsStore((state) => state.tests);
   const completedCount = Object.values(tests).filter((t) => t.status === 'completed').length;
   const totalCount = Object.keys(tests).length;
@@ -42,7 +44,6 @@ const TestSelectionScreen = ({
   const allTestsCompleted = completedCount === totalCount;
   const anyTestStarted = Object.values(tests).some((t) => t.status !== 'not-started');
 
-  // Test definitions
   const testDefinitions = [
     {
       id: 'spiral-test',
@@ -67,6 +68,41 @@ const TestSelectionScreen = ({
     },
   ];
 
+  const styles = useMemo(() => StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: Colors.surface,
+    },
+    progressHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: Spacing.sm,
+    },
+    progressLabel: {
+      ...Typography.bodySmall,
+      color: Colors.neutral[600],
+    },
+    scrollView: {
+      flex: 1,
+    },
+    scrollContent: {
+      padding: Spacing['2xl'],
+      paddingBottom: Spacing['4xl'],
+    },
+    bottomContainer: {
+      paddingHorizontal: Spacing['2xl'],
+      paddingTop: Spacing.lg,
+      borderTopWidth: 1,
+      borderTopColor: Colors.border,
+      backgroundColor: Colors.surface,
+      zIndex: 100,
+    },
+    viewResultsText: {
+      color: Colors.white,
+    },
+  }), [Colors, Typography]);
+
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <AppHeader
@@ -89,7 +125,6 @@ const TestSelectionScreen = ({
         </View>
       </AppHeader>
 
-      {/* Test Cards */}
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
@@ -118,7 +153,6 @@ const TestSelectionScreen = ({
         ))}
       </ScrollView>
 
-      {/* Bottom Action */}
       <View style={[styles.bottomContainer, { paddingBottom: insets.bottom + Spacing.lg }]}>
         <Button
           variant={allTestsCompleted ? 'success' : 'outline'}
@@ -134,40 +168,5 @@ const TestSelectionScreen = ({
     </SafeAreaView>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.surface,
-  },
-  progressHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: Spacing.sm,
-  },
-  progressLabel: {
-    ...Typography.bodySmall,
-    color: Colors.neutral[600],
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: Spacing['2xl'],
-    paddingBottom: Spacing['4xl'],
-  },
-  bottomContainer: {
-    paddingHorizontal: Spacing['2xl'],
-    paddingTop: Spacing.lg,
-    borderTopWidth: 1,
-    borderTopColor: Colors.border,
-    backgroundColor: Colors.surface,
-    zIndex: 100,
-  },
-  viewResultsText: {
-    color: Colors.white,
-  },
-});
 
 export default TestSelectionScreen;

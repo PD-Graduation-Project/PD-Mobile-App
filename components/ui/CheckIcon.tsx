@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { CheckCircle } from 'lucide-react-native';
-import { Colors } from '@/constants/Colors';
+import { useThemeColors } from '@/constants/Colors';
 
 interface CheckIconProps {
   visible?: boolean;
@@ -11,13 +11,16 @@ interface CheckIconProps {
 export default function CheckIcon({
   visible = true,
   size = 20,
-  color = Colors.green[600],
+  color,
 }: CheckIconProps) {
+  const Colors = useThemeColors();
+  const resolvedColor = color ?? Colors.green[600];
+
   if (!visible) return null;
 
   return (
     <View>
-      <CheckCircle size={size} color={color} />
+      <CheckCircle size={size} color={resolvedColor} />
     </View>
   );
 }

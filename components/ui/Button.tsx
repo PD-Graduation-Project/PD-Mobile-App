@@ -1,10 +1,10 @@
-import { ReactNode } from 'react';
+import { ReactNode, useMemo } from 'react';
 import { TouchableOpacity, StyleSheet, ViewStyle, TextStyle, View } from 'react-native';
 import { LucideIcon } from 'lucide-react-native';
 import AppText from '@/components/ui/AppText';
-import { Colors } from '@/constants/Colors';
+import { useThemeColors } from '@/constants/Colors';
+import { getTypography } from '@/constants/Typography';
 import { BorderRadius, ComponentSize, Spacing } from '@/constants/Spacing';
-import { Typography } from '@/constants/Typography';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'success' | 'danger' | 'ghost';
 
@@ -33,6 +33,8 @@ export default function Button({
   style,
   textStyle,
 }: ButtonProps) {
+  const Colors = useThemeColors();
+  const Typography = getTypography(Colors);
   const Icon = icon;
 
   const getSizeStyles = (): ViewStyle => {
@@ -94,6 +96,60 @@ export default function Button({
     }
   };
 
+  const styles = useMemo(() => StyleSheet.create({
+    button: {
+      borderRadius: BorderRadius.md,
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexDirection: 'row',
+    },
+    primary: {
+      backgroundColor: Colors.primary[500],
+    },
+    secondary: {
+      backgroundColor: Colors.neutral[500],
+    },
+    success: {
+      backgroundColor: Colors.green[600],
+    },
+    danger: {
+      backgroundColor: Colors.red[500],
+    },
+    outline: {
+      backgroundColor: 'transparent',
+      borderWidth: 2,
+      borderColor: Colors.primary[500],
+    },
+    ghost: {
+      backgroundColor: 'transparent',
+    },
+    disabled: {
+      backgroundColor: Colors.neutral[300],
+    },
+    buttonText: {
+      ...Typography.button,
+      flexShrink: 1,
+    },
+    primaryText: {
+      color: Colors.text.inverse,
+    },
+    outlineText: {
+      color: Colors.primary[500],
+    },
+    ghostText: {
+      color: Colors.primary[500],
+    },
+    disabledText: {
+      color: Colors.neutral[500],
+    },
+    leftIcon: {
+      marginRight: Spacing.sm,
+    },
+    rightIcon: {
+      marginLeft: Spacing.sm,
+    },
+  }), [Colors, Typography]);
+
   const buttonStyle: ViewStyle = {
     ...styles.button,
     ...getSizeStyles(),
@@ -127,57 +183,3 @@ export default function Button({
     </TouchableOpacity>
   );
 }
-
-const styles = StyleSheet.create({
-  button: {
-    borderRadius: BorderRadius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  primary: {
-    backgroundColor: Colors.primary[500],
-  },
-  secondary: {
-    backgroundColor: Colors.neutral[500],
-  },
-  success: {
-    backgroundColor: Colors.green[600],
-  },
-  danger: {
-    backgroundColor: Colors.red[500],
-  },
-  outline: {
-    backgroundColor: 'transparent',
-    borderWidth: 2,
-    borderColor: Colors.primary[500],
-  },
-  ghost: {
-    backgroundColor: 'transparent',
-  },
-  disabled: {
-    backgroundColor: Colors.neutral[300],
-  },
-  buttonText: {
-    ...Typography.button,
-    flexShrink: 1,
-  },
-  primaryText: {
-    color: Colors.text.inverse,
-  },
-  outlineText: {
-    color: Colors.primary[500],
-  },
-  ghostText: {
-    color: Colors.primary[500],
-  },
-  disabledText: {
-    color: Colors.neutral[500],
-  },
-  leftIcon: {
-    marginRight: Spacing.sm,
-  },
-  rightIcon: {
-    marginLeft: Spacing.sm,
-  },
-});

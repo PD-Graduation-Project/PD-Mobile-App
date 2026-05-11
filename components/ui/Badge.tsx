@@ -1,9 +1,9 @@
-// ui/Badge.tsx
+import { useMemo } from 'react';
 import { StyleSheet, View, ViewStyle } from 'react-native';
 import AppText from '@/components/ui/AppText';
-import { Colors } from '@/constants/Colors';
+import { useThemeColors } from '@/constants/Colors';
+import { getTypography } from '@/constants/Typography';
 import { BorderRadius, Spacing } from '@/constants/Spacing';
-import { Typography } from '@/constants/Typography';
 
 export type BadgeVariant = 'default' | 'success' | 'warning' | 'error' | 'outline';
 
@@ -14,6 +14,55 @@ interface BadgeProps {
 }
 
 export default function Badge({ text, variant = 'default', style }: BadgeProps) {
+  const Colors = useThemeColors();
+  const Typography = getTypography(Colors);
+
+  const styles = useMemo(() => StyleSheet.create({
+    badge: {
+      paddingHorizontal: Spacing.md,
+      paddingVertical: Spacing.xs,
+      borderRadius: BorderRadius.md,
+      alignSelf: 'flex-start',
+    },
+    badgeText: {
+      ...Typography.caption,
+      fontWeight: '600',
+      flexShrink: 0,
+    },
+    defaultContainer: {
+      backgroundColor: Colors.neutral[200],
+    },
+    defaultText: {
+      color: Colors.neutral[700],
+    },
+    successContainer: {
+      backgroundColor: Colors.green[100],
+    },
+    successText: {
+      color: Colors.green[700],
+    },
+    warningContainer: {
+      backgroundColor: Colors.yellow[100],
+    },
+    warningText: {
+      color: Colors.yellow[600],
+    },
+    errorContainer: {
+      backgroundColor: Colors.red[100],
+    },
+    errorText: {
+      color: Colors.red[600],
+    },
+    outlineContainer: {
+      backgroundColor: 'transparent',
+      borderWidth: 1,
+      borderColor: Colors.neutral[300],
+    },
+    outlineText: {
+      color: Colors.text.secondary,
+    },
+  }), [Colors, Typography]);
+
   const variantStyles = {
     default: {
       container: styles.defaultContainer,
@@ -45,49 +94,3 @@ export default function Badge({ text, variant = 'default', style }: BadgeProps) 
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  badge: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.xs,
-    borderRadius: BorderRadius.md,
-    alignSelf: 'flex-start',
-  },
-  badgeText: {
-    ...Typography.caption,
-    fontWeight: '600',
-    flexShrink: 0,
-  },
-  defaultContainer: {
-    backgroundColor: Colors.neutral[200],
-  },
-  defaultText: {
-    color: Colors.neutral[700],
-  },
-  successContainer: {
-    backgroundColor: Colors.green[100],
-  },
-  successText: {
-    color: Colors.green[700],
-  },
-  warningContainer: {
-    backgroundColor: Colors.yellow[100],
-  },
-  warningText: {
-    color: Colors.yellow[600],
-  },
-  errorContainer: {
-    backgroundColor: Colors.red[100],
-  },
-  errorText: {
-    color: Colors.red[600],
-  },
-  outlineContainer: {
-    backgroundColor: 'transparent',
-    borderWidth: 1,
-    borderColor: Colors.neutral[300],
-  },
-  outlineText: {
-    color: Colors.text.secondary,
-  },
-});

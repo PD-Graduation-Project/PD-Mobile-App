@@ -1,11 +1,12 @@
+import { useMemo } from 'react';
+import { ScrollView, StyleSheet, TouchableOpacity, View, Image, useColorScheme } from 'react-native';
 import { ChevronRight, Clock, Plus, Settings, AlertTriangle } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ScrollView, StyleSheet, TouchableOpacity, View, Image } from 'react-native';
 import { Container } from '@/components/ui/Container';
 import AppText from '@/components/ui/AppText';
-import { Colors } from '@/constants/Colors';
+import { useThemeColors } from '@/constants/Colors';
+import { getTypography } from '@/constants/Typography';
 import { BorderRadius, ComponentSize, IconSize, Spacing } from '@/constants/Spacing';
-import { Typography } from '@/constants/Typography';
 
 interface HomeScreenProps {
   userName: string;
@@ -38,6 +39,224 @@ export default function HomeScreen({
   onCompleteProfile,
   onCompleteQuestionnaire,
 }: HomeScreenProps) {
+  const Colors = useThemeColors();
+  const Typography = getTypography(Colors);
+  const scheme = useColorScheme();
+  const heroGradient = useMemo(() => scheme === 'dark'
+    ? ['#1C3461', '#172554'] as const
+    : [Colors.primary[600], Colors.primary[700]] as const,
+    [scheme, Colors]);
+  const styles = useMemo(() => StyleSheet.create({
+    header: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      paddingHorizontal: Spacing['2xl'],
+      paddingTop: Spacing['2xl'],
+      paddingBottom: Spacing.xl,
+      backgroundColor: Colors.surface,
+    },
+    welcomeText: {
+      ...Typography.bodySmall,
+      color: Colors.text.secondary,
+      marginBottom: 2,
+    },
+    userName: {
+      ...Typography.h2,
+      fontWeight: '700',
+    },
+    settingsButton: {
+      width: ComponentSize.iconContainerMd,
+      height: ComponentSize.iconContainerMd,
+      backgroundColor: Colors.neutral[100],
+      borderRadius: BorderRadius.full,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    mainContent: {
+      flex: 1,
+    },
+    scrollContent: {
+      paddingHorizontal: Spacing['2xl'],
+      paddingTop: Spacing.xl,
+      paddingBottom: Spacing['4xl'],
+    },
+    heroCard: {
+      borderRadius: BorderRadius['2xl'],
+      padding: Spacing['2xl'],
+      marginBottom: Spacing.xl,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.1,
+      shadowRadius: 8,
+      elevation: 5,
+    },
+    heroHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: Spacing.lg,
+    },
+    heroLogoImage: {
+      width: 120,
+      height: 46,
+      marginRight: Spacing.lg,
+    },
+    heroTextContainer: {
+      flex: 1,
+    },
+    heroTitle: {
+      ...Typography.h3,
+      fontWeight: '700',
+      color: Colors.text.inverse,
+      marginBottom: 4,
+    },
+    heroSubtitle: {
+      ...Typography.bodySmall,
+      color: Colors.primary[200],
+    },
+    testsContainer: {
+      backgroundColor: 'rgba(255, 255, 255, 0.1)',
+      borderRadius: BorderRadius.lg,
+      padding: Spacing.lg,
+      marginBottom: Spacing.lg,
+    },
+    testItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: Spacing.sm,
+    },
+    bullet: {
+      width: 8,
+      height: 8,
+      borderRadius: 4,
+      backgroundColor: Colors.surface,
+      marginRight: Spacing.md,
+    },
+    testText: {
+      ...Typography.bodySmall,
+      color: Colors.text.inverse,
+    },
+    startButton: {
+      flex: 1,
+      flexDirection: 'row',
+      backgroundColor: Colors.surface,
+      minHeight: ComponentSize.buttonLg,
+      paddingVertical: Spacing.md,
+      borderRadius: BorderRadius.lg,
+      justifyContent: 'center',
+      alignItems: 'center',
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.1,
+      shadowRadius: 4,
+      elevation: 3,
+    },
+    startButtonRow: {
+      flexDirection: 'row',
+      gap: Spacing.sm,
+      alignItems: 'center',
+    },
+    newGroupButton: {
+      width: ComponentSize.buttonLg,
+      height: ComponentSize.buttonLg,
+      backgroundColor: Colors.surface,
+      borderRadius: BorderRadius.lg,
+      justifyContent: 'center',
+      alignItems: 'center',
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.1,
+      shadowRadius: 4,
+      elevation: 3,
+    },
+    newGroupButtonDisabled: {
+      backgroundColor: Colors.neutral[200],
+    },
+    startButtonText: {
+      ...Typography.button,
+      color: Colors.primary[600],
+      marginRight: Spacing.sm,
+      flexShrink: 0,
+    },
+    actionCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: Colors.surface,
+      borderWidth: 2,
+      borderColor: Colors.border,
+      borderRadius: BorderRadius.lg,
+      padding: Spacing.lg,
+      marginBottom: Spacing.xl,
+    },
+    actionIconContainer: {
+      width: ComponentSize.iconContainerMd,
+      height: ComponentSize.iconContainerMd,
+      backgroundColor: Colors.primary[100],
+      borderRadius: BorderRadius.full,
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginRight: Spacing.lg,
+    },
+    actionTextContainer: {
+      flex: 1,
+    },
+    actionTitle: {
+      ...Typography.label,
+      marginBottom: 2,
+    },
+    actionSubtitle: {
+      ...Typography.bodySmall,
+      color: Colors.text.secondary,
+    },
+    warningCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: Colors.surface,
+      borderWidth: 2,
+      borderColor: Colors.orange[300],
+      borderRadius: BorderRadius.lg,
+      padding: Spacing.lg,
+      marginBottom: Spacing.lg,
+    },
+    warningIconContainer: {
+      width: ComponentSize.iconContainerMd,
+      height: ComponentSize.iconContainerMd,
+      backgroundColor: Colors.orange[100],
+      borderRadius: BorderRadius.full,
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginRight: Spacing.lg,
+    },
+    warningTextContainer: {
+      flex: 1,
+    },
+    warningTitle: {
+      ...Typography.label,
+      marginBottom: 2,
+    },
+    warningSubtitle: {
+      ...Typography.bodySmall,
+      color: Colors.text.secondary,
+    },
+    infoCard: {
+      backgroundColor: Colors.green[50],
+      borderWidth: 2,
+      borderColor: Colors.green[200],
+      borderRadius: BorderRadius.lg,
+      padding: Spacing.lg,
+    },
+    infoTitle: {
+      ...Typography.label,
+      color: Colors.text.success,
+      marginBottom: 4,
+    },
+    infoText: {
+      ...Typography.bodySmall,
+      color: Colors.green[800],
+      lineHeight: 20,
+    },
+  }), [Colors, Typography]);
+
   return (
     <Container>
       {/* Header */}
@@ -62,7 +281,7 @@ export default function HomeScreen({
         contentContainerStyle={styles.scrollContent}>
         {/* Hero Card */}
         <LinearGradient
-          colors={[Colors.primary[600], Colors.primary[700]]}
+          colors={heroGradient}
           style={styles.heroCard}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}>
@@ -70,7 +289,6 @@ export default function HomeScreen({
             <Image source={require('../../assets/logo-inapp.png')} style={styles.heroLogoImage} resizeMode="contain" tintColor={Colors.text.inverse} />
             <View style={styles.heroTextContainer}>
               <AppText style={styles.heroTitle}>Parkinson&apos;s Detection</AppText>
-              <AppText style={styles.heroSubtitle}>3 tests to help assess risk</AppText>
             </View>
           </View>
 
@@ -175,218 +393,3 @@ export default function HomeScreen({
     </Container>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.neutral[50],
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: Spacing['2xl'],
-    paddingTop: Spacing['2xl'],
-    paddingBottom: Spacing.xl,
-    backgroundColor: 'rgba(255, 255, 255, 0.8)',
-  },
-  welcomeText: {
-    ...Typography.bodySmall,
-    color: Colors.text.secondary,
-    marginBottom: 2,
-  },
-  userName: {
-    ...Typography.h2,
-    fontWeight: '700',
-  },
-  settingsButton: {
-    width: ComponentSize.iconContainerMd,
-    height: ComponentSize.iconContainerMd,
-    backgroundColor: Colors.neutral[100],
-    borderRadius: BorderRadius.full,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  mainContent: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingHorizontal: Spacing['2xl'],
-    paddingTop: Spacing.xl,
-    paddingBottom: Spacing['4xl'],
-  },
-  heroCard: {
-    borderRadius: BorderRadius['2xl'],
-    padding: Spacing['2xl'],
-    marginBottom: Spacing.xl,
-    shadowColor: Colors.neutral[900],
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 5,
-  },
-  heroHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: Spacing.lg,
-  },
-  heroLogoImage: {
-    width: 120,
-    height: 46,
-    marginRight: Spacing.lg,
-  },
-  heroTextContainer: {
-    flex: 1,
-  },
-  heroTitle: {
-    ...Typography.h3,
-    fontWeight: '700',
-    color: Colors.text.inverse,
-    marginBottom: 4,
-  },
-  heroSubtitle: {
-    ...Typography.bodySmall,
-    color: Colors.primary[200],
-  },
-  testsContainer: {
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    borderRadius: BorderRadius.lg,
-    padding: Spacing.lg,
-    marginBottom: Spacing.lg,
-  },
-  testItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: Spacing.sm,
-  },
-  bullet: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: Colors.surface,
-    marginRight: Spacing.md,
-  },
-  testText: {
-    ...Typography.bodySmall,
-    color: Colors.text.inverse,
-  },
-  startButton: {
-    flex: 1,
-    flexDirection: 'row',
-    backgroundColor: Colors.surface,
-    minHeight: ComponentSize.buttonLg,
-    paddingVertical: Spacing.md,
-    borderRadius: BorderRadius.lg,
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: Colors.neutral[900],
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  startButtonRow: {
-    flexDirection: 'row',
-    gap: Spacing.sm,
-    alignItems: 'center',
-  },
-  newGroupButton: {
-    width: ComponentSize.buttonLg,
-    height: ComponentSize.buttonLg,
-    backgroundColor: Colors.surface,
-    borderRadius: BorderRadius.lg,
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: Colors.neutral[900],
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  newGroupButtonDisabled: {
-    backgroundColor: Colors.neutral[200],
-  },
-  startButtonText: {
-    ...Typography.button,
-    color: Colors.primary[600],
-    marginRight: Spacing.sm,
-    flexShrink: 0,
-  },
-  actionCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.surface,
-    borderWidth: 2,
-    borderColor: Colors.border,
-    borderRadius: BorderRadius.lg,
-    padding: Spacing.lg,
-    marginBottom: Spacing.xl,
-  },
-  actionIconContainer: {
-    width: ComponentSize.iconContainerMd,
-    height: ComponentSize.iconContainerMd,
-    backgroundColor: Colors.primary[100],
-    borderRadius: BorderRadius.full,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: Spacing.lg,
-  },
-  actionTextContainer: {
-    flex: 1,
-  },
-  actionTitle: {
-    ...Typography.label,
-    marginBottom: 2,
-  },
-  actionSubtitle: {
-    ...Typography.bodySmall,
-    color: Colors.text.secondary,
-  },
-  warningCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.surface,
-    borderWidth: 2,
-    borderColor: Colors.orange[300],
-    borderRadius: BorderRadius.lg,
-    padding: Spacing.lg,
-    marginBottom: Spacing.lg,
-  },
-  warningIconContainer: {
-    width: ComponentSize.iconContainerMd,
-    height: ComponentSize.iconContainerMd,
-    backgroundColor: Colors.orange[100],
-    borderRadius: BorderRadius.full,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: Spacing.lg,
-  },
-  warningTextContainer: {
-    flex: 1,
-  },
-  warningTitle: {
-    ...Typography.label,
-    marginBottom: 2,
-  },
-  warningSubtitle: {
-    ...Typography.bodySmall,
-    color: Colors.text.secondary,
-  },
-  infoCard: {
-    backgroundColor: Colors.green[50],
-    borderWidth: 2,
-    borderColor: Colors.green[200],
-    borderRadius: BorderRadius.lg,
-    padding: Spacing.lg,
-  },
-  infoTitle: {
-    ...Typography.label,
-    color: Colors.text.success,
-    marginBottom: 4,
-  },
-  infoText: {
-    ...Typography.bodySmall,
-    color: Colors.green[800],
-    lineHeight: 20,
-  },
-});

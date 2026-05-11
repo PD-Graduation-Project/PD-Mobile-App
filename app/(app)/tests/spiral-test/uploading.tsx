@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useMemo } from 'react';
 import { View, StyleSheet, BackHandler } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Upload, CheckCircle, XCircle } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AppText from '@/components/ui/AppText';
 import Button from '@/components/ui/Button';
-import { Colors } from '@/constants/Colors';
+import { useThemeColors } from '@/constants/Colors';
 import { apiClient } from '@/services/apiClient';
 import { useTestsStore } from '@/store/testsStore';
 import { useSpiralTestStore } from '@/store/spiralTestStore';
@@ -15,6 +15,7 @@ import { queryClient } from '@/providers/QueryProvider';
 type Stage = 'uploading' | 'done' | 'error';
 
 export default function SpiralUploading() {
+  const Colors = useThemeColors();
   const { testSessionId: rawTestSessionId } = useLocalSearchParams<{
     testSessionId?: string | string[];
   }>();
@@ -29,7 +30,6 @@ export default function SpiralUploading() {
   const [errorMessage, setErrorMessage] = useState('');
   const hasRun = useRef(false);
 
-  // Block hardware back throughout
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => true);
     return () => sub.remove();
@@ -44,7 +44,6 @@ export default function SpiralUploading() {
         if (!capturedImage) throw new Error('No image captured');
         if (!groupId) throw new Error('No active test group — please return to test selection');
 
-        // 1. Use existing reset session when available; otherwise create a new session
         const existingId = testSessionId ? Number(testSessionId) : NaN;
         const sessionId = Number.isFinite(existingId)
           ? existingId
@@ -55,7 +54,6 @@ export default function SpiralUploading() {
               })
             ).id;
 
-        // 2. Build FormData — both hands required by backend
         const form = new FormData();
         const filename = capturedImage.split('/').pop() ?? 'spiral.jpg';
         const ext = filename.split('.').pop()?.toLowerCase() ?? 'jpg';
@@ -70,13 +68,10 @@ export default function SpiralUploading() {
         form.append('spiral_left', imageBlob);
         form.append('spiral_right', imageBlob);
 
-        // 3. Upload to /tests/<id>/drawings
         await apiClient.tests.uploadDrawings(sessionId, form);
 
-        // 4. Call /tests/<id>/complete to trigger inference
         await apiClient.tests.complete(sessionId);
 
-        // Invalidate groups cache so home screen sees the updated group status
         void queryClient.invalidateQueries({ queryKey: ['groups'] });
 
         completeTest('spiral-test', {});
@@ -94,6 +89,63 @@ export default function SpiralUploading() {
     router.dismissAll();
     router.replace('/(app)/test-selection');
   };
+
+  const styles = useMemo(() => StyleSheet.create({
+    container: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      paddingHorizontal: 32,
+      backgroundColor: Colors.surface,
+    },
+    iconContainer: {
+      width: 96,
+      height: 96,
+      borderRadius: 48,
+      backgroundColor: Colors.neutral[100],
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: 24,
+    },
+    title: {
+      fontSize: 22,
+      fontWeight: '600',
+      color: Colors.text.primary,
+      textAlign: 'center',
+      marginBottom: 12,
+      width: '100%',
+    },
+    description: {
+      fontSize: 15,
+      color: Colors.text.secondary,
+      textAlign: 'center',
+      marginBottom: 32,
+      width: '100%',
+    },
+    dotRow: {
+      flexDirection: 'row',
+      gap: 10,
+    },
+    dot: {
+      width: 10,
+      height: 10,
+      borderRadius: 5,
+      backgroundColor: Colors.neutral[300],
+    },
+    dotActive: {
+      backgroundColor: Colors.purple[500],
+    },
+    footer: {
+      width: '100%',
+      marginTop: 8,
+    },
+    buttonText: {
+      color: Colors.surface,
+      fontWeight: '600',
+      fontSize: 16,
+      flexShrink: 0,
+    },
+  }), [Colors]);
 
   if (stage === 'uploading') {
     return (
@@ -133,7 +185,6 @@ export default function SpiralUploading() {
     );
   }
 
-  // done
   return (
     <SafeAreaView style={styles.container}>
       <Stack.Screen options={{ gestureEnabled: false }} />
@@ -152,60 +203,3 @@ export default function SpiralUploading() {
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 32,
-    backgroundColor: Colors.surface,
-  },
-  iconContainer: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    backgroundColor: Colors.neutral[100],
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 24,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: '600',
-    color: Colors.text.primary,
-    textAlign: 'center',
-    marginBottom: 12,
-    width: '100%',
-  },
-  description: {
-    fontSize: 15,
-    color: Colors.text.secondary,
-    textAlign: 'center',
-    marginBottom: 32,
-    width: '100%',
-  },
-  dotRow: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  dot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: Colors.neutral[300],
-  },
-  dotActive: {
-    backgroundColor: Colors.purple[500],
-  },
-  footer: {
-    width: '100%',
-    marginTop: 8,
-  },
-  buttonText: {
-    color: Colors.surface,
-    fontWeight: '600',
-    fontSize: 16,
-    flexShrink: 0,
-  },
-});

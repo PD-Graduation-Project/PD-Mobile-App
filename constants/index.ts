@@ -1,3 +1,3 @@
-export { Colors } from './Colors';
-export { Typography, FontSize, FontWeight } from './Typography';
+export { Colors, ThemeProvider, useThemeColors, lightColors, darkColors } from './Colors';
+export { FontSize, FontWeight, getTypography } from './Typography';
 export { Spacing, BorderRadius, IconSize, ComponentSize } from './Spacing';

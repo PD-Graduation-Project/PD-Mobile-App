@@ -1,18 +1,20 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { View, StyleSheet, TextInput, ActivityIndicator, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AppText from '@/components/ui/AppText';
 import { AppHeader } from '@/components/ui/AppHeader';
 import Button from '@/components/ui/Button';
 import AlertModal from '@/components/ui/AlertModal';
-import { Colors } from '@/constants/Colors';
-import { Typography } from '@/constants/Typography';
+import { useThemeColors } from '@/constants/Colors';
+import { getTypography } from '@/constants/Typography';
 import { Spacing, BorderRadius, ComponentSize } from '@/constants/Spacing';
 import { useDevices, usePairDevice, useUnpairDevice } from '@/hooks/useDevices';
 import { ESP32Device, PairDeviceRequest } from '@/types/api';
 import { Cpu, Trash2 } from 'lucide-react-native';
 
 export default function DevicesScreen() {
+  const Colors = useThemeColors();
+  const Typography = getTypography(Colors);
   const { data: devices = [], isLoading, isError, refetch } = useDevices();
   const pairDevice = usePairDevice();
   const unpairDevice = useUnpairDevice();
@@ -156,6 +158,182 @@ export default function DevicesScreen() {
     );
   };
 
+  const styles = useMemo(() => StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: Colors.background,
+    },
+    container: {
+      flex: 1,
+    },
+    content: {
+      padding: Spacing['2xl'],
+      paddingBottom: Spacing['4xl'],
+    },
+    section: {
+      marginBottom: Spacing['3xl'],
+    },
+    sectionTitle: {
+      ...Typography.h3,
+      marginBottom: Spacing.lg,
+      color: Colors.text.primary,
+    },
+    centerContainer: {
+      padding: Spacing['2xl'],
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: Colors.surface,
+      borderRadius: BorderRadius.xl,
+    },
+    errorText: {
+      ...Typography.body,
+      color: Colors.text.danger,
+      marginBottom: Spacing.md,
+    },
+    emptyContainer: {
+      padding: Spacing['3xl'],
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: Colors.surface,
+      borderRadius: BorderRadius.xl,
+      borderWidth: 1,
+      borderColor: Colors.border,
+      borderStyle: 'dashed',
+    },
+    emptyIcon: {
+      marginBottom: Spacing.md,
+    },
+    emptyText: {
+      ...Typography.body,
+      color: Colors.text.tertiary,
+    },
+    deviceList: {
+      gap: Spacing.md,
+    },
+    deviceCard: {
+      backgroundColor: Colors.surface,
+      borderRadius: BorderRadius.xl,
+      padding: Spacing.xl,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.05,
+      shadowRadius: 8,
+      elevation: 2,
+    },
+    deviceInfo: {
+      flex: 1,
+      marginRight: Spacing.md,
+    },
+    deviceHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: Spacing.xs,
+    },
+    deviceIcon: {
+      marginRight: Spacing.sm,
+    },
+    deviceName: {
+      ...Typography.h4,
+      color: Colors.text.primary,
+    },
+    deviceIdText: {
+      ...Typography.caption,
+      color: Colors.text.tertiary,
+      marginBottom: Spacing.xs,
+    },
+    statusRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: Spacing.xs,
+    },
+    statusDot: {
+      width: 8,
+      height: 8,
+      borderRadius: 4,
+      marginRight: Spacing.sm,
+    },
+    statusText: {
+      ...Typography.bodySmall,
+      color: Colors.text.secondary,
+    },
+    lastSeenText: {
+      ...Typography.caption,
+      color: Colors.text.tertiary,
+    },
+    unpairButton: {
+      minWidth: 100,
+    },
+    pairCard: {
+      backgroundColor: Colors.surface,
+      borderRadius: BorderRadius.xl,
+      padding: Spacing.xl,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.05,
+      shadowRadius: 8,
+      elevation: 2,
+    },
+    inputGroup: {
+      marginBottom: Spacing.lg,
+    },
+    label: {
+      ...Typography.label,
+      marginBottom: Spacing.sm,
+      color: Colors.text.secondary,
+    },
+    input: {
+      backgroundColor: Colors.background,
+      borderWidth: 1,
+      borderColor: Colors.border,
+      borderRadius: BorderRadius.md,
+      paddingHorizontal: Spacing.lg,
+      paddingVertical: Spacing.md,
+      minHeight: ComponentSize.buttonMd,
+      fontSize: Typography.body.fontSize,
+      color: Colors.text.primary,
+    },
+    idInputContainer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: Colors.background,
+      borderWidth: 1,
+      borderColor: Colors.border,
+      borderRadius: BorderRadius.md,
+      minHeight: ComponentSize.buttonMd,
+    },
+    idPrefix: {
+      paddingHorizontal: Spacing.lg,
+      paddingVertical: Spacing.md,
+      fontSize: Typography.body.fontSize,
+      color: Colors.text.tertiary,
+      backgroundColor: Colors.neutral[100],
+      borderRightWidth: 1,
+      borderRightColor: Colors.border,
+      borderTopLeftRadius: BorderRadius.md,
+      borderBottomLeftRadius: BorderRadius.md,
+    },
+    idInput: {
+      flex: 1,
+      paddingHorizontal: Spacing.lg,
+      paddingVertical: Spacing.md,
+      fontSize: Typography.body.fontSize,
+      color: Colors.text.primary,
+    },
+    pairButton: {
+      marginTop: Spacing.sm,
+      color: Colors.text.inverse,
+    },
+    pairButtonText: {
+      color: Colors.text.inverse,
+    },
+    unpairButtonText: {
+      color: Colors.text.inverse,
+    },
+  }), [Colors, Typography]);
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
       <AppHeader title="My Devices" />
@@ -237,179 +415,3 @@ export default function DevicesScreen() {
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: Colors.background,
-  },
-  container: {
-    flex: 1,
-  },
-  content: {
-    padding: Spacing['2xl'],
-    paddingBottom: Spacing['4xl'],
-  },
-  section: {
-    marginBottom: Spacing['3xl'],
-  },
-  sectionTitle: {
-    ...Typography.h3,
-    marginBottom: Spacing.lg,
-    color: Colors.text.primary,
-  },
-  centerContainer: {
-    padding: Spacing['2xl'],
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.surface,
-    borderRadius: BorderRadius.xl,
-  },
-  errorText: {
-    ...Typography.body,
-    color: Colors.text.danger,
-    marginBottom: Spacing.md,
-  },
-  emptyContainer: {
-    padding: Spacing['3xl'],
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.surface,
-    borderRadius: BorderRadius.xl,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderStyle: 'dashed',
-  },
-  emptyIcon: {
-    marginBottom: Spacing.md,
-  },
-  emptyText: {
-    ...Typography.body,
-    color: Colors.text.tertiary,
-  },
-  deviceList: {
-    gap: Spacing.md,
-  },
-  deviceCard: {
-    backgroundColor: Colors.surface,
-    borderRadius: BorderRadius.xl,
-    padding: Spacing.xl,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    shadowColor: Colors.neutral[900],
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
-  },
-  deviceInfo: {
-    flex: 1,
-    marginRight: Spacing.md,
-  },
-  deviceHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: Spacing.xs,
-  },
-  deviceIcon: {
-    marginRight: Spacing.sm,
-  },
-  deviceName: {
-    ...Typography.h4,
-    color: Colors.text.primary,
-  },
-  deviceIdText: {
-    ...Typography.caption,
-    color: Colors.text.tertiary,
-    marginBottom: Spacing.xs,
-  },
-  statusRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: Spacing.xs,
-  },
-  statusDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    marginRight: Spacing.sm,
-  },
-  statusText: {
-    ...Typography.bodySmall,
-    color: Colors.text.secondary,
-  },
-  lastSeenText: {
-    ...Typography.caption,
-    color: Colors.text.tertiary,
-  },
-  unpairButton: {
-    minWidth: 100,
-  },
-  pairCard: {
-    backgroundColor: Colors.surface,
-    borderRadius: BorderRadius.xl,
-    padding: Spacing.xl,
-    shadowColor: Colors.neutral[900],
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
-  },
-  inputGroup: {
-    marginBottom: Spacing.lg,
-  },
-  label: {
-    ...Typography.label,
-    marginBottom: Spacing.sm,
-    color: Colors.text.secondary,
-  },
-  input: {
-    backgroundColor: Colors.background,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: BorderRadius.md,
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.md,
-    minHeight: ComponentSize.buttonMd,
-    fontSize: Typography.body.fontSize,
-    color: Colors.text.primary,
-  },
-  idInputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.background,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: BorderRadius.md,
-    minHeight: ComponentSize.buttonMd,
-  },
-  idPrefix: {
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.md,
-    fontSize: Typography.body.fontSize,
-    color: Colors.text.tertiary,
-    backgroundColor: Colors.neutral[100],
-    borderRightWidth: 1,
-    borderRightColor: Colors.border,
-    borderTopLeftRadius: BorderRadius.md,
-    borderBottomLeftRadius: BorderRadius.md,
-  },
-  idInput: {
-    flex: 1,
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.md,
-    fontSize: Typography.body.fontSize,
-    color: Colors.text.primary,
-  },
-  pairButton: {
-    marginTop: Spacing.sm,
-    color: Colors.text.inverse,
-  },
-  pairButtonText: {
-    color: Colors.text.inverse,
-  },
-  unpairButtonText: {
-    color: Colors.text.inverse,
-  },
-});

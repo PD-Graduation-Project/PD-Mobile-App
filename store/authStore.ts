@@ -70,6 +70,10 @@ export const useAuthStore = create<AuthState>((set) => ({
       if (status === 401) {
         throw new Error('Invalid email or password. Please try again.');
       }
+      if (status && status >= 500) {
+        const detail = err?.response?.data?.detail;
+        throw new Error(detail || 'Server error. Please try again later.');
+      }
       if (err?.message?.includes('Network request failed')) {
         throw new Error('Unable to connect. Please check your internet connection.');
       }

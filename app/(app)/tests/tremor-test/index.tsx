@@ -3,6 +3,7 @@ import { ScrollView, View, StyleSheet, TextInput, Modal } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Activity, Smartphone, Wifi, WifiOff, Bluetooth, X } from 'lucide-react-native';
 import AppText from '@/components/ui/AppText';
+import FormField from '@/components/ui/FormField';
 import { AppHeader } from '@/components/ui/AppHeader';
 import Button from '@/components/ui/Button';
 import AlertModal from '@/components/ui/AlertModal';
@@ -12,6 +13,7 @@ import { useDevices, usePairDevice } from '@/hooks/useDevices';
 import { useThemeColors } from '@/constants/Colors';
 import { getTypography } from '@/constants/Typography';
 import { Spacing, BorderRadius, ComponentSize } from '@/constants/Spacing';
+import { deviceIdSchema, formatZodErrors } from '@/lib/validation';
 
 export default function TremorInstructions() {
   const Colors = useThemeColors();
@@ -24,6 +26,7 @@ export default function TremorInstructions() {
   const [showPairModal, setShowPairModal] = useState(false);
   const [pairDeviceId, setPairDeviceId] = useState('');
   const [pairDeviceName, setPairDeviceName] = useState('');
+  const [pairErrors, setPairErrors] = useState<Record<string, string>>({});
 
   const startTest = useTestsStore((state) => state.startTest);
   const { data: devices, isLoading: devicesLoading } = useDevices(5000);
@@ -54,20 +57,16 @@ export default function TremorInstructions() {
   } | null>(null);
 
   const handlePair = async () => {
-    const trimmedId = pairDeviceId.trim();
-    if (!trimmedId) {
-      setMessageModal({
-        visible: true,
-        title: 'Error',
-        message: 'Device ID is required',
-        type: 'error',
-      });
+    const result = deviceIdSchema.safeParse({ deviceId: pairDeviceId.trim() });
+    if (!result.success) {
+      setPairErrors(formatZodErrors(result.error));
       return;
     }
 
     try {
+      setPairErrors({});
       await pairDevice.mutateAsync({
-        device_id: `ESP32-${trimmedId}`,
+        device_id: `ESP32-${pairDeviceId.trim()}`,
         name: pairDeviceName.trim() || undefined,
       });
       setShowPairModal(false);
@@ -108,276 +107,253 @@ export default function TremorInstructions() {
     router.back();
   };
 
-  const styles = useMemo(() => StyleSheet.create({
-    container: {
-      flex: 1,
-      backgroundColor: Colors.surface,
-    },
-    content: {
-      flex: 1,
-      paddingHorizontal: 24,
-      paddingVertical: 24,
-    },
-    deviceStatusCard: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 12,
-      borderRadius: 12,
-      padding: 16,
-      marginBottom: 20,
-    },
-    deviceStatusLoading: {
-      backgroundColor: Colors.neutral[100],
-      borderWidth: 1.5,
-      borderColor: Colors.neutral[300],
-    },
-    deviceStatusConnected: {
-      backgroundColor: Colors.green[50],
-      borderWidth: 1.5,
-      borderColor: Colors.green[200],
-    },
-    deviceStatusDisconnected: {
-      backgroundColor: Colors.red[50],
-      borderWidth: 1.5,
-      borderColor: Colors.red[200],
-    },
-    loadingSpinner: {
-      width: 18,
-      height: 18,
-      borderRadius: 9,
-      borderWidth: 2,
-      borderColor: Colors.neutral[400],
-      borderTopColor: Colors.primary[500],
-    },
-    deviceStatusTitleLoading: {
-      fontSize: 15,
-      fontWeight: '600',
-      color: Colors.text.secondary,
-    },
-    deviceStatusTextContainer: {
-      flex: 1,
-    },
-    deviceStatusTitle: {
-      fontSize: 15,
-      fontWeight: '600',
-      marginBottom: 2,
-    },
-    deviceStatusTitleConnected: {
-      color: Colors.green[800],
-    },
-    deviceStatusTitleDisconnected: {
-      color: Colors.red[700],
-    },
-    deviceStatusSubtitle: {
-      fontSize: 13,
-    },
-    deviceStatusSubtitleConnected: {
-      color: Colors.green[600],
-    },
-    deviceStatusSubtitleDisconnected: {
-      color: Colors.red[600],
-    },
-    needsCard: {
-      backgroundColor: Colors.orange[50],
-      borderWidth: 2,
-      borderColor: Colors.orange[200],
-      borderRadius: 16,
-      padding: 24,
-      marginBottom: 24,
-    },
-    needsTitle: {
-      fontSize: 16,
-      fontWeight: '600',
-      color: Colors.orange[800],
-      marginBottom: 16,
-    },
-    listItem: {
-      flexDirection: 'row',
-      alignItems: 'flex-start',
-      marginBottom: 8,
-    },
-    bullet: {
-      width: 6,
-      height: 6,
-      borderRadius: 3,
-      backgroundColor: Colors.orange[500],
-      marginTop: 6,
-      marginRight: 8,
-    },
-    needsText: {
-      flex: 1,
-      fontSize: 14,
-      color: Colors.orange[800],
-    },
-    sectionTitle: {
-      fontSize: 18,
-      fontWeight: '600',
-      color: Colors.text.primary,
-      marginBottom: 16,
-    },
-    instructionStep: {
-      flexDirection: 'row',
-      gap: 12,
-      marginBottom: 16,
-    },
-    stepNumber: {
-      width: 32,
-      height: 32,
-      backgroundColor: Colors.orange[500],
-      borderRadius: 16,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    stepNumberText: {
-      color: Colors.surface,
-      fontSize: 14,
-      fontWeight: '600',
-    },
-    stepContent: {
-      flex: 1,
-    },
-    stepTitle: {
-      fontSize: 16,
-      fontWeight: '600',
-      color: Colors.text.primary,
-      marginBottom: 4,
-    },
-    stepDescription: {
-      fontSize: 14,
-      color: Colors.text.secondary,
-    },
-    illustrationCard: {
-      backgroundColor: Colors.orange[100],
-      borderRadius: 16,
-      padding: 24,
-      alignItems: 'center',
-      justifyContent: 'center',
-      minHeight: 180,
-      marginBottom: 16,
-    },
-    illustrationIcon: {
-      marginBottom: 12,
-    },
-    illustrationText: {
-      fontSize: 14,
-      color: Colors.orange[800],
-      textAlign: 'center',
-    },
-    noteCard: {
-      backgroundColor: Colors.yellow[50],
-      borderWidth: 2,
-      borderColor: Colors.yellow[200],
-      borderRadius: 16,
-      padding: 16,
-      marginBottom: 24,
-    },
-    noteText: {
-      fontSize: 14,
-      color: Colors.yellow[900],
-    },
-    noteBold: {
-      fontWeight: '600',
-    },
-    footer: {
-      paddingHorizontal: 24,
-      paddingVertical: 16,
-      borderTopWidth: 1,
-      borderTopColor: Colors.border,
-    },
-    buttonIcon: {
-      marginRight: 8,
-    },
-    buttonText: {
-      color: Colors.surface,
-      fontSize: 16,
-      fontWeight: '600',
-      flexShrink: 0,
-    },
-    deviceActionCard: {
-      marginBottom: 20,
-    },
-    buttonIconSmall: {
-      marginRight: 6,
-    },
-    modalOverlay: {
-      flex: 1,
-      backgroundColor: 'rgba(0, 0, 0, 0.5)',
-      justifyContent: 'flex-end',
-    },
-    modalContent: {
-      backgroundColor: Colors.surface,
-      borderTopLeftRadius: 24,
-      borderTopRightRadius: 24,
-      padding: Spacing['2xl'],
-      paddingBottom: Spacing['4xl'],
-    },
-    modalHeader: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      marginBottom: Spacing.sm,
-    },
-    modalTitle: {
-      fontSize: 20,
-      fontWeight: '700',
-      color: Colors.text.primary,
-    },
-    modalSubtitle: {
-      fontSize: 14,
-      color: Colors.text.secondary,
-      marginBottom: Spacing.xl,
-    },
-    inputGroup: {
-      marginBottom: Spacing.lg,
-    },
-    label: {
-      fontSize: 14,
-      fontWeight: '500',
-      marginBottom: Spacing.sm,
-      color: Colors.text.secondary,
-    },
-    input: {
-      backgroundColor: Colors.background,
-      borderWidth: 1,
-      borderColor: Colors.border,
-      borderRadius: BorderRadius.md,
-      paddingHorizontal: Spacing.lg,
-      paddingVertical: Spacing.md,
-      minHeight: ComponentSize.buttonMd,
-      fontSize: Typography.body.fontSize,
-      color: Colors.text.primary,
-    },
-    idInputContainer: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      backgroundColor: Colors.background,
-      borderWidth: 1,
-      borderColor: Colors.border,
-      borderRadius: BorderRadius.md,
-      minHeight: ComponentSize.buttonMd,
-    },
-    idPrefix: {
-      paddingHorizontal: Spacing.lg,
-      paddingVertical: Spacing.md,
-      fontSize: Typography.body.fontSize,
-      color: Colors.text.tertiary,
-      backgroundColor: Colors.neutral[100],
-      borderRightWidth: 1,
-      borderRightColor: Colors.border,
-      borderTopLeftRadius: BorderRadius.md,
-      borderBottomLeftRadius: BorderRadius.md,
-    },
-    idInput: {
-      flex: 1,
-      paddingHorizontal: Spacing.lg,
-      paddingVertical: Spacing.md,
-      fontSize: Typography.body.fontSize,
-      color: Colors.text.primary,
-    },
-    pairButton: {
-      marginTop: Spacing.sm,
-    },
-  }), [Colors, Typography]);
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        container: {
+          flex: 1,
+          backgroundColor: Colors.surface,
+        },
+        content: {
+          flex: 1,
+          paddingHorizontal: 24,
+          paddingVertical: 24,
+        },
+        deviceStatusCard: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 12,
+          borderRadius: 12,
+          padding: 16,
+          marginBottom: 20,
+        },
+        deviceStatusLoading: {
+          backgroundColor: Colors.neutral[100],
+          borderWidth: 1.5,
+          borderColor: Colors.neutral[300],
+        },
+        deviceStatusConnected: {
+          backgroundColor: Colors.green[50],
+          borderWidth: 1.5,
+          borderColor: Colors.green[200],
+        },
+        deviceStatusDisconnected: {
+          backgroundColor: Colors.red[50],
+          borderWidth: 1.5,
+          borderColor: Colors.red[200],
+        },
+        loadingSpinner: {
+          width: 18,
+          height: 18,
+          borderRadius: 9,
+          borderWidth: 2,
+          borderColor: Colors.neutral[400],
+          borderTopColor: Colors.primary[500],
+        },
+        deviceStatusTitleLoading: {
+          fontSize: 15,
+          fontWeight: '600',
+          color: Colors.text.secondary,
+        },
+        deviceStatusTextContainer: {
+          flex: 1,
+        },
+        deviceStatusTitle: {
+          fontSize: 15,
+          fontWeight: '600',
+          marginBottom: 2,
+        },
+        deviceStatusTitleConnected: {
+          color: Colors.green[800],
+        },
+        deviceStatusTitleDisconnected: {
+          color: Colors.red[700],
+        },
+        deviceStatusSubtitle: {
+          fontSize: 13,
+        },
+        deviceStatusSubtitleConnected: {
+          color: Colors.green[600],
+        },
+        deviceStatusSubtitleDisconnected: {
+          color: Colors.red[600],
+        },
+        needsCard: {
+          backgroundColor: Colors.orange[50],
+          borderWidth: 2,
+          borderColor: Colors.orange[200],
+          borderRadius: 16,
+          padding: 24,
+          marginBottom: 24,
+        },
+        needsTitle: {
+          fontSize: 16,
+          fontWeight: '600',
+          color: Colors.orange[800],
+          marginBottom: 16,
+        },
+        listItem: {
+          flexDirection: 'row',
+          alignItems: 'flex-start',
+          marginBottom: 8,
+        },
+        bullet: {
+          width: 6,
+          height: 6,
+          borderRadius: 3,
+          backgroundColor: Colors.orange[500],
+          marginTop: 6,
+          marginRight: 8,
+        },
+        needsText: {
+          flex: 1,
+          fontSize: 14,
+          color: Colors.orange[800],
+        },
+        sectionTitle: {
+          fontSize: 18,
+          fontWeight: '600',
+          color: Colors.text.primary,
+          marginBottom: 16,
+        },
+        instructionStep: {
+          flexDirection: 'row',
+          gap: 12,
+          marginBottom: 16,
+        },
+        stepNumber: {
+          width: 32,
+          height: 32,
+          backgroundColor: Colors.orange[500],
+          borderRadius: 16,
+          alignItems: 'center',
+          justifyContent: 'center',
+        },
+        stepNumberText: {
+          color: Colors.surface,
+          fontSize: 14,
+          fontWeight: '600',
+        },
+        stepContent: {
+          flex: 1,
+        },
+        stepTitle: {
+          fontSize: 16,
+          fontWeight: '600',
+          color: Colors.text.primary,
+          marginBottom: 4,
+        },
+        stepDescription: {
+          fontSize: 14,
+          color: Colors.text.secondary,
+        },
+        illustrationCard: {
+          backgroundColor: Colors.orange[100],
+          borderRadius: 16,
+          padding: 24,
+          alignItems: 'center',
+          justifyContent: 'center',
+          minHeight: 180,
+          marginBottom: 16,
+        },
+        illustrationIcon: {
+          marginBottom: 12,
+        },
+        illustrationText: {
+          fontSize: 14,
+          color: Colors.orange[800],
+          textAlign: 'center',
+        },
+        noteCard: {
+          backgroundColor: Colors.yellow[50],
+          borderWidth: 2,
+          borderColor: Colors.yellow[200],
+          borderRadius: 16,
+          padding: 16,
+          marginBottom: 24,
+        },
+        noteText: {
+          fontSize: 14,
+          color: Colors.yellow[900],
+        },
+        noteBold: {
+          fontWeight: '600',
+        },
+        footer: {
+          paddingHorizontal: 24,
+          paddingVertical: 16,
+          borderTopWidth: 1,
+          borderTopColor: Colors.border,
+        },
+        buttonIcon: {
+          marginRight: 8,
+        },
+        buttonText: {
+          color: Colors.surface,
+          fontSize: 16,
+          fontWeight: '600',
+          flexShrink: 0,
+        },
+        deviceActionCard: {
+          marginBottom: 20,
+        },
+        buttonIconSmall: {
+          marginRight: 6,
+        },
+        modalOverlay: {
+          flex: 1,
+          backgroundColor: 'rgba(0, 0, 0, 0.5)',
+          justifyContent: 'flex-end',
+        },
+        modalContent: {
+          backgroundColor: Colors.surface,
+          borderTopLeftRadius: 24,
+          borderTopRightRadius: 24,
+          padding: Spacing['2xl'],
+          paddingBottom: Spacing['4xl'],
+        },
+        modalHeader: {
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: Spacing.sm,
+        },
+        modalTitle: {
+          fontSize: 20,
+          fontWeight: '700',
+          color: Colors.text.primary,
+        },
+        modalSubtitle: {
+          fontSize: 14,
+          color: Colors.text.secondary,
+          marginBottom: Spacing.xl,
+        },
+        inputGroup: {
+          marginBottom: Spacing.lg,
+        },
+        label: {
+          fontSize: 14,
+          fontWeight: '500',
+          marginBottom: Spacing.sm,
+          color: Colors.text.secondary,
+        },
+        input: {
+          backgroundColor: Colors.background,
+          borderWidth: 1,
+          borderColor: Colors.border,
+          borderRadius: BorderRadius.md,
+          paddingHorizontal: Spacing.lg,
+          paddingVertical: Spacing.md,
+          minHeight: ComponentSize.buttonMd,
+          fontSize: Typography.body.fontSize,
+          color: Colors.text.primary,
+        },
+        pairButton: {
+          marginTop: Spacing.sm,
+        },
+      }),
+    [Colors, Typography]
+  );
 
   return (
     <Container>
@@ -429,12 +405,12 @@ export default function TremorInstructions() {
           <View style={styles.deviceActionCard}>
             {hasPairedDevice ? (
               <Button variant="outline" size="sm" onPress={handleGoToDevices}>
-                <AppText>Go to Devices Settings</AppText>
+                Go to Devices Settings
               </Button>
             ) : (
               <Button variant="primary" size="sm" onPress={() => setShowPairModal(true)}>
                 <Bluetooth size={16} color={Colors.surface} style={styles.buttonIconSmall} />
-                <AppText>Pair Device</AppText>
+                Pair Device
               </Button>
             )}
           </View>
@@ -544,21 +520,24 @@ export default function TremorInstructions() {
               Enter the ID from your ESP32 device label
             </AppText>
 
-            <View style={styles.inputGroup}>
-              <AppText style={styles.label}>Device ID (numbers/letters after ESP32-)</AppText>
-              <View style={styles.idInputContainer}>
-                <AppText style={styles.idPrefix}>ESP32-</AppText>
-                <TextInput
-                  style={styles.idInput}
-                  value={pairDeviceId}
-                  onChangeText={setPairDeviceId}
-                  placeholder="A1B2C3"
-                  placeholderTextColor={Colors.neutral[400]}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                />
-              </View>
-            </View>
+            <FormField
+              label="Device ID (numbers/letters after ESP32-)"
+              value={pairDeviceId}
+              onChangeText={(text) => {
+                setPairDeviceId(text);
+                if (pairErrors.deviceId)
+                  setPairErrors((prev) => {
+                    const next = { ...prev };
+                    delete next.deviceId;
+                    return next;
+                  });
+              }}
+              error={pairErrors.deviceId}
+              placeholder="A1B2C3"
+              prefix="ESP32-"
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
 
             <View style={styles.inputGroup}>
               <AppText style={styles.label}>Device Name (Optional)</AppText>

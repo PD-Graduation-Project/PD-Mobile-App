@@ -1,5 +1,12 @@
 import { useMemo } from 'react';
-import { View, ScrollView, RefreshControl, StyleSheet, ActivityIndicator, useColorScheme } from 'react-native';
+import {
+  View,
+  ScrollView,
+  RefreshControl,
+  StyleSheet,
+  ActivityIndicator,
+  useColorScheme,
+} from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import AppText from '@/components/ui/AppText';
 import { AlertCircle, TrendingDown, PenTool, Mic, Activity } from 'lucide-react-native';
@@ -59,80 +66,84 @@ function TestScoreCard({
 }) {
   const Colors = useThemeColors();
   const Typography = getTypography(Colors);
-  const styles = useMemo(() => StyleSheet.create({
-    testCard: {
-      backgroundColor: Colors.surface,
-      borderWidth: 2,
-      borderColor: Colors.border,
-      borderRadius: 16,
-      padding: Spacing.lg,
-    },
-    testCardHeader: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      marginBottom: Spacing.md,
-    },
-    testIconContainer: {
-      width: 48,
-      height: 48,
-      borderRadius: 12,
-      alignItems: 'center',
-      justifyContent: 'center',
-      marginRight: Spacing.md,
-    },
-    testInfoContainer: {
-      flex: 1,
-    },
-    testTitle: {
-      ...Typography.label,
-      marginBottom: 2,
-    },
-    testSubtitle: {
-      ...Typography.bodySmall,
-    },
-    testBadge: {
-      paddingHorizontal: Spacing.sm,
-      paddingVertical: Spacing.xs,
-      borderRadius: 12,
-    },
-    inProgressBadge: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 4,
-    },
-    inProgressSpinner: {
-      width: 10,
-      height: 10,
-    },
-    testBadgeText: {
-      ...Typography.caption,
-      fontWeight: '600',
-    },
-    progressBarContainer: {
-      marginTop: Spacing.sm,
-    },
-    progressBar: {
-      height: 8,
-      backgroundColor: Colors.border,
-      borderRadius: 4,
-      overflow: 'hidden',
-      marginBottom: Spacing.xs,
-    },
-    progressBarFill: {
-      height: '100%',
-      backgroundColor: Colors.green[500],
-    },
-    processingBarFill: {
-      backgroundColor: Colors.primary[500],
-    },
-    failedBarFill: {
-      backgroundColor: Colors.red[500],
-    },
-    progressLabel: {
-      ...Typography.caption,
-      textAlign: 'left',
-    },
-  }), [Colors, Typography]);
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        testCard: {
+          backgroundColor: Colors.surface,
+          borderWidth: 2,
+          borderColor: Colors.border,
+          borderRadius: 16,
+          padding: Spacing.lg,
+        },
+        testCardHeader: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          marginBottom: Spacing.md,
+        },
+        testIconContainer: {
+          width: 48,
+          height: 48,
+          borderRadius: 12,
+          alignItems: 'center',
+          justifyContent: 'center',
+          marginRight: Spacing.md,
+        },
+        testInfoContainer: {
+          flex: 1,
+        },
+        testTitle: {
+          ...Typography.label,
+          marginBottom: 2,
+        },
+        testSubtitle: {
+          ...Typography.bodySmall,
+        },
+        testBadge: {
+          paddingHorizontal: Spacing.sm,
+          paddingVertical: Spacing.xs,
+          borderRadius: 12,
+        },
+        inProgressBadge: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 4,
+        },
+        inProgressSpinner: {
+          width: 10,
+          height: 10,
+        },
+        testBadgeText: {
+          ...Typography.caption,
+          fontWeight: '600',
+        },
+        progressBarContainer: {
+          marginTop: Spacing.sm,
+        },
+        progressBar: {
+          height: 8,
+          backgroundColor: Colors.border,
+          borderRadius: 4,
+          overflow: 'hidden',
+          marginBottom: Spacing.xs,
+        },
+        progressBarFill: {
+          height: '100%',
+          backgroundColor: Colors.green[500],
+        },
+        processingBarFill: {
+          backgroundColor: Colors.primary[500],
+        },
+        failedBarFill: {
+          backgroundColor: Colors.red[500],
+        },
+        progressLabel: {
+          ...Typography.caption,
+          textAlign: 'left',
+        },
+      }),
+    [Colors, Typography]
+  );
 
   const isCompleted = status === 'completed';
   const isInProgress = status === 'in_progress' || status === 'pending';
@@ -231,12 +242,15 @@ export default function ResultsScreen() {
   const Colors = useThemeColors();
   const Typography = getTypography(Colors);
   const scheme = useColorScheme();
-  const riskColors = useMemo(() => ({
-    Low: scheme === 'dark' ? '#065F46' : Colors.green[600],
-    Medium: scheme === 'dark' ? '#78350F' : Colors.yellow[500],
-    High: scheme === 'dark' ? '#7F1D1D' : Colors.red[600],
-    unknown: scheme === 'dark' ? '#475569' : Colors.neutral[500],
-  }), [scheme, Colors]);
+  const riskColors = useMemo(
+    () => ({
+      Low: scheme === 'dark' ? '#065F46' : Colors.green[600],
+      Medium: scheme === 'dark' ? '#78350F' : Colors.yellow[500],
+      High: scheme === 'dark' ? '#7F1D1D' : Colors.red[600],
+      unknown: scheme === 'dark' ? '#475569' : Colors.neutral[500],
+    }),
+    [scheme, Colors]
+  );
 
   const tests = group?.tests ?? [];
   const drawingTest = useMemo(() => getTestByType(tests, 'drawing'), [tests]);
@@ -265,125 +279,129 @@ export default function ResultsScreen() {
       })
     : '';
 
-  const styles = useMemo(() => StyleSheet.create({
-    stateContainer: {
-      flex: 1,
-      justifyContent: 'center',
-      alignItems: 'center',
-      paddingHorizontal: Spacing['2xl'],
-    },
-    stateContainerWithPadding: {
-      flex: 1,
-      justifyContent: 'center',
-      alignItems: 'center',
-      padding: Spacing['2xl'],
-    },
-    stateText: {
-      ...Typography.body,
-      marginTop: Spacing.lg,
-      color: Colors.text.secondary,
-    },
-    errorTitle: {
-      ...Typography.h3,
-      marginTop: Spacing.lg,
-      textAlign: 'center',
-    },
-    errorSubtitle: {
-      ...Typography.body,
-      marginTop: Spacing.sm,
-      textAlign: 'center',
-      color: Colors.text.secondary,
-    },
-    retryButton: {
-      marginTop: Spacing['2xl'],
-    },
-    content: {
-      flex: 1,
-      paddingHorizontal: Spacing['2xl'],
-      paddingVertical: Spacing.lg,
-    },
-    riskCard: {
-      borderRadius: 24,
-      padding: Spacing['2xl'],
-      marginBottom: Spacing['2xl'],
-    },
-    riskCardContent: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      marginBottom: Spacing.lg,
-    },
-    riskTextContainer: {
-      flex: 1,
-    },
-    riskSubtitle: {
-      ...Typography.bodySmall,
-      color: 'rgba(255, 255, 255, 0.8)',
-      marginBottom: Spacing.xs,
-    },
-    riskTitle: {
-      ...Typography.h2,
-      color: '#FFFFFF',
-    },
-    riskScore: {
-      ...Typography.bodySmall,
-      color: 'rgba(255, 255, 255, 0.75)',
-      marginTop: 4,
-    },
-    riskIconContainer: {
-      width: 64,
-      height: 64,
-      borderRadius: 32,
-      backgroundColor: 'rgba(255, 255, 255, 0.2)',
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    riskDescription: {
-      ...Typography.bodySmall,
-      color: 'rgba(255, 255, 255, 0.9)',
-    },
-    testSummaryContainer: {
-      gap: Spacing.md,
-      marginBottom: Spacing['2xl'],
-    },
-    disclaimerCard: {
-      backgroundColor: Colors.yellow[50],
-      borderWidth: 2,
-      borderColor: Colors.yellow[200],
-      borderRadius: 16,
-      padding: Spacing.lg,
-      marginBottom: Spacing.lg,
-    },
-    disclaimerContent: {
-      flexDirection: 'row',
-      gap: Spacing.md,
-    },
-    disclaimerIcon: {
-      flexShrink: 0,
-    },
-    disclaimerTextContainer: {
-      flex: 1,
-    },
-    disclaimerTitle: {
-      ...Typography.label,
-      color: Colors.yellow[800],
-      marginBottom: Spacing.xs,
-    },
-    disclaimerText: {
-      ...Typography.bodySmall,
-      color: Colors.yellow[900],
-    },
-    footer: {
-      paddingHorizontal: Spacing['2xl'],
-      paddingVertical: Spacing.lg,
-      borderTopWidth: 1,
-      borderTopColor: Colors.border,
-    },
-    newTestButtonText: {
-      ...Typography.button,
-      color: Colors.surface,
-    },
-  }), [Colors, Typography]);
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        stateContainer: {
+          flex: 1,
+          justifyContent: 'center',
+          alignItems: 'center',
+          paddingHorizontal: Spacing['2xl'],
+        },
+        stateContainerWithPadding: {
+          flex: 1,
+          justifyContent: 'center',
+          alignItems: 'center',
+          padding: Spacing['2xl'],
+        },
+        stateText: {
+          ...Typography.body,
+          marginTop: Spacing.lg,
+          color: Colors.text.secondary,
+        },
+        errorTitle: {
+          ...Typography.h3,
+          marginTop: Spacing.lg,
+          textAlign: 'center',
+        },
+        errorSubtitle: {
+          ...Typography.body,
+          marginTop: Spacing.sm,
+          textAlign: 'center',
+          color: Colors.text.secondary,
+        },
+        retryButton: {
+          marginTop: Spacing['2xl'],
+        },
+        content: {
+          flex: 1,
+          paddingHorizontal: Spacing['2xl'],
+          paddingVertical: Spacing.lg,
+        },
+        riskCard: {
+          borderRadius: 24,
+          padding: Spacing['2xl'],
+          marginBottom: Spacing['2xl'],
+        },
+        riskCardContent: {
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: Spacing.lg,
+        },
+        riskTextContainer: {
+          flex: 1,
+        },
+        riskSubtitle: {
+          ...Typography.bodySmall,
+          color: 'rgba(255, 255, 255, 0.8)',
+          marginBottom: Spacing.xs,
+        },
+        riskTitle: {
+          ...Typography.h2,
+          color: '#FFFFFF',
+        },
+        riskScore: {
+          ...Typography.bodySmall,
+          color: 'rgba(255, 255, 255, 0.75)',
+          marginTop: 4,
+        },
+        riskIconContainer: {
+          width: 64,
+          height: 64,
+          borderRadius: 32,
+          backgroundColor: 'rgba(255, 255, 255, 0.2)',
+          alignItems: 'center',
+          justifyContent: 'center',
+        },
+        riskDescription: {
+          ...Typography.bodySmall,
+          color: 'rgba(255, 255, 255, 0.9)',
+        },
+        testSummaryContainer: {
+          gap: Spacing.md,
+          marginBottom: Spacing['2xl'],
+        },
+        disclaimerCard: {
+          backgroundColor: Colors.yellow[50],
+          borderWidth: 2,
+          borderColor: Colors.yellow[200],
+          borderRadius: 16,
+          padding: Spacing.lg,
+          marginBottom: Spacing.lg,
+        },
+        disclaimerContent: {
+          flexDirection: 'row',
+          gap: Spacing.md,
+        },
+        disclaimerIcon: {
+          flexShrink: 0,
+        },
+        disclaimerTextContainer: {
+          flex: 1,
+        },
+        disclaimerTitle: {
+          ...Typography.label,
+          color: Colors.yellow[800],
+          marginBottom: Spacing.xs,
+        },
+        disclaimerText: {
+          ...Typography.bodySmall,
+          color: Colors.yellow[900],
+        },
+        footer: {
+          paddingHorizontal: Spacing['2xl'],
+          paddingVertical: Spacing.lg,
+          borderTopWidth: 1,
+          borderTopColor: Colors.border,
+        },
+        newTestButtonText: {
+          ...Typography.button,
+          color: Colors.surface,
+        },
+      }),
+    [Colors, Typography]
+  );
 
   const handleBack = () => {
     if (source === 'history') {
@@ -495,7 +513,7 @@ export default function ResultsScreen() {
               )}
             </View>
             <View style={styles.riskIconContainer}>
-              <TrendingDown size={32} color={Colors.surface} />
+              <TrendingDown size={32} color="#FFFFFF" />
             </View>
           </View>
           <AppText style={styles.riskDescription}>

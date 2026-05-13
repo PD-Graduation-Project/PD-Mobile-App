@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   View,
   StyleSheet,
-  TextInput,
   TouchableOpacity,
   ActivityIndicator,
   ScrollView,
@@ -10,6 +9,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AppText from '@/components/ui/AppText';
+import FormField from '@/components/ui/FormField';
 import { AppHeader } from '@/components/ui/AppHeader';
 import Button from '@/components/ui/Button';
 import AlertModal from '@/components/ui/AlertModal';
@@ -18,6 +18,7 @@ import { getTypography } from '@/constants/Typography';
 import { Spacing, BorderRadius, ComponentSize } from '@/constants/Spacing';
 import { useUser, useUpdateUser } from '@/hooks/useUser';
 import { Gender, UpdateUserRequest } from '@/types/api';
+import { profileSchema, formatZodErrors } from '@/lib/validation';
 
 export default function ProfileScreen() {
   const Colors = useThemeColors();
@@ -33,6 +34,7 @@ export default function ProfileScreen() {
   const [pdFirstDegree, setPdFirstDegree] = useState<boolean>(false);
   const [successModalVisible, setSuccessModalVisible] = useState(false);
   const [errorModalVisible, setErrorModalVisible] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     if (user) {
@@ -45,7 +47,23 @@ export default function ProfileScreen() {
     }
   }, [user]);
 
+  const clearError = (field: string) => {
+    if (errors[field]) {
+      setErrors((prev) => {
+        const next = { ...prev };
+        delete next[field];
+        return next;
+      });
+    }
+  };
+
   const handleSave = async () => {
+    const result = profileSchema.safeParse({ age, height, weight });
+    if (!result.success) {
+      setErrors(formatZodErrors(result.error));
+      return;
+    }
+
     try {
       const data: UpdateUserRequest = {
         age: age ? parseInt(age, 10) : null,
@@ -57,6 +75,7 @@ export default function ProfileScreen() {
       };
 
       await updateUser.mutateAsync(data);
+      setErrors({});
       setSuccessModalVisible(true);
     } catch {
       setErrorModalVisible(true);
@@ -75,136 +94,120 @@ export default function ProfileScreen() {
     );
   };
 
-  const styles = useMemo(() => StyleSheet.create({
-    safeArea: {
-      flex: 1,
-      backgroundColor: Colors.background,
-    },
-    container: {
-      flex: 1,
-    },
-    content: {
-      padding: Spacing['2xl'],
-      paddingBottom: Spacing['4xl'],
-    },
-    centerContainer: {
-      flex: 1,
-      justifyContent: 'center',
-      alignItems: 'center',
-      padding: Spacing['2xl'],
-    },
-    errorText: {
-      ...Typography.body,
-      color: Colors.text.danger,
-      marginBottom: Spacing.lg,
-    },
-    retryButton: {
-      minWidth: 120,
-    },
-    avatarContainer: {
-      alignItems: 'center',
-      marginBottom: Spacing['3xl'],
-    },
-    avatar: {
-      width: ComponentSize.avatarLg,
-      height: ComponentSize.avatarLg,
-      borderRadius: BorderRadius.full,
-      backgroundColor: Colors.primary[100],
-      justifyContent: 'center',
-      alignItems: 'center',
-      marginBottom: Spacing.md,
-      borderWidth: 2,
-      borderColor: Colors.primary[200],
-    },
-    avatarText: {
-      fontSize: 32,
-      fontWeight: '700',
-      color: Colors.primary[700],
-    },
-    emailText: {
-      ...Typography.body,
-      color: Colors.text.secondary,
-    },
-    formSection: {
-      backgroundColor: Colors.surface,
-      borderRadius: BorderRadius.xl,
-      padding: Spacing.xl,
-      marginBottom: Spacing['2xl'],
-      shadowColor: '#000000',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.05,
-      shadowRadius: 8,
-      elevation: 2,
-    },
-    sectionTitle: {
-      ...Typography.h4,
-      marginBottom: Spacing.lg,
-      color: Colors.text.primary,
-    },
-    inputGroup: {
-      marginBottom: Spacing.lg,
-    },
-    label: {
-      ...Typography.label,
-      marginBottom: Spacing.sm,
-      color: Colors.text.secondary,
-    },
-    input: {
-      backgroundColor: Colors.background,
-      borderWidth: 1,
-      borderColor: Colors.border,
-      borderRadius: BorderRadius.md,
-      paddingHorizontal: Spacing.lg,
-      paddingVertical: Spacing.md,
-      minHeight: ComponentSize.buttonMd,
-      fontSize: Typography.body.fontSize,
-      color: Colors.text.primary,
-    },
-    row: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-    },
-    chipGroup: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: Spacing.sm,
-    },
-    chip: {
-      backgroundColor: Colors.background,
-      borderWidth: 1,
-      borderColor: Colors.border,
-      borderRadius: BorderRadius.full,
-      paddingVertical: Spacing.sm,
-      paddingHorizontal: Spacing.lg,
-    },
-    chipSelected: {
-      backgroundColor: Colors.primary[50],
-      borderColor: Colors.primary[500],
-    },
-    chipText: {
-      ...Typography.bodySmall,
-      color: Colors.text.secondary,
-      fontWeight: '500',
-    },
-    chipTextSelected: {
-      color: Colors.primary[700],
-    },
-    switchRow: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      paddingVertical: Spacing.sm,
-      marginBottom: Spacing.sm,
-    },
-    switchLabel: {
-      ...Typography.body,
-      color: Colors.text.primary,
-      flex: 1,
-    },
-    saveButton: {
-      marginTop: Spacing.md,
-    },
-  }), [Colors, Typography]);
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        safeArea: {
+          flex: 1,
+          backgroundColor: Colors.background,
+        },
+        container: {
+          flex: 1,
+        },
+        content: {
+          padding: Spacing['2xl'],
+          paddingBottom: Spacing['4xl'],
+        },
+        centerContainer: {
+          flex: 1,
+          justifyContent: 'center',
+          alignItems: 'center',
+          padding: Spacing['2xl'],
+        },
+        errorText: {
+          ...Typography.body,
+          color: Colors.text.danger,
+          marginBottom: Spacing.lg,
+        },
+        retryButton: {
+          minWidth: 120,
+        },
+        avatarContainer: {
+          alignItems: 'center',
+          marginBottom: Spacing['3xl'],
+        },
+        avatar: {
+          width: ComponentSize.avatarLg,
+          height: ComponentSize.avatarLg,
+          borderRadius: BorderRadius.full,
+          backgroundColor: Colors.primary[100],
+          justifyContent: 'center',
+          alignItems: 'center',
+          marginBottom: Spacing.md,
+          borderWidth: 2,
+          borderColor: Colors.primary[200],
+        },
+        avatarText: {
+          fontSize: 32,
+          fontWeight: '700',
+          color: Colors.primary[700],
+        },
+        emailText: {
+          ...Typography.body,
+          color: Colors.text.secondary,
+        },
+        formSection: {
+          backgroundColor: Colors.surface,
+          borderRadius: BorderRadius.xl,
+          padding: Spacing.xl,
+          marginBottom: Spacing['2xl'],
+          shadowColor: '#000000',
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.05,
+          shadowRadius: 8,
+          elevation: 2,
+        },
+        sectionTitle: {
+          ...Typography.h4,
+          marginBottom: Spacing.lg,
+          color: Colors.text.primary,
+        },
+        row: {
+          flexDirection: 'row',
+        },
+        chipGroup: {
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          gap: Spacing.sm,
+        },
+        chip: {
+          backgroundColor: Colors.background,
+          borderWidth: 1,
+          borderColor: Colors.border,
+          borderRadius: BorderRadius.full,
+          paddingVertical: Spacing.sm,
+          paddingHorizontal: Spacing.lg,
+        },
+        chipSelected: {
+          backgroundColor: Colors.primary[50],
+          borderColor: Colors.primary[500],
+        },
+        chipText: {
+          ...Typography.bodySmall,
+          color: Colors.text.secondary,
+          fontWeight: '500',
+        },
+        chipTextSelected: {
+          color: Colors.primary[700],
+        },
+        switchRow: {
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          paddingVertical: Spacing.sm,
+          marginBottom: Spacing.sm,
+        },
+        switchLabel: {
+          ...Typography.body,
+          color: Colors.text.primary,
+          flex: 1,
+        },
+        saveButton: {
+          marginTop: Spacing.md,
+        },
+      }),
+    [Colors, Typography]
+  );
 
   if (isLoading) {
     return (
@@ -250,46 +253,57 @@ export default function ProfileScreen() {
         <View style={styles.formSection}>
           <AppText style={styles.sectionTitle}>Personal Details</AppText>
 
-          <View style={styles.inputGroup}>
-            <AppText style={styles.label}>Age</AppText>
-            <TextInput
-              style={styles.input}
-              value={age}
-              onChangeText={setAge}
-              keyboardType="numeric"
-              placeholder="e.g. 65"
-              placeholderTextColor={Colors.neutral[400]}
-            />
-          </View>
+          <FormField
+            label="Age"
+            value={age}
+            onChangeText={(text) => {
+              setAge(text);
+              clearError('age');
+            }}
+            error={errors.age}
+            keyboardType="numeric"
+            placeholder="e.g. 65"
+          />
 
           <View style={styles.row}>
-            <View style={[styles.inputGroup, { flex: 1, marginRight: Spacing.sm }]}>
-              <AppText style={styles.label}>Height (cm)</AppText>
-              <TextInput
-                style={styles.input}
+            <View style={{ flex: 1, marginRight: Spacing.sm }}>
+              <FormField
+                label="Height (cm)"
                 value={height}
-                onChangeText={setHeight}
+                onChangeText={(text) => {
+                  setHeight(text);
+                  clearError('height');
+                }}
+                error={errors.height}
                 keyboardType="numeric"
                 placeholder="e.g. 175"
-                placeholderTextColor={Colors.neutral[400]}
               />
             </View>
 
-            <View style={[styles.inputGroup, { flex: 1, marginLeft: Spacing.sm }]}>
-              <AppText style={styles.label}>Weight (kg)</AppText>
-              <TextInput
-                style={styles.input}
+            <View style={{ flex: 1, marginLeft: Spacing.sm }}>
+              <FormField
+                label="Weight (kg)"
                 value={weight}
-                onChangeText={setWeight}
+                onChangeText={(text) => {
+                  setWeight(text);
+                  clearError('weight');
+                }}
+                error={errors.weight}
                 keyboardType="numeric"
                 placeholder="e.g. 70"
-                placeholderTextColor={Colors.neutral[400]}
               />
             </View>
           </View>
 
-          <View style={styles.inputGroup}>
-            <AppText style={styles.label}>Gender</AppText>
+          <View style={{ marginBottom: Spacing.lg }}>
+            <AppText
+              style={{
+                ...Typography.label,
+                marginBottom: Spacing.sm,
+                color: Colors.text.secondary,
+              }}>
+              Gender
+            </AppText>
             <View style={styles.chipGroup}>
               {renderGenderChip('Male', 'male')}
               {renderGenderChip('Female', 'female')}

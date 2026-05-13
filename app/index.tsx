@@ -1,5 +1,4 @@
-import { useEffect } from 'react';
-import { router } from 'expo-router';
+import { Redirect } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useAuth, useHydration } from '@/hooks/useAuth';
 
@@ -9,16 +8,15 @@ export default function AppLoader() {
   const { isHydrated } = useHydration();
   const { isAuthenticated } = useAuth();
 
-  useEffect(() => {
-    if (isHydrated) {
-      SplashScreen.hideAsync();
-      if (isAuthenticated) {
-        router.replace('/(app)/home');
-      } else {
-        router.replace('/(auth)/login');
-      }
-    }
-  }, [isHydrated, isAuthenticated]);
+  if (isHydrated) {
+    SplashScreen.hideAsync();
+  }
 
-  return null;
+  if (!isHydrated) return null;
+
+  if (isAuthenticated) {
+    return <Redirect href="/(app)/home" />;
+  }
+
+  return <Redirect href="/(auth)/login" />;
 }

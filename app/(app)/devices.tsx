@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { View, StyleSheet, TextInput, ActivityIndicator, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AppText from '@/components/ui/AppText';
+import FormField from '@/components/ui/FormField';
 import { AppHeader } from '@/components/ui/AppHeader';
 import Button from '@/components/ui/Button';
 import AlertModal from '@/components/ui/AlertModal';
@@ -11,6 +12,7 @@ import { Spacing, BorderRadius, ComponentSize } from '@/constants/Spacing';
 import { useDevices, usePairDevice, useUnpairDevice } from '@/hooks/useDevices';
 import { ESP32Device, PairDeviceRequest } from '@/types/api';
 import { Cpu, Trash2 } from 'lucide-react-native';
+import { deviceIdSchema, formatZodErrors } from '@/lib/validation';
 
 export default function DevicesScreen() {
   const Colors = useThemeColors();
@@ -21,6 +23,7 @@ export default function DevicesScreen() {
 
   const [deviceId, setDeviceId] = useState('');
   const [deviceName, setDeviceName] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [modalConfig, setModalConfig] = useState<{
     visible: boolean;
     title: string;
@@ -30,24 +33,20 @@ export default function DevicesScreen() {
   } | null>(null);
 
   const handlePair = async () => {
-    const trimmedId = deviceId.trim();
-    if (!trimmedId) {
-      setModalConfig({
-        visible: true,
-        title: 'Error',
-        message: 'Device ID is required',
-        actions: [{ label: 'OK', onPress: () => setModalConfig(null) }],
-      });
+    const result = deviceIdSchema.safeParse({ deviceId: deviceId.trim() });
+    if (!result.success) {
+      setErrors(formatZodErrors(result.error));
       return;
     }
 
     try {
       const data: PairDeviceRequest = {
-        device_id: `ESP32-${trimmedId}`,
+        device_id: `ESP32-${deviceId.trim()}`,
         name: deviceName.trim() || undefined,
       };
 
       await pairDevice.mutateAsync(data);
+      setErrors({});
       setModalConfig({
         visible: true,
         title: 'Success',
@@ -158,181 +157,150 @@ export default function DevicesScreen() {
     );
   };
 
-  const styles = useMemo(() => StyleSheet.create({
-    safeArea: {
-      flex: 1,
-      backgroundColor: Colors.background,
-    },
-    container: {
-      flex: 1,
-    },
-    content: {
-      padding: Spacing['2xl'],
-      paddingBottom: Spacing['4xl'],
-    },
-    section: {
-      marginBottom: Spacing['3xl'],
-    },
-    sectionTitle: {
-      ...Typography.h3,
-      marginBottom: Spacing.lg,
-      color: Colors.text.primary,
-    },
-    centerContainer: {
-      padding: Spacing['2xl'],
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: Colors.surface,
-      borderRadius: BorderRadius.xl,
-    },
-    errorText: {
-      ...Typography.body,
-      color: Colors.text.danger,
-      marginBottom: Spacing.md,
-    },
-    emptyContainer: {
-      padding: Spacing['3xl'],
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: Colors.surface,
-      borderRadius: BorderRadius.xl,
-      borderWidth: 1,
-      borderColor: Colors.border,
-      borderStyle: 'dashed',
-    },
-    emptyIcon: {
-      marginBottom: Spacing.md,
-    },
-    emptyText: {
-      ...Typography.body,
-      color: Colors.text.tertiary,
-    },
-    deviceList: {
-      gap: Spacing.md,
-    },
-    deviceCard: {
-      backgroundColor: Colors.surface,
-      borderRadius: BorderRadius.xl,
-      padding: Spacing.xl,
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      shadowColor: '#000000',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.05,
-      shadowRadius: 8,
-      elevation: 2,
-    },
-    deviceInfo: {
-      flex: 1,
-      marginRight: Spacing.md,
-    },
-    deviceHeader: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      marginBottom: Spacing.xs,
-    },
-    deviceIcon: {
-      marginRight: Spacing.sm,
-    },
-    deviceName: {
-      ...Typography.h4,
-      color: Colors.text.primary,
-    },
-    deviceIdText: {
-      ...Typography.caption,
-      color: Colors.text.tertiary,
-      marginBottom: Spacing.xs,
-    },
-    statusRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      marginBottom: Spacing.xs,
-    },
-    statusDot: {
-      width: 8,
-      height: 8,
-      borderRadius: 4,
-      marginRight: Spacing.sm,
-    },
-    statusText: {
-      ...Typography.bodySmall,
-      color: Colors.text.secondary,
-    },
-    lastSeenText: {
-      ...Typography.caption,
-      color: Colors.text.tertiary,
-    },
-    unpairButton: {
-      minWidth: 100,
-    },
-    pairCard: {
-      backgroundColor: Colors.surface,
-      borderRadius: BorderRadius.xl,
-      padding: Spacing.xl,
-      shadowColor: '#000000',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.05,
-      shadowRadius: 8,
-      elevation: 2,
-    },
-    inputGroup: {
-      marginBottom: Spacing.lg,
-    },
-    label: {
-      ...Typography.label,
-      marginBottom: Spacing.sm,
-      color: Colors.text.secondary,
-    },
-    input: {
-      backgroundColor: Colors.background,
-      borderWidth: 1,
-      borderColor: Colors.border,
-      borderRadius: BorderRadius.md,
-      paddingHorizontal: Spacing.lg,
-      paddingVertical: Spacing.md,
-      minHeight: ComponentSize.buttonMd,
-      fontSize: Typography.body.fontSize,
-      color: Colors.text.primary,
-    },
-    idInputContainer: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      backgroundColor: Colors.background,
-      borderWidth: 1,
-      borderColor: Colors.border,
-      borderRadius: BorderRadius.md,
-      minHeight: ComponentSize.buttonMd,
-    },
-    idPrefix: {
-      paddingHorizontal: Spacing.lg,
-      paddingVertical: Spacing.md,
-      fontSize: Typography.body.fontSize,
-      color: Colors.text.tertiary,
-      backgroundColor: Colors.neutral[100],
-      borderRightWidth: 1,
-      borderRightColor: Colors.border,
-      borderTopLeftRadius: BorderRadius.md,
-      borderBottomLeftRadius: BorderRadius.md,
-    },
-    idInput: {
-      flex: 1,
-      paddingHorizontal: Spacing.lg,
-      paddingVertical: Spacing.md,
-      fontSize: Typography.body.fontSize,
-      color: Colors.text.primary,
-    },
-    pairButton: {
-      marginTop: Spacing.sm,
-      color: Colors.text.inverse,
-    },
-    pairButtonText: {
-      color: Colors.text.inverse,
-    },
-    unpairButtonText: {
-      color: Colors.text.inverse,
-    },
-  }), [Colors, Typography]);
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        safeArea: {
+          flex: 1,
+          backgroundColor: Colors.background,
+        },
+        container: {
+          flex: 1,
+        },
+        content: {
+          padding: Spacing['2xl'],
+          paddingBottom: Spacing['4xl'],
+        },
+        section: {
+          marginBottom: Spacing['3xl'],
+        },
+        sectionTitle: {
+          ...Typography.h3,
+          marginBottom: Spacing.lg,
+          color: Colors.text.primary,
+        },
+        centerContainer: {
+          padding: Spacing['2xl'],
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: Colors.surface,
+          borderRadius: BorderRadius.xl,
+        },
+        errorText: {
+          ...Typography.body,
+          color: Colors.text.danger,
+          marginBottom: Spacing.md,
+        },
+        emptyContainer: {
+          padding: Spacing['3xl'],
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: Colors.surface,
+          borderRadius: BorderRadius.xl,
+          borderWidth: 1,
+          borderColor: Colors.border,
+          borderStyle: 'dashed',
+        },
+        emptyIcon: {
+          marginBottom: Spacing.md,
+        },
+        emptyText: {
+          ...Typography.body,
+          color: Colors.text.tertiary,
+        },
+        deviceList: {
+          gap: Spacing.md,
+        },
+        deviceCard: {
+          backgroundColor: Colors.surface,
+          borderRadius: BorderRadius.xl,
+          padding: Spacing.xl,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          shadowColor: '#000000',
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.05,
+          shadowRadius: 8,
+          elevation: 2,
+        },
+        deviceInfo: {
+          flex: 1,
+          marginRight: Spacing.md,
+        },
+        deviceHeader: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          marginBottom: Spacing.xs,
+        },
+        deviceIcon: {
+          marginRight: Spacing.sm,
+        },
+        deviceName: {
+          ...Typography.h4,
+          color: Colors.text.primary,
+        },
+        deviceIdText: {
+          ...Typography.caption,
+          color: Colors.text.tertiary,
+          marginBottom: Spacing.xs,
+        },
+        statusRow: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          marginBottom: Spacing.xs,
+        },
+        statusDot: {
+          width: 8,
+          height: 8,
+          borderRadius: 4,
+          marginRight: Spacing.sm,
+        },
+        statusText: {
+          ...Typography.bodySmall,
+          color: Colors.text.secondary,
+        },
+        lastSeenText: {
+          ...Typography.caption,
+          color: Colors.text.tertiary,
+        },
+        unpairButton: {
+          minWidth: 100,
+        },
+        pairCard: {
+          backgroundColor: Colors.surface,
+          borderRadius: BorderRadius.xl,
+          padding: Spacing.xl,
+          shadowColor: '#000000',
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.05,
+          shadowRadius: 8,
+          elevation: 2,
+        },
+        input: {
+          backgroundColor: Colors.background,
+          borderWidth: 1,
+          borderColor: Colors.border,
+          borderRadius: BorderRadius.md,
+          paddingHorizontal: Spacing.lg,
+          paddingVertical: Spacing.md,
+          minHeight: ComponentSize.buttonMd,
+          fontSize: Typography.body.fontSize,
+          color: Colors.text.primary,
+        },
+        pairButton: {
+          marginTop: Spacing.sm,
+          color: Colors.text.inverse,
+        },
+        pairButtonText: {
+          color: Colors.text.inverse,
+        },
+        unpairButtonText: {
+          color: Colors.text.inverse,
+        },
+      }),
+    [Colors, Typography]
+  );
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
@@ -369,24 +337,34 @@ export default function DevicesScreen() {
         <View style={styles.section}>
           <AppText style={styles.sectionTitle}>Pair New Device</AppText>
           <View style={styles.pairCard}>
-            <View style={styles.inputGroup}>
-              <AppText style={styles.label}>Device ID (numbers/letters after ESP32-) *</AppText>
-              <View style={styles.idInputContainer}>
-                <AppText style={styles.idPrefix}>ESP32-</AppText>
-                <TextInput
-                  style={styles.idInput}
-                  value={deviceId}
-                  onChangeText={setDeviceId}
-                  placeholder="A1B2C3"
-                  placeholderTextColor={Colors.neutral[400]}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                />
-              </View>
-            </View>
+            <FormField
+              label="Device ID (numbers/letters after ESP32-) *"
+              value={deviceId}
+              onChangeText={(text) => {
+                setDeviceId(text);
+                if (errors.deviceId)
+                  setErrors((prev) => {
+                    const next = { ...prev };
+                    delete next.deviceId;
+                    return next;
+                  });
+              }}
+              error={errors.deviceId}
+              placeholder="A1B2C3"
+              prefix="ESP32-"
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
 
-            <View style={styles.inputGroup}>
-              <AppText style={styles.label}>Device Name (Optional)</AppText>
+            <View style={{ marginBottom: Spacing.lg }}>
+              <AppText
+                style={{
+                  ...Typography.label,
+                  marginBottom: Spacing.sm,
+                  color: Colors.text.secondary,
+                }}>
+                Device Name (Optional)
+              </AppText>
               <TextInput
                 style={styles.input}
                 value={deviceName}
@@ -396,7 +374,11 @@ export default function DevicesScreen() {
               />
             </View>
 
-            <Button onPress={handlePair} loading={pairDevice.isPending} style={styles.pairButton} textStyle={styles.pairButtonText}>
+            <Button
+              onPress={handlePair}
+              loading={pairDevice.isPending}
+              style={styles.pairButton}
+              textStyle={styles.pairButtonText}>
               Pair Device
             </Button>
           </View>

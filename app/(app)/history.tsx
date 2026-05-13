@@ -84,10 +84,13 @@ export default function HistoryScreen() {
   const Colors = useThemeColors();
   const Typography = getTypography(Colors);
   const scheme = useColorScheme();
-  const trendColors = useMemo(() => scheme === 'dark'
-    ? { card: '#1C3461', text: '#93C5FD', title: '#FFFFFF' }
-    : { card: Colors.primary[600], text: Colors.primary[100], title: Colors.surface },
-  [scheme, Colors]);
+  const trendColors = useMemo(
+    () =>
+      scheme === 'dark'
+        ? { card: '#1C3461', text: '#93C5FD', title: '#FFFFFF' }
+        : { card: Colors.primary[600], text: Colors.primary[100], title: Colors.surface },
+    [scheme, Colors]
+  );
 
   const getRiskColor = (risk: RiskLevel) => {
     if (risk === 'Low') return Colors.risk.low;
@@ -107,143 +110,147 @@ export default function HistoryScreen() {
 
   const handleBack = () => router.back();
 
-  const styles = useMemo(() => StyleSheet.create({
-    stateContainer: {
-      flex: 1,
-      justifyContent: 'center',
-      alignItems: 'center',
-      paddingHorizontal: Spacing['2xl'],
-    },
-    stateContainerWithPadding: {
-      flex: 1,
-      justifyContent: 'center',
-      alignItems: 'center',
-      padding: Spacing['2xl'],
-    },
-    stateText: {
-      ...Typography.body,
-      marginTop: Spacing.lg,
-      color: Colors.text.secondary,
-    },
-    errorTitle: {
-      ...Typography.h3,
-      marginTop: Spacing.lg,
-      textAlign: 'center',
-    },
-    errorSubtitle: {
-      ...Typography.body,
-      marginTop: Spacing.sm,
-      textAlign: 'center',
-    },
-    retryButton: {
-      marginTop: Spacing['2xl'],
-    },
-    content: {
-      flex: 1,
-      paddingHorizontal: Spacing['2xl'],
-      paddingVertical: Spacing.lg,
-    },
-    trendCard: {
-      backgroundColor: trendColors.card,
-      borderRadius: 16,
-      padding: Spacing['2xl'],
-      marginBottom: Spacing['2xl'],
-    },
-    trendCardContent: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      marginBottom: Spacing.md,
-    },
-    trendTextContainer: {
-      flex: 1,
-    },
-    trendSubtitle: {
-      ...Typography.bodySmall,
-      color: trendColors.text,
-      marginBottom: Spacing.xs,
-    },
-    trendTitle: {
-      ...Typography.h2,
-      color: trendColors.title,
-    },
-    trendIconContainer: {
-      width: 56,
-      height: 56,
-      borderRadius: 28,
-      backgroundColor: 'rgba(255, 255, 255, 0.2)',
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    trendDescription: {
-      ...Typography.bodySmall,
-      color: trendColors.text,
-    },
-    historyListContainer: {
-      marginBottom: Spacing['2xl'],
-    },
-    historyTitle: {
-      ...Typography.h4,
-      marginBottom: Spacing.md,
-    },
-    testItem: {
-      backgroundColor: Colors.surface,
-      borderWidth: 2,
-      borderColor: Colors.border,
-      borderRadius: 16,
-      marginBottom: Spacing.md,
-    },
-    testItemContent: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      padding: Spacing.lg,
-    },
-    testIconContainer: {
-      width: 48,
-      height: 48,
-      backgroundColor: Colors.primary[100],
-      borderRadius: 24,
-      alignItems: 'center',
-      justifyContent: 'center',
-      marginRight: Spacing.md,
-    },
-    testInfoContainer: {
-      flex: 1,
-    },
-    testDate: {
-      ...Typography.label,
-      marginBottom: Spacing.xs,
-    },
-    testDetailsRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: Spacing.sm,
-    },
-    riskBadge: {
-      paddingHorizontal: Spacing.sm,
-      paddingVertical: Spacing.xs,
-      borderRadius: 12,
-    },
-    inProgressBadge: {
-      backgroundColor: Colors.neutral[100],
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 4,
-    },
-    inProgressSpinner: {
-      width: 10,
-      height: 10,
-    },
-    riskText: {
-      ...Typography.caption,
-      fontWeight: '600',
-      flexShrink: 0,
-    },
-    scoreText: {
-      ...Typography.bodySmall,
-      flexShrink: 0,
-    },
-  }), [Colors, Typography, trendColors]);
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        stateContainer: {
+          flex: 1,
+          justifyContent: 'center',
+          alignItems: 'center',
+          paddingHorizontal: Spacing['2xl'],
+        },
+        stateContainerWithPadding: {
+          flex: 1,
+          justifyContent: 'center',
+          alignItems: 'center',
+          padding: Spacing['2xl'],
+        },
+        stateText: {
+          ...Typography.body,
+          marginTop: Spacing.lg,
+          color: Colors.text.secondary,
+        },
+        errorTitle: {
+          ...Typography.h3,
+          marginTop: Spacing.lg,
+          textAlign: 'center',
+        },
+        errorSubtitle: {
+          ...Typography.body,
+          marginTop: Spacing.sm,
+          textAlign: 'center',
+        },
+        retryButton: {
+          marginTop: Spacing['2xl'],
+        },
+        content: {
+          flex: 1,
+          paddingHorizontal: Spacing['2xl'],
+          paddingVertical: Spacing.lg,
+        },
+        trendCard: {
+          backgroundColor: trendColors.card,
+          borderRadius: 16,
+          padding: Spacing['2xl'],
+          marginBottom: Spacing['2xl'],
+        },
+        trendCardContent: {
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: Spacing.md,
+        },
+        trendTextContainer: {
+          flex: 1,
+        },
+        trendSubtitle: {
+          ...Typography.bodySmall,
+          color: trendColors.text,
+          marginBottom: Spacing.xs,
+        },
+        trendTitle: {
+          ...Typography.h2,
+          color: trendColors.title,
+        },
+        trendIconContainer: {
+          width: 56,
+          height: 56,
+          borderRadius: 28,
+          backgroundColor: 'rgba(255, 255, 255, 0.2)',
+          alignItems: 'center',
+          justifyContent: 'center',
+        },
+        trendDescription: {
+          ...Typography.bodySmall,
+          color: trendColors.text,
+        },
+        historyListContainer: {
+          marginBottom: Spacing['2xl'],
+        },
+        historyTitle: {
+          ...Typography.h4,
+          marginBottom: Spacing.md,
+        },
+        testItem: {
+          backgroundColor: Colors.surface,
+          borderWidth: 2,
+          borderColor: Colors.border,
+          borderRadius: 16,
+          marginBottom: Spacing.md,
+        },
+        testItemContent: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          padding: Spacing.lg,
+        },
+        testIconContainer: {
+          width: 48,
+          height: 48,
+          backgroundColor: Colors.primary[100],
+          borderRadius: 24,
+          alignItems: 'center',
+          justifyContent: 'center',
+          marginRight: Spacing.md,
+        },
+        testInfoContainer: {
+          flex: 1,
+        },
+        testDate: {
+          ...Typography.label,
+          marginBottom: Spacing.xs,
+        },
+        testDetailsRow: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: Spacing.sm,
+        },
+        riskBadge: {
+          paddingHorizontal: Spacing.sm,
+          paddingVertical: Spacing.xs,
+          borderRadius: 12,
+        },
+        inProgressBadge: {
+          backgroundColor: Colors.neutral[100],
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 4,
+        },
+        inProgressSpinner: {
+          width: 10,
+          height: 10,
+        },
+        riskText: {
+          ...Typography.caption,
+          fontWeight: '600',
+          flexShrink: 0,
+        },
+        scoreText: {
+          ...Typography.bodySmall,
+          flexShrink: 0,
+        },
+      }),
+    [Colors, Typography, trendColors]
+  );
 
   if (isLoading) {
     return (
@@ -325,7 +332,7 @@ export default function HistoryScreen() {
               <AppText style={styles.trendTitle}>{trend.status}</AppText>
             </View>
             <View style={styles.trendIconContainer}>
-              <TrendingDown size={28} color={Colors.surface} />
+              <TrendingDown size={28} color={trendColors.title} />
             </View>
           </View>
           <AppText style={styles.trendDescription}>{trend.description}</AppText>
